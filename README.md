@@ -187,7 +187,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 01 | Silero VAD v6 | cuda | fp32 | 0.0313 | 32 ms | 1.425 ms (RT OK) | 152 MB | 838 MB | speech F1 syn 0.988 / real 0.869 |
 | 02 | TEN-VAD | cpu | fp32 (native lib) | 0.0152 | 16 ms | 0.383 ms (RT OK) | n/a (cpu) | 61 MB | speech F1 syn 0.987 / real 0.899 |
 | 03 | FireRedVAD (Stream-VAD) | cuda | fp32 | 0.5315 | 25 ms | 7.355 ms (RT OK) | 152 MB | 644 MB | speech F1 syn 0.988 / real 0.873 |
-| 04 | TIGER (speech) | cuda | fp32 | 0.169 | offline | n/a | 1364 MB | 118 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
+| 04 | TIGER (speech) | cuda | fp32 | 0.169 | offline | n/a | 1364 MB | 1180 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
 <!-- RESULTS:END -->
 
 ## Blockers

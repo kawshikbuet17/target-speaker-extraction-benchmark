@@ -127,7 +127,10 @@ def _fmt(v, nd=3):
     if v is None:
         return NOT_MEASURED
     if isinstance(v, float):
-        return f"{v:.{nd}g}" if abs(v) < 1e-3 else f"{v:.{nd}f}".rstrip("0").rstrip(".")
+        if abs(v) < 1e-3 and v != 0:
+            return f"{v:.{nd}g}"
+        s = f"{v:.{nd}f}"
+        return s.rstrip("0").rstrip(".") if "." in s else s
     return str(v)
 
 

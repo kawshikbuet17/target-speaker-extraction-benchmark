@@ -61,7 +61,9 @@ def num(v, nd=3, unit=""):
     if isinstance(v, bool):
         return "yes" if v else "no"
     if isinstance(v, float):
-        s = f"{v:.{nd}f}".rstrip("0").rstrip(".") if abs(v) >= 10 ** -nd else f"{v:.2g}"
+        s = f"{v:.{nd}f}" if abs(v) >= 10 ** -nd or v == 0 else f"{v:.2g}"
+        if "." in s:
+            s = s.rstrip("0").rstrip(".")
     else:
         s = str(v)
     return s + unit
