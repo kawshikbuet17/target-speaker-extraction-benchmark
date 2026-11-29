@@ -128,7 +128,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 08 | DeepFilterNet3 | Noise suppression (baseline) | 2.14M | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | [models/deepfilternet3/](models/deepfilternet3/) | done |
 | 09 | Hush | Extract (no enrollment) | 2.28M | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | [models/hush/](models/hush/) | done |
 | 10 | 3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2 | Speaker embedding | 7.18M | — | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | [models/3dspeaker-campp-eres2net/](models/3dspeaker-campp-eres2net/) | done |
-| 11 | WeSpeaker ResNet34-LM (pyannote) | Speaker embedding | ~6.6M (sheet) | — | CC-BY-4.0 (gated) (yes) | pyannote / WeNet | [link](https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM) | models/wespeaker-resnet34-lm/ | planned |
+| 11 | WeSpeaker ResNet34-LM (pyannote) | Speaker embedding | 6.63M | — | CC-BY-4.0 (gated) (yes) | pyannote / WeNet | [link](https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM) | [models/wespeaker-resnet34-lm/](models/wespeaker-resnet34-lm/) | done |
 | 12 | VAD + speaker-verification gate (DIY) | Gate | VAD ~2 MB + embedding 1–27M (sheet) | Yes | Depends on parts (yes) | — | [link](https://github.com/snakers4/silero-vad) | models/vad-verification-gate/ | planned |
 | 13 | diarize (PyPI) | Gate (offline 2nd pass) | Silero VAD + WeSpeaker embedding (sheet) | No (CPU-only) | Apache-2.0 (yes) | Community | [link](https://pypi.org/project/diarize/) | models/diarize-pypi/ | planned |
 | 14 | diart + speaker verification | Gate | Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet) | Yes | MIT (code) + each model's license (yes) | Juan Coria; P. Burke (2026 paper) | [link](https://github.com/juanmc2005/diart) | models/diart-verification/ | planned |
@@ -193,6 +193,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 08 | DeepFilterNet3 | cuda | fp32 | 0.0083 | offline | n/a | 1628 MB | 2747 MB | WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min |
 | 09 | Hush | cpu | fp32 (ONNX, native lib) | 0.0774 | 20 ms | 1.477 ms (RT OK) | n/a (cpu) | 87 MB | WER syn 31.3%→39.9%, real 26.5%→14.8%; SI-SDRi -0.3 dB; leak 42.0→1.5 w/min |
 | 10 | 3D-Speaker CAM++ (VoxCeleb) | cuda | fp32 | 0.013 | offline | n/a | 190 MB | 1139 MB | EER clean 0.0%, hard 6.1% (minDCF 0.399) |
+| 11 | WeSpeaker ResNet34-LM (pyannote) | cuda | fp32 | 0.0024 | offline | n/a | 232 MB | 1443 MB | EER clean 0.4%, hard 6.2% (minDCF 0.204) |
 <!-- RESULTS:END -->
 
 ## Blockers

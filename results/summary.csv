@@ -9,7 +9,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 08,DeepFilterNet3,deepfilternet3,Noise suppression (baseline),done,2.14M,MIT / Apache-2.0,yes,cuda,fp32,Tesla T4,0.00828,120.77,2.093,,,,1628.0,2746.6,"WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min"
 09,Hush,hush,Extract (no enrollment),done,2.28M,Apache-2.0,yes,cpu,"fp32 (ONNX, native lib)",,0.07743,12.91,0.191,20.0,1.477,True,,86.7,"WER syn 31.3%→39.9%, real 26.5%→14.8%; SI-SDRi -0.3 dB; leak 42.0→1.5 w/min"
 10,3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2,3dspeaker-campp-eres2net,Speaker embedding,done,7.18M,Apache-2.0,yes,cuda,fp32,Tesla T4,0.01296,77.17,1.368,,,,190.0,1138.8,"EER clean 0.0%, hard 6.1% (minDCF 0.399)"
-11,WeSpeaker ResNet34-LM (pyannote),wespeaker-resnet34-lm,Speaker embedding,planned,~6.6M (sheet),CC-BY-4.0 (gated),yes,,,,,,,,,,,,
+11,WeSpeaker ResNet34-LM (pyannote),wespeaker-resnet34-lm,Speaker embedding,done,6.63M,CC-BY-4.0 (gated),yes,cuda,fp32,Tesla T4,0.00244,410.42,0.887,,,,232.0,1443.4,"EER clean 0.4%, hard 6.2% (minDCF 0.204)"
 12,VAD + speaker-verification gate (DIY),vad-verification-gate,Gate,planned,VAD ~2 MB + embedding 1–27M (sheet),Depends on parts,yes,,,,,,,,,,,,
 13,diarize (PyPI),diarize-pypi,Gate (offline 2nd pass),planned,Silero VAD + WeSpeaker embedding (sheet),Apache-2.0,yes,,,,,,,,,,,,
 14,diart + speaker verification,diart-verification,Gate,planned,Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet),MIT (code) + each model's license,yes,,,,,,,,,,,,
