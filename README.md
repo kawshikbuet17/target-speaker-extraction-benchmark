@@ -125,7 +125,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 04 | TIGER | Separate + pick | 821.9K | Not stated | Apache-2.0 (yes) | Tsinghua (Kai Li et al.) | [link](https://huggingface.co/JusperLee/TIGER-speech) | [models/tiger/](models/tiger/) | done |
 | 05 | ReDimNet2 (B0–B6) | Speaker embedding | 12.39M | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | [models/redimnet2/](models/redimnet2/) | done |
 | 06 | tse-conv-tasnet-48k | Extract | 1.45M (card) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | [models/tse-conv-tasnet-48k/](models/tse-conv-tasnet-48k/) | blocked (weights not public (HF repo gone)) |
-| 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M (card) | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | [models/pyannote-segmentation-3/](models/pyannote-segmentation-3/) | blocked (needs HF access (gated; HF_TOKEN not set)) |
+| 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | [models/pyannote-segmentation-3/](models/pyannote-segmentation-3/) | done |
 | 08 | DeepFilterNet3 | Noise suppression (baseline) | 2.14M | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | [models/deepfilternet3/](models/deepfilternet3/) | done |
 | 09 | Hush | Extract (no enrollment) | 2.28M | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | [models/hush/](models/hush/) | done |
 | 10 | 3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2 | Speaker embedding | 7.18M | — | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | [models/3dspeaker-campp-eres2net/](models/3dspeaker-campp-eres2net/) | done |
@@ -191,6 +191,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 03 | FireRedVAD (Stream-VAD) | cuda | fp32 | 0.5315 | 25 ms | 7.355 ms (RT OK) | 152 MB | 644 MB | speech F1 syn 0.988 / real 0.873 |
 | 04 | TIGER (speech) | cuda | fp32 | 0.169 | 10 s (separation window) | n/a | 1364 MB | 1180 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
 | 05 | ReDimNet2-B6 | cuda | fp32 | 0.0114 | segment length, 3-8 s here | n/a | 1762 MB | 1102 MB | EER clean 0.0%, hard 8.2% (minDCF 0.245) |
+| 07 | pyannote segmentation-3.0 (as VAD) | cuda | fp32 | 0.0026 | 10 s (10 s segmentation window (offline, 1 s step)) | n/a | 1292 MB | 1169 MB | speech F1 syn 0.986 / real 0.885 |
 | 08 | DeepFilterNet3 | cuda | fp32 | 0.0083 | 40 ms (card) | n/a | 1628 MB | 2747 MB | WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min |
 | 09 | Hush | cpu | fp32 (ONNX, native lib) | 0.0774 | 20 ms | 1.477 ms (RT OK) | n/a (cpu) | 87 MB | WER syn 31.3%→39.9%, real 26.5%→14.8%; SI-SDRi -0.3 dB; leak 42.0→1.5 w/min |
 | 10 | 3D-Speaker CAM++ (VoxCeleb) | cuda | fp32 | 0.013 | segment length, 3-8 s here | n/a | 190 MB | 1139 MB | EER clean 0.0%, hard 6.1% (minDCF 0.399) |
@@ -209,7 +210,6 @@ These need something only the repo owner can provide (token, license acceptance,
 
 <!-- BLOCKERS:BEGIN -->
 - 06 tse-conv-tasnet-48k: weights not public (HF repo gone)
-- 07 pyannote segmentation-3.0: needs HF access (gated; HF_TOKEN not set)
 <!-- BLOCKERS:END -->
 
 ## How to add a model

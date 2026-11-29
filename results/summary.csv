@@ -5,7 +5,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 04,TIGER,tiger,Separate + pick,done,821.9K,Apache-2.0,yes,cuda,fp32,Tesla T4,0.16903,5.92,1.145,,,,1364.0,1179.8,"WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min"
 05,ReDimNet2 (B0–B6),redimnet2,Speaker embedding,done,12.39M,MIT,yes,cuda,fp32,Tesla T4,0.01136,88.05,0.762,,,,1762.0,1101.6,"EER clean 0.0%, hard 8.2% (minDCF 0.245)"
 06,tse-conv-tasnet-48k,tse-conv-tasnet-48k,Extract,blocked (weights not public (HF repo gone)),1.45M (card),Check card,unclear,,,,,,,,,,,,
-07,pyannote segmentation-3.0,pyannote-segmentation-3,Gate (component),blocked (needs HF access (gated; HF_TOKEN not set)),1.47M (card),MIT (gated),yes,,,,,,,,,,,,
+07,pyannote segmentation-3.0,pyannote-segmentation-3,Gate (component),done,1.47M,MIT (gated),yes,cuda,fp32,Tesla T4,0.00264,378.11,0.99,,,,1292.0,1168.9,speech F1 syn 0.986 / real 0.885
 08,DeepFilterNet3,deepfilternet3,Noise suppression (baseline),done,2.14M,MIT / Apache-2.0,yes,cuda,fp32,Tesla T4,0.00828,120.77,2.093,,,,1628.0,2746.6,"WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min"
 09,Hush,hush,Extract (no enrollment),done,2.28M,Apache-2.0,yes,cpu,"fp32 (ONNX, native lib)",,0.07743,12.91,0.191,20.0,1.477,True,,86.7,"WER syn 31.3%→39.9%, real 26.5%→14.8%; SI-SDRi -0.3 dB; leak 42.0→1.5 w/min"
 10,3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2,3dspeaker-campp-eres2net,Speaker embedding,done,7.18M,Apache-2.0,yes,cuda,fp32,Tesla T4,0.01296,77.17,1.368,,,,190.0,1138.8,"EER clean 0.0%, hard 6.1% (minDCF 0.399)"

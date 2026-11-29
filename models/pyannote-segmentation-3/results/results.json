@@ -2,25 +2,81 @@
   "schema_version": 1,
   "model": {
     "folder": "pyannote-segmentation-3",
-    "name": "pyannote segmentation-3.0",
-    "approach": "gate",
-    "variants_tested": [],
-    "params": 1470000,
-    "params_source": "card",
+    "name": "pyannote segmentation-3.0 (as VAD)",
+    "approach": "vad",
+    "variants_tested": [
+      "pyannote/segmentation-3.0 via pyannote.audio 3.3.2 VoiceActivityDetection (min_duration_on/off 0)"
+    ],
+    "params": 1473265,
+    "params_source": "measured",
     "disk_size_mb": null,
-    "license": "MIT (gated)",
+    "license": "MIT (gated: accept conditions on HF)",
     "commercial": "yes"
   },
-  "status": "blocked",
-  "status_reason": "needs HF access (gated; HF_TOKEN not set)",
+  "status": "done",
+  "status_reason": null,
   "date": "2026-11-29",
-  "env": {},
-  "testset": {},
-  "timing": {},
-  "memory": {},
-  "quality": {},
-  "not_measured": {
-    "all": "pyannote/segmentation-3.0 is gated ('auto'); download returns 401 without HF_TOKEN (checked 2026-11-29)"
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "pyannote.audio": "3.3.2",
+      "numpy": "1.26.4"
+    }
   },
-  "notes": []
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      0.5222,
+      0.5179,
+      0.517
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 0.5179,
+    "rtf": 0.00264,
+    "rtfx": 378.11,
+    "streaming": null,
+    "load_time_s": 0.99,
+    "algorithmic_latency_ms": 10000,
+    "algorithmic_latency_note": "10 s segmentation window (offline, 1 s step)"
+  },
+  "memory": {
+    "peak_ram_mb": 1168.9,
+    "peak_gpu_mb": 1292.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 412.5
+  },
+  "quality": {
+    "speech_frames_synthetic": {
+      "precision": 0.9894,
+      "recall": 0.9817,
+      "f1": 0.9855
+    },
+    "speech_frames_real": {
+      "precision": 0.9918,
+      "recall": 0.7983,
+      "f1": 0.8846
+    }
+  },
+  "not_measured": {
+    "chunk_compute_ms": "offline sliding-window pipeline",
+    "target_gating": "this row scores the model as a VAD; target gating with it is covered by diart and the pyannote pipelines"
+  },
+  "notes": [
+    "Speech = any local speaker active (powerset output, up to 3 speakers per 10 s window)."
+  ]
 }
