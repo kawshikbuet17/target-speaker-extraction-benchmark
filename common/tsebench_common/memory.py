@@ -1,0 +1,122 @@
+"""Peak RAM and GPU memory tracking (works for torch, ONNX Runtime, and others)."""
+from __future__ import annotations
+
+import os
+import threading
+import time
+
+import psutil
+
+from .device import _first_visible_nvml_index
+
+
+class MemoryMonitor:
+    """Samples process RSS (incl. children) and GPU memory in a background thread.
+
+    GPU memory: NVML used memory of the visible device minus the baseline at start,
+    plus this process's own NVML usage when the driver reports it. Also reads
+    torch.cuda.max_memory_allocated when torch is used.
+    Usage:
+        mon = MemoryMonitor(device); mon.start(); ...; stats = mon.stop()
+    """
+
+    def __init__(self, device: str = "cuda", interval: float = 0.05):
+        self.device = device
+        self.interval = interval
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.peak_rss = 0
+        self.peak_gpu_used = 0
+        self.peak_gpu_proc = 0
+        self.gpu_baseline = None
+        self._nvml = None
+        self._proc = psutil.Process(os.getpid())
+
+    def _rss(self) -> int:
+        total = 0
+        try:
+            total = self._proc.memory_info().rss
+            for c in self._proc.children(recursive=True):
+                try:
+                    total += c.memory_info().rss
+                except psutil.Error:
+                    pass
+        except psutil.Error:
+            pass
+        return total
+
+    def _init_nvml(self):
+        if self.device != "cuda":
+            return
+        try:
+            import pynvml
+
+            pynvml.nvmlInit()
+            idx = _first_visible_nvml_index()
+            if idx is None:
+                return
+            self._nvml = (pynvml, pynvml.nvmlDeviceGetHandleByIndex(idx))
+        except Exception:
+            self._nvml = None
+
+    def _gpu(self) -> tuple[int, int]:
+        if self._nvml is None:
+            return 0, 0
+        pynvml, h = self._nvml
+        used = pynvml.nvmlDeviceGetMemoryInfo(h).used
+        proc = 0
+        try:
+            pids = {self._proc.pid} | {c.pid for c in self._proc.children(recursive=True)}
+            for p in pynvml.nvmlDeviceGetComputeRunningProcesses(h):
+                if p.pid in pids and p.usedGpuMemory:
+                    proc += p.usedGpuMemory
+        except Exception:
+            pass
+        return used, proc
+
+    def _run(self):
+        while not self._stop.is_set():
+            self.sample()
+            time.sleep(self.interval)
+
+    def sample(self):
+        self.peak_rss = max(self.peak_rss, self._rss())
+        used, proc = self._gpu()
+        self.peak_gpu_used = max(self.peak_gpu_used, used)
+        self.peak_gpu_proc = max(self.peak_gpu_proc, proc)
+
+    def start(self) -> "MemoryMonitor":
+        self._init_nvml()
+        if self._nvml is not None:
+            self.gpu_baseline = self._gpu()[0]
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        return self
+
+    def stop(self) -> dict:
+        self._stop.set()
+        if self._thread:
+            self._thread.join()
+        self.sample()
+        mb = 1024 * 1024
+        out = {
+            "peak_ram_mb": round(self.peak_rss / mb, 1),
+            "peak_gpu_mb": None,
+            "gpu_baseline_mb": None,
+            "peak_gpu_torch_allocated_mb": None,
+        }
+        if self._nvml is not None:
+            delta = self.peak_gpu_used - (self.gpu_baseline or 0)
+            out["gpu_baseline_mb"] = round((self.gpu_baseline or 0) / mb, 1)
+            out["peak_gpu_mb"] = round(max(delta, self.peak_gpu_proc) / mb, 1)
+        try:
+            import sys
+
+            if "torch" in sys.modules:
+                import torch
+
+                if torch.cuda.is_available() and torch.cuda.is_initialized():
+                    out["peak_gpu_torch_allocated_mb"] = round(torch.cuda.max_memory_allocated() / mb, 1)
+        except Exception:
+            pass
+        return out

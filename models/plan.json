@@ -1,0 +1,527 @@
+{
+ "note": "Execution plan. Order = small to big by params; ask-first then docs-only rows last. collect_results.py merges this with the xlsx and each results.json.",
+ "models": [
+  {
+   "nn": "01",
+   "slug": "silero-vad",
+   "folder": "01_silero-vad",
+   "xlsx_name": "Silero VAD v6",
+   "status": "planned",
+   "params_estimate": "~0.3M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "02",
+   "slug": "ten-vad",
+   "folder": "02_ten-vad",
+   "xlsx_name": "TEN-VAD",
+   "status": "planned",
+   "params_estimate": "~0.3M (est.)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "03",
+   "slug": "fireredvad",
+   "folder": "03_fireredvad",
+   "xlsx_name": "FireRedVAD",
+   "status": "planned",
+   "params_estimate": "~0.6M (est.)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "04",
+   "slug": "tiger",
+   "folder": "04_tiger",
+   "xlsx_name": "TIGER",
+   "status": "planned",
+   "params_estimate": "<1M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "05",
+   "slug": "redimnet2",
+   "folder": "05_redimnet2",
+   "xlsx_name": "ReDimNet2 (B0–B6)",
+   "status": "planned",
+   "params_estimate": "1.1M–12.3M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "06",
+   "slug": "tse-conv-tasnet-48k",
+   "folder": "06_tse-conv-tasnet-48k",
+   "xlsx_name": "tse-conv-tasnet-48k",
+   "status": "planned",
+   "params_estimate": "1.45M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "07",
+   "slug": "pyannote-segmentation-3",
+   "folder": "07_pyannote-segmentation-3",
+   "xlsx_name": "pyannote segmentation-3.0",
+   "status": "planned",
+   "params_estimate": "1.47M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "08",
+   "slug": "deepfilternet3",
+   "folder": "08_deepfilternet3",
+   "xlsx_name": "DeepFilterNet3",
+   "status": "planned",
+   "params_estimate": "~2.3M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "09",
+   "slug": "hush",
+   "folder": "09_hush",
+   "xlsx_name": "Hush",
+   "status": "planned",
+   "params_estimate": "~2M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "10",
+   "slug": "3dspeaker-campp-eres2net",
+   "folder": "10_3dspeaker-campp-eres2net",
+   "xlsx_name": "3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2",
+   "status": "planned",
+   "params_estimate": "6.61M–17.8M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "11",
+   "slug": "wespeaker-resnet34-lm",
+   "folder": "11_wespeaker-resnet34-lm",
+   "xlsx_name": "WeSpeaker ResNet34-LM (pyannote)",
+   "status": "planned",
+   "params_estimate": "~6.6M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "12",
+   "slug": "vad-verification-gate",
+   "folder": "12_vad-verification-gate",
+   "xlsx_name": "VAD + speaker-verification gate (DIY)",
+   "status": "planned",
+   "params_estimate": "~9M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "13",
+   "slug": "diarize-pypi",
+   "folder": "13_diarize-pypi",
+   "xlsx_name": "diarize (PyPI)",
+   "status": "planned",
+   "params_estimate": "~7M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "14",
+   "slug": "diart-verification",
+   "folder": "14_diart-verification",
+   "xlsx_name": "diart + speaker verification",
+   "status": "planned",
+   "params_estimate": "~8M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "15",
+   "slug": "pyannote-diarization-3.1",
+   "folder": "15_pyannote-diarization-3.1",
+   "xlsx_name": "pyannote speaker-diarization-3.1",
+   "status": "planned",
+   "params_estimate": "~8M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "16",
+   "slug": "pyannote-community-1",
+   "folder": "16_pyannote-community-1",
+   "xlsx_name": "pyannote speaker-diarization-community-1",
+   "status": "planned",
+   "params_estimate": "~8M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "17",
+   "slug": "sherpa-onnx-diarization",
+   "folder": "17_sherpa-onnx-diarization",
+   "xlsx_name": "sherpa-onnx speaker diarization",
+   "status": "planned",
+   "params_estimate": "~8M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "18",
+   "slug": "3dspeaker-diarization",
+   "folder": "18_3dspeaker-diarization",
+   "xlsx_name": "3D-Speaker diarization pipeline",
+   "status": "planned",
+   "params_estimate": "~8M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "19",
+   "slug": "whisperx",
+   "folder": "19_whisperx",
+   "xlsx_name": "WhisperX",
+   "status": "planned",
+   "params_estimate": "≈8M diarizer + Whisper",
+   "commercial": "yes"
+  },
+  {
+   "nn": "20",
+   "slug": "senko",
+   "folder": "20_senko",
+   "xlsx_name": "Senko",
+   "status": "planned",
+   "params_estimate": "~9M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "21",
+   "slug": "ls-eend",
+   "folder": "21_ls-eend",
+   "xlsx_name": "LS-EEND",
+   "status": "planned",
+   "params_estimate": "~10M (est.)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "22",
+   "slug": "td-speakerbeam-espnet",
+   "folder": "22_td-speakerbeam-espnet",
+   "xlsx_name": "TD-SpeakerBeam (ESPnet pretrained)",
+   "status": "planned",
+   "params_estimate": "~12M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "23",
+   "slug": "redimnet2-plus",
+   "folder": "23_redimnet2-plus",
+   "xlsx_name": "ReDimNet2+",
+   "status": "planned",
+   "params_estimate": "~12.3M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "24",
+   "slug": "voiceprint-focus",
+   "folder": "24_voiceprint-focus",
+   "xlsx_name": "voiceprint-focus x16",
+   "status": "planned",
+   "params_estimate": "~17M (est.)",
+   "commercial": "no"
+  },
+  {
+   "nn": "25",
+   "slug": "speechbrain-ecapa",
+   "folder": "25_speechbrain-ecapa",
+   "xlsx_name": "SpeechBrain ECAPA-TDNN",
+   "status": "planned",
+   "params_estimate": "~20M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "26",
+   "slug": "usef-tse",
+   "folder": "26_usef-tse",
+   "xlsx_name": "USEF-TSE / USEF-Laura-TSE",
+   "status": "planned (Laura variant: ask first)",
+   "params_estimate": "~20M (est.)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "27",
+   "slug": "titanet-large",
+   "folder": "27_titanet-large",
+   "xlsx_name": "TitaNet-Large",
+   "status": "planned",
+   "params_estimate": "23M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "28",
+   "slug": "suplime",
+   "folder": "28_suplime",
+   "xlsx_name": "SUPlime",
+   "status": "planned",
+   "params_estimate": "~26M",
+   "commercial": "no"
+  },
+  {
+   "nn": "29",
+   "slug": "wespeaker-simam-resnet",
+   "folder": "29_wespeaker-simam-resnet",
+   "xlsx_name": "WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2)",
+   "status": "planned",
+   "params_estimate": "25.2M / 50.2M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "30",
+   "slug": "diarizen",
+   "folder": "30_diarizen",
+   "xlsx_name": "DiariZen",
+   "status": "planned",
+   "params_estimate": "25M / 69M",
+   "commercial": "no"
+  },
+  {
+   "nn": "31",
+   "slug": "voxlock",
+   "folder": "31_voxlock",
+   "xlsx_name": "VoxLock",
+   "status": "planned",
+   "params_estimate": "27M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "32",
+   "slug": "ecapa2",
+   "folder": "32_ecapa2",
+   "xlsx_name": "ECAPA2",
+   "status": "planned",
+   "params_estimate": "27.1M",
+   "commercial": "no"
+  },
+  {
+   "nn": "33",
+   "slug": "nemo-cascaded-diarizer",
+   "folder": "33_nemo-cascaded-diarizer",
+   "xlsx_name": "NeMo cascaded diarizer (TitaNet + MSDD)",
+   "status": "planned",
+   "params_estimate": "~30M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "34",
+   "slug": "clearervoice-tse",
+   "folder": "34_clearervoice-tse",
+   "xlsx_name": "ClearerVoice-Studio TSE",
+   "status": "planned",
+   "params_estimate": "~55M (est.)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "35",
+   "slug": "pyannote-separation-ami",
+   "folder": "35_pyannote-separation-ami",
+   "xlsx_name": "pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet)",
+   "status": "planned",
+   "params_estimate": "~100M (est.)",
+   "commercial": "yes"
+  },
+  {
+   "nn": "36",
+   "slug": "nemotron3-diarization",
+   "folder": "36_nemotron3-diarization",
+   "xlsx_name": "Nemotron 3 Diarization + enrollment prefeed",
+   "status": "planned",
+   "params_estimate": "99.2M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "37",
+   "slug": "sortformer-4spk-v2.1",
+   "folder": "37_sortformer-4spk-v2.1",
+   "xlsx_name": "Streaming Sortformer 4spk v2.1 + enrollment prefeed",
+   "status": "planned",
+   "params_estimate": "117M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "38",
+   "slug": "audar-diarization-v1",
+   "folder": "38_audar-diarization-v1",
+   "xlsx_name": "Audar-Diarization-V1",
+   "status": "planned",
+   "params_estimate": "117.7M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "39",
+   "slug": "ultra-sortformer-8spk",
+   "folder": "39_ultra-sortformer-8spk",
+   "xlsx_name": "Ultra-Sortformer 8spk",
+   "status": "planned",
+   "params_estimate": "~117M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "40",
+   "slug": "gstar-sortformer-8spk",
+   "folder": "40_gstar-sortformer-8spk",
+   "xlsx_name": "G-STAR Streaming Sortformer 8spk v0",
+   "status": "planned",
+   "params_estimate": "~117M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "41",
+   "slug": "whisperlivekit",
+   "folder": "41_whisperlivekit",
+   "xlsx_name": "WhisperLiveKit",
+   "status": "planned",
+   "params_estimate": "~117M diarizer + Whisper",
+   "commercial": "yes"
+  },
+  {
+   "nn": "42",
+   "slug": "multitalker-parakeet-0.6b",
+   "folder": "42_multitalker-parakeet-0.6b",
+   "xlsx_name": "multitalker-parakeet-streaming-0.6b-v1",
+   "status": "planned",
+   "params_estimate": "0.6B",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "43",
+   "slug": "dicow-v3.3",
+   "folder": "43_dicow-v3.3",
+   "xlsx_name": "DiCoW v3.3",
+   "status": "ask first",
+   "params_estimate": "0.9B",
+   "commercial": "yes"
+  },
+  {
+   "nn": "44",
+   "slug": "se-dicow",
+   "folder": "44_se-dicow",
+   "xlsx_name": "SE-DiCoW",
+   "status": "ask first",
+   "params_estimate": "~1B",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "45",
+   "slug": "solospeech",
+   "folder": "45_solospeech",
+   "xlsx_name": "SoloSpeech",
+   "status": "ask first",
+   "params_estimate": "unknown (diffusion)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "46",
+   "slug": "auk",
+   "folder": "46_auk",
+   "xlsx_name": "AuK",
+   "status": "ask first",
+   "params_estimate": "unknown (generative)",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "47",
+   "slug": "sam-audio",
+   "folder": "47_sam-audio",
+   "xlsx_name": "SAM-Audio",
+   "status": "ask first",
+   "params_estimate": "1.93B / 3.72B",
+   "commercial": "yes"
+  },
+  {
+   "nn": "48",
+   "slug": "real-tse-causal",
+   "folder": "48_real-tse-causal",
+   "xlsx_name": "REAL-TSE causal baselines (spk_emb_causal_100, tfmap_context_causal_100)",
+   "status": "docs-only",
+   "params_estimate": "~27M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "49",
+   "slug": "wesep-toolkit",
+   "folder": "49_wesep-toolkit",
+   "xlsx_name": "WeSep toolkit",
+   "status": "docs-only",
+   "params_estimate": "—",
+   "commercial": "yes"
+  },
+  {
+   "nn": "50",
+   "slug": "speakerbeam-but",
+   "folder": "50_speakerbeam-but",
+   "xlsx_name": "SpeakerBeam (BUT, Asteroid)",
+   "status": "docs-only",
+   "params_estimate": "—",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "51",
+   "slug": "ts-superb",
+   "folder": "51_ts-superb",
+   "xlsx_name": "TS-SUPERB",
+   "status": "docs-only",
+   "params_estimate": "—",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "52",
+   "slug": "legacy-tse-code",
+   "folder": "52_legacy-tse-code",
+   "xlsx_name": "Legacy TSE research code (SpEx+, WASE, LiMuSE, speaker_extraction, UniversalSpeakerExtraction)",
+   "status": "docs-only",
+   "params_estimate": "—",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "53",
+   "slug": "personal-vad",
+   "folder": "53_personal-vad",
+   "xlsx_name": "Personal VAD / HyWA PVAD",
+   "status": "docs-only",
+   "params_estimate": "~130K",
+   "commercial": "no"
+  },
+  {
+   "nn": "54",
+   "slug": "asymmetric-cfg-ts-asr",
+   "folder": "54_asymmetric-cfg-ts-asr",
+   "xlsx_name": "Asymmetric CFG TS-ASR (enrollment-conditioned Whisper)",
+   "status": "docs-only",
+   "params_estimate": "—",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "55",
+   "slug": "fluidaudio",
+   "folder": "55_fluidaudio",
+   "xlsx_name": "FluidAudio",
+   "status": "docs-only",
+   "params_estimate": "117M / ~10M",
+   "commercial": "yes"
+  },
+  {
+   "nn": "56",
+   "slug": "falcon",
+   "folder": "56_falcon",
+   "xlsx_name": "Falcon",
+   "status": "docs-only",
+   "params_estimate": "unknown",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "57",
+   "slug": "dave",
+   "folder": "57_dave",
+   "xlsx_name": "DAVE",
+   "status": "docs-only",
+   "params_estimate": "2.56M",
+   "commercial": "unclear"
+  },
+  {
+   "nn": "58",
+   "slug": "tap2listen",
+   "folder": "58_tap2listen",
+   "xlsx_name": "Tap2Listen",
+   "status": "docs-only",
+   "params_estimate": "unknown",
+   "commercial": "unclear"
+  }
+ ]
+}

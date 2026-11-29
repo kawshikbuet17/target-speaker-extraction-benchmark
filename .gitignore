@@ -1,0 +1,49 @@
+# local-only
+CLAUDE.local.md
+.claude/settings.local.json
+.env
+local/
+PROGRESS.md
+
+# python envs and caches
+.venv/
+*/.venv/
+**/.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.nemo
+*.onnx
+*.safetensors
+*.bin
+*.tflite
+*.mlmodel
+*.gguf
+
+# data and outputs
+data/
+outputs/
+cache/
+.cache/
+models/*/results/audio/
+models/*/outputs/
+models/*/repo/
+models/*/pretrained/
+*.wav
+*.flac
+*.mp3
+*.tar.gz
+*.zip
+
+# HF / torch caches
+huggingface/
+hf_cache/
+torch_cache/
+.hf_cache/

@@ -1,0 +1,14 @@
+torch==2.5.1
+torchaudio==2.5.1
+faster-whisper
+jiwer
+whisper-normalizer
+speechbrain
+numpy<2
+scipy
+soundfile
+soxr
+psutil
+nvidia-ml-py
+openpyxl
+huggingface_hub
