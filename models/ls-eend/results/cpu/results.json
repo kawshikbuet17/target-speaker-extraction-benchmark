@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "ls-eend",
+    "name": "LS-EEND (DIHARD III) + enrollment prefeed",
+    "approach": "gate",
+    "variants_tested": [
+      "LS-EEND dih3.ckpt (FS-EEND repo commit adcdde1), 8 kHz, frame-wise streaming"
+    ],
+    "params": 11183616,
+    "params_source": "measured",
+    "disk_size_mb": 49.98,
+    "license": "no license file in the repo",
+    "commercial": "unclear"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      37.2774,
+      37.8268,
+      36.951
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 37.2774,
+    "rtf": 0.19038,
+    "rtfx": 5.25,
+    "streaming": {
+      "chunk_ms": 100.0,
+      "lookahead_ms": 970.0,
+      "algorithmic_latency_ms": 1070.0,
+      "chunk_compute_ms": {
+        "mean": 15.695,
+        "p50": 15.471,
+        "p95": 20.436,
+        "max": 34.038,
+        "n": 5883
+      },
+      "first_output_latency_ms": 1220.88,
+      "realtime_ok": true
+    },
+    "load_time_s": 0.427
+  },
+  "memory": {
+    "peak_ram_mb": 677.8,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {},
+  "not_measured": {},
+  "notes": [
+    "Algorithmic latency = 100 ms output frame + 9-frame conv delay (900 ms) + 70 ms feature splicing context.",
+    "Enrollment prefeed: enrollment + 0.3 s silence + mixture; target = speaker channel most active over the enrollment frames; channel0_drift = 1 if that channel is not channel 0.",
+    "Input resampled 16 -> 8 kHz (the model is trained on 8 kHz). Activity threshold 0.5."
+  ]
+}

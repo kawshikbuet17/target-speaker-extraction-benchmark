@@ -1,0 +1,9 @@
+torch==2.5.1
+torchaudio==2.5.1
+h5py
+hyperpyyaml
+librosa
+scipy
+gdown
+numpy<2
+soundfile
