@@ -52,8 +52,8 @@ Test set `tsebench-v1`. Tesla T4, fp32. Offline, whole file.
 
 ## Notes
 - On Krisp it is about as good as 3.1 (median WER 3.9% for both).
-- On the synthetic set it is worse than 3.1. Its clustering merges more: 1 speaker in 21 of 34 files, against 1–5 for 3.1. When the target and interferer share a cluster, the gate keeps the interferer (precision 0.76–0.79).
-- In 2 synthetic files the target and interferer overlap almost all the time, so pyannote's overlap-excluded centroid is NaN. My pick then embeds that speaker's audio directly. A first run without this fallback muted those files. The numbers above are from the fixed run.
+- On the synthetic set it is worse than 3.1. It finds at most 2 speakers (2 in 32 files, 1 in 2), even where there are 3, against 1–5 for 3.1. Interferer speech then often sits in the target's cluster, so the gate keeps it (precision 0.76–0.79).
+- Often a speaker who talks mostly in overlap gets a NaN centroid, because pyannote excludes overlapped frames from embeddings. My pick then embeds that speaker's audio directly. A first run without this fallback skipped such speakers and muted 2 files completely. The numbers above are from the fixed run.
 - Not tested: the exclusive output, oracle / min / max speaker counts, and CPU timing.
 
 ## Prepared By
