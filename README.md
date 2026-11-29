@@ -149,8 +149,8 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 28 | SUPlime | Gate (offline 2nd pass) | 139.54M | No | CC BY-NC 4.0 weights; MIT code (no) | Re:WayAI | [link](https://huggingface.co/rewayai/suplime) | [models/suplime/](models/suplime/) | done |
 | 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.21M | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | [models/wespeaker-simam-resnet/](models/wespeaker-simam-resnet/) | done |
 | 30 | DiariZen | Gate (offline 2nd pass) | 76.09M | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | [models/diarizen/](models/diarizen/) | done |
-| 31 | VoxLock | Extract | 27M (sheet) | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | models/voxlock/ | planned |
-| 32 | ECAPA2 | Speaker embedding | 27.1M (sheet) | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | models/ecapa2/ | planned |
+| 31 | VoxLock | Extract | 24.51M | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | [models/voxlock/](models/voxlock/) | done |
+| 32 | ECAPA2 | Speaker embedding | 27.11M | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | [models/ecapa2/](models/ecapa2/) | done |
 | 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | TitaNet-L 23M + MSDD + VAD (sheet) | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | models/nemo-cascaded-diarizer/ | planned |
 | 34 | ClearerVoice-Studio TSE | Extract | Not stated (sheet) | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | models/clearervoice-tse/ | planned |
 | 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | models/pyannote-separation-ami/ | planned |
@@ -214,6 +214,8 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 28 | SUPlime + enrollment pick (best speaker) | cuda | fp32 | 0.7694 | whole file (offline clustering) | n/a | 11300 MB | 2929 MB | target F1 syn 0.845 / real 0.96; WER syn 31.3%→29.6%, real 26.5%→7.3% |
 | 29 | WeSpeaker SimAM-ResNet34 (VoxBlink2+VoxCeleb2) | cuda | fp32 (ONNX Runtime) | 0.0195 | segment length, 3-8 s here | n/a | 636 MB | 1024 MB | EER clean 0.0%, hard 6.1% (minDCF 0.286) |
 | 30 | DiariZen large + enrollment pick (best speaker) | cuda | fp32 | 0.2162 | whole file (offline clustering) | n/a | 13472 MB | 2230 MB | target F1 syn 0.903 / real 0.95; WER syn 31.3%→19.1%, real 26.5%→5.7% |
+| 31 | VoxLock (int8) | cpu | int8 (ONNX Runtime) | 1.4175 | 64 ms | 61.868 ms (RT NO) | n/a (cpu) | 234 MB | WER syn 31.3%→14.4%, real 26.5%→9.6%; SI-SDRi 7.9 dB; leak 42.0→7.2 w/min |
+| 32 | ECAPA2 | cuda | fp32 | 0.2967 | segment length, 3-8 s here | n/a | 2098 MB | 1150 MB | EER clean 0.0%, hard 10.2% (minDCF 0.358) |
 <!-- RESULTS:END -->
 
 ## Blockers
