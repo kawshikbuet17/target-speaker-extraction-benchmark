@@ -1,0 +1,9 @@
+torch==2.5.1
+torchaudio==2.5.1
+hyperpyyaml
+librosa
+scipy
+python_speech_features
+huggingface_hub<1.0
+numpy<2
+soundfile

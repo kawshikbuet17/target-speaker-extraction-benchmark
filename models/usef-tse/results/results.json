@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "usef-tse",
+    "name": "USEF-TFGridNet (wham!)",
+    "approach": "extract",
+    "variants_tested": [
+      "ZBang/USEF-TSE chkpt/USEF-TFGridNet/wham! (code commit bdaeb36)"
+    ],
+    "params": 15641885,
+    "params_source": "measured",
+    "disk_size_mb": 188.05,
+    "license": "CC BY-NC 4.0",
+    "commercial": "no"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      157.4898,
+      157.5051,
+      158.304
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 157.5051,
+    "rtf": 0.80439,
+    "rtfx": 1.24,
+    "streaming": null,
+    "load_time_s": 2.321,
+    "algorithmic_latency_ms": 8000,
+    "algorithmic_latency_note": "8 s processing window (offline model)"
+  },
+  "memory": {
+    "peak_ram_mb": 1076.3,
+    "peak_gpu_mb": 2896.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 1559.4
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 4.894,
+    "si_sdri_db": 0.966,
+    "si_sdri_db_by_sir": {
+      "0": 5.703,
+      "5": 1.153,
+      "10": -3.957
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_processed": 0.1126,
+    "wer_real_raw": 0.2649,
+    "wer_real_processed": 0.2923,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_processed_median_item": 0.0275,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_processed_median_item": 0.285,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_processed": 2.062
+  },
+  "not_measured": {},
+  "notes": [
+    "8 kHz model: input 16->8 kHz, output 8->16 kHz (no content above 4 kHz).",
+    "8 s windows with 1 s linear crossfade (TF-GridNet attention grows with length); enrollment is given to each window, so there is no permutation issue.",
+    "The USEF-Laura (generative LM) variant was not run (very large; ask first)."
+  ]
+}

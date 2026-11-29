@@ -144,7 +144,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 23 | ReDimNet2+ | Speaker embedding | 12.39M | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | [models/redimnet2-plus/](models/redimnet2-plus/) | done |
 | 24 | voiceprint-focus x16 | Extract | 17.00M (est.) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | [models/voiceprint-focus/](models/voiceprint-focus/) | blocked (license forbids for-profit evaluation (owner decision)) |
 | 25 | SpeechBrain ECAPA-TDNN | Speaker embedding | 20.77M | — | Apache-2.0 (yes) | SpeechBrain | [link](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | [models/speechbrain-ecapa/](models/speechbrain-ecapa/) | done |
-| 26 | USEF-TSE / USEF-Laura-TSE | Extract | Not stated (TF-GridNet front-end) (sheet) | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | models/usef-tse/ | planned (Laura variant: ask first) |
+| 26 | USEF-TSE / USEF-Laura-TSE | Extract | 15.64M | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | [models/usef-tse/](models/usef-tse/) | done |
 | 27 | TitaNet-Large | Speaker embedding | 23M (sheet) | — | CC-BY-4.0 (yes) | NVIDIA | [link](https://huggingface.co/nvidia/speakerverification_en_titanet_large) | models/titanet-large/ | planned |
 | 28 | SUPlime | Gate (offline 2nd pass) | Segmentation + SimAM-ResNet34 (~25M) (sheet) | No | CC BY-NC 4.0 weights; MIT code (no) | Re:WayAI | [link](https://huggingface.co/rewayai/suplime) | models/suplime/ | planned |
 | 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.2M / 50.2M (sheet) | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | models/wespeaker-simam-resnet/ | planned |
@@ -209,6 +209,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 22 | TD-SpeakerBeam (ESPnet, wsj0-2mix) + RawNet3 | cuda | fp32 | 0.0229 | whole file (non-causal TCN) | n/a | 3226 MB | 1422 MB | WER syn 31.3%→69.5%, real 26.5%→101.4%; SI-SDRi -11.7 dB; leak 42.0→78.4 w/min |
 | 23 | ReDimNet2+ (B6, robust) | cuda | fp32 | 0.0129 | segment length, 3-8 s here | n/a | 1762 MB | 1197 MB | EER clean 0.0%, hard 6.1% (minDCF 0.143) |
 | 25 | SpeechBrain ECAPA-TDNN | cuda | fp32 | 0.0037 | segment length, 3-8 s here | n/a | 436 MB | 1188 MB | EER clean 0.4%, hard 12.1% (minDCF 0.378) |
+| 26 | USEF-TFGridNet (wham!) | cuda | fp32 | 0.8044 | 8 s (8 s processing window (offline model)) | n/a | 2896 MB | 1076 MB | WER syn 31.3%→11.3%, real 26.5%→29.2%; SI-SDRi 1.0 dB; leak 42.0→2.1 w/min |
 <!-- RESULTS:END -->
 
 ## Blockers
