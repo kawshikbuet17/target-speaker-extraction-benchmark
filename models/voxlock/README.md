@@ -39,6 +39,8 @@ Test set `tsebench-v1`. CPU: Xeon E5-2650 v3 (2014). Streaming, 40 ms chunks. Ra
 | fp32 | 1 | 8.0 dB | 14.4% | 12.1% | 11.9 | 1.51 | 65.2 ms | no | 270 MB |
 | int8 | 4 | (same model) | | | | 0.81 | 38.9 ms | yes (just) | 226 MB |
 
+The 4-thread row was timed on 1 file (22.5 s, 1,689 chunks). The 1-thread rows use the full 195.8 s timing subset.
+
 - Algorithmic latency: 64 ms (40 ms chunk + 24 ms model delay).
 - First-output latency: 186 ms (int8, 1 thread), including encoding the voice sample.
 - Median per-item WER (int8): synthetic 2.9% (raw 5.0%), Krisp 5.0% (raw 17.1%).
