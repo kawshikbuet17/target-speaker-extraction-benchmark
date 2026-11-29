@@ -1,0 +1,4 @@
+ten-vad==1.0.6.10
+onnx
+numpy<2
+soundfile

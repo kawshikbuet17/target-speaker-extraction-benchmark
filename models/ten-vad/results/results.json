@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "ten-vad",
+    "name": "TEN-VAD",
+    "approach": "vad",
+    "variants_tested": [
+      "ten-vad 1.0.6.10 (PyPI), native lib, hop 256 (16 ms)"
+    ],
+    "params": 75516,
+    "params_source": "measured",
+    "disk_size_mb": 0.31,
+    "license": "Apache-2.0 + Agora non-compete conditions",
+    "commercial": "unclear"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32 (native lib)",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "ten-vad": "1.0.6.10",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      2.5363,
+      3.0644,
+      2.9767
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 2.9767,
+    "rtf": 0.0152,
+    "rtfx": 65.78,
+    "streaming": {
+      "chunk_ms": 16.0,
+      "lookahead_ms": 0,
+      "algorithmic_latency_ms": 16.0,
+      "chunk_compute_ms": {
+        "mean": 0.227,
+        "p50": 0.205,
+        "p95": 0.383,
+        "max": 1.366,
+        "n": 36699
+      },
+      "first_output_latency_ms": 16.54,
+      "realtime_ok": true
+    },
+    "load_time_s": 0.0009
+  },
+  "memory": {
+    "peak_ram_mb": 61.0,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {
+    "speech_frames_synthetic": {
+      "precision": 0.9977,
+      "recall": 0.9756,
+      "f1": 0.9865
+    },
+    "speech_frames_real": {
+      "precision": 0.9893,
+      "recall": 0.8239,
+      "f1": 0.899
+    }
+  },
+  "not_measured": {
+    "peak_gpu_mb": "CPU-only library"
+  },
+  "notes": [
+    "Params counted from the official ONNX export (src/onnx_model/ten-vad.onnx); the pip wheel embeds the model in libten_vad.so.",
+    "Segments come from TEN-VAD's own per-hop flags (threshold 0.5), then min speech 250 ms, min silence 100 ms, pad 30 ms.",
+    "libten_vad.so needs libc++; setup.sh unpacks it into .venv/libcxx (no system install)."
+  ]
+}

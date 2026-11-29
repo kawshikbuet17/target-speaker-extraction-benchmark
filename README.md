@@ -118,7 +118,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | # | Model | Approach | Params | Real-time? | License (commercial?) | Maintainer | Source | Folder | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | 01 | Silero VAD v6 | VAD | 243.6K | Yes | MIT (yes) | Silero | [link](https://github.com/snakers4/silero-vad) | [models/silero-vad/](models/silero-vad/) | done |
-| 02 | TEN-VAD | VAD | Small (sheet) | Yes | Apache-2.0 + non-compete clause (unclear) | Agora (TEN framework) | [link](https://github.com/TEN-framework/ten-vad) | models/ten-vad/ | planned |
+| 02 | TEN-VAD | VAD | 75.5K | Yes | Apache-2.0 + non-compete clause (unclear) | Agora (TEN framework) | [link](https://github.com/TEN-framework/ten-vad) | [models/ten-vad/](models/ten-vad/) | done |
 | 03 | FireRedVAD | VAD | Small (sheet) | Yes | Check repo (unclear) | FireRedTeam (Xiaohongshu) | [link](https://github.com/FireRedTeam/FireRedVAD) | models/fireredvad/ | planned |
 | 04 | TIGER | Separate + pick | <1M (speech); 4.22M (DnR variant) (sheet) | Not stated | Apache-2.0 (yes) | Tsinghua (Kai Li et al.) | [link](https://huggingface.co/JusperLee/TIGER-speech) | models/tiger/ | planned |
 | 05 | ReDimNet2 (B0–B6) | Speaker embedding | 1.1M–12.3M (sheet) | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | models/redimnet2/ | planned |
@@ -185,6 +185,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | # | Model | Device | Precision | RTF | Algorithmic latency | p95 chunk compute | Peak GPU mem | Peak RAM | Key quality metric |
 |---|---|---|---|---|---|---|---|---|---|
 | 01 | Silero VAD v6 | cuda | fp32 | 0.0313 | 32 ms | 1.425 ms (RT OK) | 152 MB | 838 MB | speech F1 syn 0.988 / real 0.869 |
+| 02 | TEN-VAD | cpu | fp32 (native lib) | 0.0152 | 16 ms | 0.383 ms (RT OK) | n/a (cpu) | 61 MB | speech F1 syn 0.987 / real 0.899 |
 <!-- RESULTS:END -->
 
 ## Blockers

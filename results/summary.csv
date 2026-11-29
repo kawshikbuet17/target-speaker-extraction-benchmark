@@ -1,6 +1,6 @@
 nn,model,folder,approach_sheet,status,params,license,commercial,device,precision,gpu,rtf,rtfx,load_time_s,algorithmic_latency_ms,chunk_p95_ms,realtime_ok,peak_gpu_mb,peak_ram_mb,key_metric
 01,Silero VAD v6,silero-vad,VAD,done,243.6K,MIT,yes,cuda,fp32,Tesla T4,0.03127,31.98,0.435,32.0,1.425,True,152.0,837.8,speech F1 syn 0.988 / real 0.869
-02,TEN-VAD,ten-vad,VAD,planned,Small (sheet),Apache-2.0 + non-compete clause,unclear,,,,,,,,,,,,
+02,TEN-VAD,ten-vad,VAD,done,75.5K,Apache-2.0 + non-compete clause,unclear,cpu,fp32 (native lib),,0.0152,65.78,0.0009,16.0,0.383,True,,61.0,speech F1 syn 0.987 / real 0.899
 03,FireRedVAD,fireredvad,VAD,planned,Small (sheet),Check repo,unclear,,,,,,,,,,,,
 04,TIGER,tiger,Separate + pick,planned,<1M (speech); 4.22M (DnR variant) (sheet),Apache-2.0,yes,,,,,,,,,,,,
 05,ReDimNet2 (B0–B6),redimnet2,Speaker embedding,planned,1.1M–12.3M (sheet),MIT,yes,,,,,,,,,,,,

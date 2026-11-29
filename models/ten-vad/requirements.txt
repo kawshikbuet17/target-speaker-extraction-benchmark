@@ -1,0 +1,25 @@
+cffi==2.1.1
+    # via soundfile
+ml-dtypes==0.5.4
+    # via onnx
+numpy==1.26.4
+    # via
+    #   -r requirements.in
+    #   ml-dtypes
+    #   onnx
+    #   soundfile
+    #   ten-vad
+onnx==1.23.2
+    # via -r requirements.in
+protobuf==7.36.2
+    # via onnx
+pycparser==3.11
+    # via cffi
+soundfile==0.14.0
+    # via -r requirements.in
+ten-vad==1.0.6.10
+    # via -r requirements.in
+typing-extensions==4.16.0
+    # via
+    #   onnx
+    #   soundfile
