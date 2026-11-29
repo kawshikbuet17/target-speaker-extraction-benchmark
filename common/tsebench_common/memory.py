@@ -33,14 +33,23 @@ class MemoryMonitor:
         self._proc = psutil.Process(os.getpid())
 
     def _rss(self) -> int:
+        """Own RSS + children's unique memory (USS). Children's RSS would double-count pages they share
+        with the parent (e.g. NeMo forks ~30 worker processes on model restore). Child USS is refreshed
+        at most once per second because reading smaps is slow."""
         total = 0
         try:
             total = self._proc.memory_info().rss
-            for c in self._proc.children(recursive=True):
-                try:
-                    total += c.memory_info().rss
-                except psutil.Error:
-                    pass
+            now = time.time()
+            if now - getattr(self, "_child_t", 0.0) >= 1.0:
+                self._child_t = now
+                cu = 0
+                for c in self._proc.children(recursive=True):
+                    try:
+                        cu += c.memory_full_info().uss
+                    except psutil.Error:
+                        pass
+                self._child_uss = cu
+            total += getattr(self, "_child_uss", 0)
         except psutil.Error:
             pass
         return total

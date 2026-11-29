@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "titanet-large",
+    "name": "TitaNet-Large (NeMo)",
+    "approach": "embedding",
+    "variants_tested": [
+      "nvidia/speakerverification_en_titanet_large via nemo_toolkit 3.0.0"
+    ],
+    "params": 25325040,
+    "params_source": "measured",
+    "disk_size_mb": 203.24,
+    "license": "CC-BY-4.0",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.11.15",
+      "torch": "2.8.0",
+      "torchaudio": "2.8.0",
+      "nemo_toolkit": "3.0.0",
+      "numpy": "2.4.6"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 40,
+    "timing_items": 40
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      15.7692,
+      15.4921,
+      14.6712
+    ],
+    "total_audio_s": 211.96,
+    "total_proc_s": 15.4921,
+    "rtf": 0.07309,
+    "rtfx": 13.68,
+    "streaming": null,
+    "load_time_s": 1.334,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here",
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 1774.0,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": 0.0
+  },
+  "quality": {},
+  "not_measured": {
+    "quality": "timing-only run (--no-quality); quality is in the GPU run"
+  },
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization."
+  ]
+}
