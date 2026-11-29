@@ -427,6 +427,23 @@ def main():
         for s in ["synthetic", "real"]:
             quality[f"wer_{s}_tsasr"] = corpus_wer(wc[s])
             quality[f"wer_{s}_raw"] = corpus_wer(wc.get(s + "_raw", []))
+        # leakage: target-assigned words (with timestamps in outputs/<id>.json) inside secondary-only segments
+        lk_raw, lk_ts, mins = 0, 0, 0.0
+        for it in items:
+            jp = outs / f"{it.id}.json"
+            if it.set != "real" or not jp.exists():
+                continue
+            g = json.loads(jp.read_text())
+            if "words" not in g:
+                continue
+            words = [[w[2], w[3], w[0]] for w in g["words"] if w[1] == g.get("target") and w[2] is not None]
+            n, m_ = leaked_words({"words": words}, it)
+            mix, _ = audio.load(it.mix, SR)
+            r_, _ = leaked_words(asr.transcribe(mix, f"{man_sha}/{it.id}/raw"), it)
+            lk_ts, lk_raw, mins = lk_ts + n, lk_raw + r_, mins + m_
+        if mins > 0:
+            quality["leaked_words_per_min_raw"] = round(lk_raw / mins, 3)
+            quality["leaked_words_per_min_tsasr"] = round(lk_ts / mins, 3)
     else:
         raise SystemExit(f"unknown approach {approach}")
 

@@ -111,8 +111,11 @@ def key_metric(r: dict) -> str:
             s += f", hard {pct(h.get('eer'))} (minDCF {num(h.get('min_dcf_p001'))})"
         return s
     if a == "ts-asr":
-        return (f"WER syn {pct(q.get('wer_synthetic_raw'))}→{pct(q.get('wer_synthetic_tsasr'))}, "
-                f"real {pct(q.get('wer_real_raw'))}→{pct(q.get('wer_real_tsasr'))}")
+        s = (f"WER syn {pct(q.get('wer_synthetic_raw'))}→{pct(q.get('wer_synthetic_tsasr'))}, "
+             f"real {pct(q.get('wer_real_raw'))}→{pct(q.get('wer_real_tsasr'))}")
+        if q.get("leaked_words_per_min_tsasr") is not None:
+            s += f"; leak {q['leaked_words_per_min_raw']:.1f}→{q['leaked_words_per_min_tsasr']:.1f} w/min"
+        return s
     return ""
 
 
