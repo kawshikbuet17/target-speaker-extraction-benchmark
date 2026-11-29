@@ -265,7 +265,7 @@ class Picker:
         self.m = EncoderClassifier.from_hparams(
             source="speechbrain/spkrec-ecapa-voxceleb",
             savedir=str(ROOT / "cache" / "speechbrain" / "spkrec-ecapa-voxceleb"),
-            run_opts={"device": device})
+            run_opts={"device": "cuda:0" if device == "cuda" else device})
 
     def emb(self, x: np.ndarray) -> np.ndarray:
         import torch

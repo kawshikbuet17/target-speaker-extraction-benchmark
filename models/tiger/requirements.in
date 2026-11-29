@@ -1,0 +1,12 @@
+torch==2.5.1
+huggingface_hub
+librosa==0.10.2.post1
+torch-complex==0.4.4
+typeguard==2.13.3
+packaging
+numpy<2
+soundfile
+rich==13.9.4
+pytorch-lightning==2.0.2
+setuptools<70
+safetensors
