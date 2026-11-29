@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "multitalker-parakeet-0.6b",
+    "name": "multitalker-parakeet-streaming-0.6b-v1 + Sortformer v2.1 + enrollment prefeed",
+    "approach": "ts-asr",
+    "variants_tested": [
+      "nvidia/multitalker-parakeet-streaming-0.6b-v1 + nvidia/diar_streaming_sortformer_4spk-v2.1 (NeMo Speech @ 085f576), card defaults (att_context_size [70, 13], Sortformer chunk 6 / right context 7)"
+    ],
+    "params": 739977225,
+    "params_source": "measured",
+    "disk_size_mb": 2961.19,
+    "license": "NVIDIA Open Model License",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "amp (autocast, card default)",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.12.11",
+      "torch": "2.8.0",
+      "nemo_toolkit": "3.1.0+085f576a78",
+      "numpy": "2.5.5"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      90.8194,
+      90.912,
+      76.4796
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 90.8194,
+    "rtf": 0.46382,
+    "rtfx": 2.16,
+    "streaming": {
+      "chunk_ms": 1120.0,
+      "lookahead_ms": 0.0,
+      "algorithmic_latency_ms": 1120.0,
+      "chunk_compute_ms": {
+        "mean": 412.7,
+        "p50": 451.722,
+        "p95": 517.527,
+        "max": 547.535,
+        "n": 522
+      },
+      "first_output_latency_ms": 1553.75,
+      "realtime_ok": true
+    },
+    "load_time_s": 44.626,
+    "measured_audio_per_step_ms": 1105.3
+  },
+  "memory": {
+    "peak_ram_mb": 4063.4,
+    "peak_gpu_mb": 5918.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 5287.5,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 300,
+      "max": 1590
+    },
+    "gpu_temp_max_c": 85,
+    "gpu_thermal_throttle_frac": 0.82
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "wer_synthetic_tsasr": 0.1224,
+    "wer_synthetic_raw": 0.3133,
+    "wer_real_tsasr": 0.1853,
+    "wer_real_raw": 0.2649,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_tsasr": 1.031
+  },
+  "not_measured": {},
+  "notes": [
+    "Params: ASR 622,283,265 + Sortformer v2.1 117,693,960.",
+    "Enrollment prefeed: enrollment + 0.3 s silence + mixture in one streaming session. Target = speaker whose sentences cover the enrollment most; transcript = that speaker's words after the enrollment.",
+    "Output is segment-level (start/end). sent_break_sec = 0 makes one segment per streaming update; words are spread evenly over each segment, so word times (used for the leakage metric and to drop enrollment words) are approximate to about one step (1.12 s).",
+    "Algorithmic latency = one cache-aware chunk (1120 ms; the 13-frame right context is inside it). T4 attention shim: sdpa."
+  ]
+}
