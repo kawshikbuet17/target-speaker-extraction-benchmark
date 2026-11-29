@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "speechbrain-ecapa",
+    "name": "SpeechBrain ECAPA-TDNN",
+    "approach": "embedding",
+    "variants_tested": [
+      "speechbrain/spkrec-ecapa-voxceleb (speechbrain 1.1.1)"
+    ],
+    "params": 20767552,
+    "params_source": "measured",
+    "disk_size_mb": 83.32,
+    "license": "Apache-2.0",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "speechbrain": "1.1.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 40,
+    "timing_items": 40
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      24.8389,
+      25.7007,
+      24.215
+    ],
+    "total_audio_s": 211.96,
+    "total_proc_s": 24.8389,
+    "rtf": 0.11719,
+    "rtfx": 8.53,
+    "streaming": null,
+    "load_time_s": 0.487,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here",
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 791.8,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {},
+  "not_measured": {
+    "quality": "timing-only run (--no-quality); quality is in the GPU run"
+  },
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization.",
+    "This model is also the fixed 'pick' embedding of scripts/score.py for separate+pick rows."
+  ]
+}
