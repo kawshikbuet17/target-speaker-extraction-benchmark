@@ -42,7 +42,9 @@ Test set `tsebench-v1` (24 synthetic + 10 Krisp files). Tesla T4, fp32, offline,
 | Quality | Raw mixture | After TIGER + pick |
 |---|---|---|
 | WER synthetic | 31.3% | 17.8% |
+| WER synthetic (median item) | 5.0% | 3.3% |
 | WER real (Krisp) | 26.5% | 15.0% |
+| WER real (Krisp, median item) | 17.1% | 5.9% |
 | Leaked background words / min (Krisp) | 42.0 | 15.0 |
 | SI-SDRi (synthetic) | – | 8.2 dB (0 dB SIR: 5.5, 5 dB: 10.2, 10 dB: 9.0) |
 | Pick agrees with SI-SDR oracle | – | 95.8% |

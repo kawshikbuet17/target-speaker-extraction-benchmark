@@ -35,6 +35,10 @@ Whisper reference: faster-whisper large-v3-turbo, beam 5, temperature 0.0, on cu
 | wer_synthetic_processed | 0.177 |
 | wer_real_raw | 0.265 |
 | wer_real_processed | 0.15 |
+| wer_synthetic_raw_median_item | 0.05 |
+| wer_synthetic_processed_median_item | 0.033 |
+| wer_real_raw_median_item | 0.171 |
+| wer_real_processed_median_item | 0.059 |
 | leaked_words_per_min_raw | 42.018 |
 | leaked_words_per_min_processed | 14.951 |
 | pick_agrees_with_oracle | 0.958 |

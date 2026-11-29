@@ -249,6 +249,12 @@ def score_audio_outputs(items, get_wav, asr: ASR, quality: dict, man_sha: str, t
     for s in ["synthetic", "real"]:
         q[f"wer_{s}_raw"] = corpus_wer(wc_raw[s])
         q[f"wer_{s}_{tag}"] = corpus_wer(wc_proc[s])
+    for s in ["synthetic", "real"]:
+        pr = [per[k]["wer_proc"] for k in per if (k.startswith("syn") if s == "synthetic" else not k.startswith("syn"))]
+        rr = [per[k]["wer_raw"] for k in per if (k.startswith("syn") if s == "synthetic" else not k.startswith("syn"))]
+        if pr:
+            q[f"wer_{s}_raw_median_item"] = round(float(np.median(rr)), 4)
+            q[f"wer_{s}_{tag}_median_item"] = round(float(np.median(pr)), 4)
     if leak_raw[1] > 0:
         q["leaked_words_per_min_raw"] = round(leak_raw[0] / leak_raw[1], 3)
         q[f"leaked_words_per_min_{tag}"] = round(leak_proc[0] / leak_proc[1], 3)

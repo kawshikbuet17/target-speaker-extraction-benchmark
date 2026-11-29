@@ -6,7 +6,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 05,ReDimNet2 (B0–B6),redimnet2,Speaker embedding,done,12.39M,MIT,yes,cuda,fp32,Tesla T4,0.01136,88.05,0.762,,,,1762.0,1101.6,"EER clean 0.0%, hard 8.2% (minDCF 0.245)"
 06,tse-conv-tasnet-48k,tse-conv-tasnet-48k,Extract,blocked (weights not public (HF repo gone)),1.45M (card),Check card,unclear,,,,,,,,,,,,
 07,pyannote segmentation-3.0,pyannote-segmentation-3,Gate (component),blocked (needs HF access (gated; HF_TOKEN not set)),1.47M (card),MIT (gated),yes,,,,,,,,,,,,
-08,DeepFilterNet3,deepfilternet3,Noise suppression (baseline),planned,— (sheet),MIT / Apache-2.0,yes,,,,,,,,,,,,
+08,DeepFilterNet3,deepfilternet3,Noise suppression (baseline),done,2.14M,MIT / Apache-2.0,yes,cuda,fp32,Tesla T4,0.00828,120.77,2.093,,,,1628.0,2746.6,"WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min"
 09,Hush,hush,Extract (no enrollment),planned,~8 MB model (DeepFilterNet-based) (sheet),Apache-2.0,yes,,,,,,,,,,,,
 10,3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2,3dspeaker-campp-eres2net,Speaker embedding,planned,7.2M / 6.61M / 17.8M (sheet),Apache-2.0,yes,,,,,,,,,,,,
 11,WeSpeaker ResNet34-LM (pyannote),wespeaker-resnet34-lm,Speaker embedding,planned,~6.6M (sheet),CC-BY-4.0 (gated),yes,,,,,,,,,,,,
