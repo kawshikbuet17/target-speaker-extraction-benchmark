@@ -1,10 +1,10 @@
 """Shared results.json schema, writer and validator.
 
-Every model writes models/NN_slug/results/results.json:
+Every model writes models/<slug>/results/results.json:
 
 {
   "schema_version": 1,
-  "model": {"folder": "01_silero-vad", "name": "Silero VAD v6", "approach": "vad",
+  "model": {"folder": "silero-vad", "name": "Silero VAD v6", "approach": "vad",
             "variants_tested": ["v6.2"], "params": 309633, "params_source": "measured" | "card" | null,
             "disk_size_mb": 2.2, "license": "MIT", "commercial": "yes" | "no" | "unclear"},
   "status": "done" | "blocked" | "skipped" | "docs-only",
@@ -26,7 +26,7 @@ Every model writes models/NN_slug/results/results.json:
   "notes": ["..."]
 }
 
-Output files (in models/NN_slug/outputs/, gitignored), per approach:
+Output files (in models/<slug>/outputs/, gitignored), per approach:
   extract        <id>.wav                 target estimate
   separate       <id>_s0.wav, <id>_s1.wav ... all streams (score.py picks)
   gate           <id>.json  {"segments": [[start, end], ...], "sr": 16000,
@@ -158,8 +158,13 @@ def to_markdown(r: dict) -> str:
     rows += [("Peak GPU mem (MB)", mem.get("peak_gpu_mb")), ("Peak RAM (MB)", mem.get("peak_ram_mb"))]
     lines += [f"| {k} | {_fmt(v)} |" for k, v in rows]
     if q:
-        lines += ["", "## Quality", "", "| Metric | Value |", "|---|---|"]
-        for k, v in _flatten(q).items():
+        lines += ["", "## Quality", ""]
+        if q.get("whisper_reference"):
+            w = q["whisper_reference"]
+            lines += [f"Whisper reference: faster-whisper {w.get('model')}, beam {w.get('beam_size')}, "
+                      f"temperature {w.get('temperature')}, on {w.get('device')} (see parent README).", ""]
+        lines += ["| Metric | Value |", "|---|---|"]
+        for k, v in _flatten({k: v for k, v in q.items() if k != "whisper_reference"}).items():
             lines.append(f"| {k} | {_fmt(v)} |")
     if r.get("not_measured"):
         lines += ["", "## Not measured", ""] + [f"- {k}: {v}" for k, v in r["not_measured"].items()]

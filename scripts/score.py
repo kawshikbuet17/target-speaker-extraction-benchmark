@@ -2,7 +2,7 @@
 """Score one model's outputs with the shared eval env and write quality into results.json.
 
     python ../../scripts/score.py --model-dir .          (from a model folder)
-    eval/.venv/bin/python scripts/score.py --model-dir models/01_silero-vad
+    eval/.venv/bin/python scripts/score.py --model-dir models/silero-vad
 
 If started with another Python, it re-runs itself with eval/.venv/bin/python.
 
@@ -384,7 +384,6 @@ def main():
         eer, dcf = eer_mindcf(np.array(sc), np.array(lab))
         quality.update(eer=round(eer, 5), min_dcf_p001=round(dcf, 4), n_trials=len(lab),
                        n_target_trials=int(sum(lab)), trial_set="data/embed/trials.txt (LibriSpeech test-clean, clean)")
-        quality.pop("whisper_reference", None)
 
     elif approach == "ts-asr":
         wc = {"synthetic": [], "real": []}
@@ -408,6 +407,8 @@ def main():
         raise SystemExit(f"unknown approach {approach}")
 
     asr.save_cache()
+    if approach in ("vad", "embedding"):
+        quality.pop("whisper_reference", None)
     r["quality"] = quality
     results.write_all(r, mdir / "results")
     (mdir / "results" / "per_item.json").write_text(json.dumps(per, indent=1, ensure_ascii=False) + "\n")

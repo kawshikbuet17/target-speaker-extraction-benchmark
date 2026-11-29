@@ -58,7 +58,8 @@ def run(process: Callable, items: list, timing_items: list, repeats: int = 3,
     """Run quality pass and timed passes.
 
     process(item) -> None or dict with optional keys:
-        "chunk_times": [seconds per chunk], "first_output_s": float
+        "chunk_times": [seconds per chunk],
+        "first_output_s": compute seconds from stream start until the first output
     streaming: {"chunk_ms": .., "lookahead_ms": ..} for streaming models, else None.
     Returns the "timing" dict (without load_time_s).
     """
@@ -101,7 +102,11 @@ def run(process: Callable, items: list, timing_items: list, repeats: int = 3,
             "algorithmic_latency_ms": streaming.get("algorithmic_latency_ms",
                                                     chunk_ms + streaming.get("lookahead_ms", 0)),
             "chunk_compute_ms": cs,
-            "first_output_latency_ms": round(median(first_outs) * 1000, 2) if first_outs else None,
+            # time until the first output exists if audio arrives in real time:
+            # algorithmic latency (wait for chunk + lookahead) + compute until first output
+            "first_output_latency_ms": (round(streaming.get("algorithmic_latency_ms",
+                                                            chunk_ms + streaming.get("lookahead_ms", 0))
+                                              + median(first_outs) * 1000, 2) if first_outs else None),
             "realtime_ok": (cs["p95"] < chunk_ms) if cs["p95"] is not None else None,
         }
     return out

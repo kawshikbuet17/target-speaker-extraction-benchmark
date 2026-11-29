@@ -33,7 +33,7 @@ outputs/
 cache/
 .cache/
 models/*/results/audio/
-models/*/outputs/
+models/*/outputs*/
 models/*/repo/
 models/*/pretrained/
 *.wav

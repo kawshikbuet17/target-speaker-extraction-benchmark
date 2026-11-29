@@ -19,7 +19,7 @@ Input list: `target_user_extraction_models.xlsx` (read-only; ignore the Status a
 - `common/`: pip package `tsebench_common` (audio I/O, timing, memory, results.json schema).
 - `eval/`: shared scoring env (faster-whisper, jiwer, SI-SDR, EER).
 - `scripts/`: build_testset.py, score.py, collect_results.py.
-- `models/NN_slug/`: one folder per xlsx row, own `.venv`, files:
+- `models/<slug>/`: one folder per xlsx row, own `.venv`, files:
   README.md, setup.sh, requirements.txt, run.py, benchmark.py, results/results.json, results/results.md.
 - `data/`, `cache/`, weights, audio: never committed.
 
@@ -38,7 +38,8 @@ Input list: `target_user_extraction_models.xlsx` (read-only; ignore the Status a
 3. Create folder files, setup.sh, install, run one sample, benchmark, `scripts/score.py`.
 4. Write README (template in the parent README "How to add a model").
 5. `python scripts/collect_results.py`, then commit only that folder + README.md + results/summary.csv.
-   Message: `Add NN <model>: setup, run, benchmark` or `Document NN <model>: blocked - <reason>`.
+   Message: `Add <model>: setup, run, benchmark` or `Document <model>: blocked - <reason>`.
+   Folder names have no number prefix; run order lives in models/plan.json and the README `#` column.
 6. About 3 serious attempts per model, then document as blocked and move on.
 
 ## Docs style

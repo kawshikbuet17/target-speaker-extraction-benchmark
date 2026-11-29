@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "silero-vad",
+    "name": "Silero VAD v6",
+    "approach": "vad",
+    "variants_tested": [
+      "silero-vad 6.3 JIT, 16 kHz branch"
+    ],
+    "params": 243585,
+    "params_source": "measured",
+    "disk_size_mb": 2.24,
+    "license": "MIT",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "silero-vad": "6.3",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      4.2191,
+      3.8159,
+      3.7327
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 3.8159,
+    "rtf": 0.01949,
+    "rtfx": 51.31,
+    "streaming": {
+      "chunk_ms": 32.0,
+      "lookahead_ms": 0,
+      "algorithmic_latency_ms": 32.0,
+      "chunk_compute_ms": {
+        "mean": 0.632,
+        "p50": 0.617,
+        "p95": 1.093,
+        "max": 2.546,
+        "n": 18342
+      },
+      "first_output_latency_ms": 32.68,
+      "realtime_ok": true
+    },
+    "load_time_s": 0.102
+  },
+  "memory": {
+    "peak_ram_mb": 412.6,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {},
+  "not_measured": {},
+  "notes": [
+    "Params counted on the 16 kHz sub-model (_model). The JIT file also holds an 8 kHz sub-model (219009 params) that is not used here.",
+    "Segments: hysteresis 0.5 / 0.35, min speech 250 ms, min silence 100 ms, pad 30 ms (silero defaults).",
+    "Per-chunk time includes the host<->device copy of one 32 ms chunk."
+  ]
+}

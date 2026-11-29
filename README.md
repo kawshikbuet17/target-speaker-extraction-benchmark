@@ -17,7 +17,7 @@ scripts/build_testset.py     builds data/ (fixed seed)
 scripts/score.py             scores one model's outputs -> results.json "quality"
 scripts/collect_results.py   builds results/summary.csv and the tables below
 models/plan.json             execution order and folder names
-models/NN_slug/              one folder per xlsx row (own .venv, gitignored)
+models/<slug>/              one folder per xlsx row, no number prefix (own .venv, gitignored)
 results/summary.csv          one row per model
 data/, cache/                test set and model caches (gitignored)
 ```
@@ -25,7 +25,7 @@ data/, cache/                test set and model caches (gitignored)
 How one model is measured:
 
 ```
- data/manifest.json ──► models/NN/benchmark.py ──► outputs/ (wav | json | npz | txt)
+ data/manifest.json ──► models/<slug>/benchmark.py ──► outputs/ (wav | json | npz | txt)
                               │                          │
                               ▼                          ▼
                       results/results.json ◄── scripts/score.py (eval env, Whisper)
@@ -50,7 +50,7 @@ bash eval/setup.sh
 eval/.venv/bin/python scripts/build_testset.py --out data
 
 # 3. run one model
-cd models/01_silero-vad
+cd models/silero-vad
 bash setup.sh
 source .venv/bin/activate
 python benchmark.py --testset ../../data --out results/
@@ -117,74 +117,74 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 <!-- OVERVIEW:BEGIN -->
 | # | Model | Approach | Params | Real-time? | License (commercial?) | Maintainer | Source | Folder | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| 01 | Silero VAD v6 | VAD | ~2 MB (sheet) | Yes | MIT (yes) | Silero | [link](https://github.com/snakers4/silero-vad) | models/01_silero-vad/ | planned |
-| 02 | TEN-VAD | VAD | Small (sheet) | Yes | Apache-2.0 + non-compete clause (unclear) | Agora (TEN framework) | [link](https://github.com/TEN-framework/ten-vad) | models/02_ten-vad/ | planned |
-| 03 | FireRedVAD | VAD | Small (sheet) | Yes | Check repo (unclear) | FireRedTeam (Xiaohongshu) | [link](https://github.com/FireRedTeam/FireRedVAD) | models/03_fireredvad/ | planned |
-| 04 | TIGER | Separate + pick | <1M (speech); 4.22M (DnR variant) (sheet) | Not stated | Apache-2.0 (yes) | Tsinghua (Kai Li et al.) | [link](https://huggingface.co/JusperLee/TIGER-speech) | models/04_tiger/ | planned |
-| 05 | ReDimNet2 (B0–B6) | Speaker embedding | 1.1M–12.3M (sheet) | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | models/05_redimnet2/ | planned |
-| 06 | tse-conv-tasnet-48k | Extract | 1.45M (sheet) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | models/06_tse-conv-tasnet-48k/ | planned |
-| 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M (sheet) | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | models/07_pyannote-segmentation-3/ | planned |
-| 08 | DeepFilterNet3 | Noise suppression (baseline) | — (sheet) | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | models/08_deepfilternet3/ | planned |
-| 09 | Hush | Extract (no enrollment) | ~8 MB model (DeepFilterNet-based) (sheet) | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | models/09_hush/ | planned |
-| 10 | 3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2 | Speaker embedding | 7.2M / 6.61M / 17.8M (sheet) | — | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | models/10_3dspeaker-campp-eres2net/ | planned |
-| 11 | WeSpeaker ResNet34-LM (pyannote) | Speaker embedding | ~6.6M (sheet) | — | CC-BY-4.0 (gated) (yes) | pyannote / WeNet | [link](https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM) | models/11_wespeaker-resnet34-lm/ | planned |
-| 12 | VAD + speaker-verification gate (DIY) | Gate | VAD ~2 MB + embedding 1–27M (sheet) | Yes | Depends on parts (yes) | — | [link](https://github.com/snakers4/silero-vad) | models/12_vad-verification-gate/ | planned |
-| 13 | diarize (PyPI) | Gate (offline 2nd pass) | Silero VAD + WeSpeaker embedding (sheet) | No (CPU-only) | Apache-2.0 (yes) | Community | [link](https://pypi.org/project/diarize/) | models/13_diarize-pypi/ | planned |
-| 14 | diart + speaker verification | Gate | Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet) | Yes | MIT (code) + each model's license (yes) | Juan Coria; P. Burke (2026 paper) | [link](https://github.com/juanmc2005/diart) | models/14_diart-verification/ | planned |
-| 15 | pyannote speaker-diarization-3.1 | Gate (offline 2nd pass) | ~8M (segmentation-3.0 1.47M + ResNet34 ~6.6M) (sheet) | No | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/speaker-diarization-3.1) | models/15_pyannote-diarization-3.1/ | planned |
-| 16 | pyannote speaker-diarization-community-1 | Gate (offline 2nd pass) | ~8M (segmentation + WeSpeaker ResNet34) (sheet) | No | CC-BY-4.0 (gated) (yes) | pyannote / pyannoteAI | [link](https://huggingface.co/pyannote/speaker-diarization-community-1) | models/16_pyannote-community-1/ | planned |
-| 17 | sherpa-onnx speaker diarization | Gate (offline 2nd pass) | ~8M (segmentation-3.0 + 3D-Speaker / NeMo embedding) (sheet) | No (offline API) | Apache-2.0 (yes) | k2-fsa (Next-gen Kaldi) | [link](https://github.com/k2-fsa/sherpa-onnx) | models/17_sherpa-onnx-diarization/ | planned |
-| 18 | 3D-Speaker diarization pipeline | Gate (offline 2nd pass) | CAM++ ~7.2M + VAD (sheet) | No | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | models/18_3dspeaker-diarization/ | planned |
-| 19 | WhisperX | Gate (offline 2nd pass) | Diarization ≈8M (pyannote) + Whisper (sheet) | No | BSD-2-Clause (yes) | Max Bain | [link](https://github.com/m-bain/whisperX) | models/19_whisperx/ | planned |
-| 20 | Senko | Gate (offline 2nd pass) | ~9M (CAM++ 7.2M + segmentation-3.0 VAD) (sheet) | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | models/20_senko/ | planned |
-| 21 | LS-EEND | Gate | ~10M (estimate) (sheet) | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | models/21_ls-eend/ | planned |
-| 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | Not stated (sheet) | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | models/22_td-speakerbeam-espnet/ | planned |
-| 23 | ReDimNet2+ | Speaker embedding | ~12.3M (B6 backbone) (sheet) | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | models/23_redimnet2-plus/ | planned |
-| 24 | voiceprint-focus x16 | Extract | ~17M (est. from 65.5 MiB ONNX) (sheet) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | models/24_voiceprint-focus/ | planned |
-| 25 | SpeechBrain ECAPA-TDNN | Speaker embedding | ~20M (sheet) | — | Apache-2.0 (yes) | SpeechBrain | [link](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | models/25_speechbrain-ecapa/ | planned |
-| 26 | USEF-TSE / USEF-Laura-TSE | Extract | Not stated (TF-GridNet front-end) (sheet) | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | models/26_usef-tse/ | planned (Laura variant: ask first) |
-| 27 | TitaNet-Large | Speaker embedding | 23M (sheet) | — | CC-BY-4.0 (yes) | NVIDIA | [link](https://huggingface.co/nvidia/speakerverification_en_titanet_large) | models/27_titanet-large/ | planned |
-| 28 | SUPlime | Gate (offline 2nd pass) | Segmentation + SimAM-ResNet34 (~25M) (sheet) | No | CC BY-NC 4.0 weights; MIT code (no) | Re:WayAI | [link](https://huggingface.co/rewayai/suplime) | models/28_suplime/ | planned |
-| 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.2M / 50.2M (sheet) | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | models/29_wespeaker-simam-resnet/ | planned |
-| 30 | DiariZen | Gate (offline 2nd pass) | Large-s80 ≈ 69M; Base-s80 ≈ 25M (sheet) | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | models/30_diarizen/ | planned |
-| 31 | VoxLock | Extract | 27M (sheet) | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | models/31_voxlock/ | planned |
-| 32 | ECAPA2 | Speaker embedding | 27.1M (sheet) | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | models/32_ecapa2/ | planned |
-| 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | TitaNet-L 23M + MSDD + VAD (sheet) | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | models/33_nemo-cascaded-diarizer/ | planned |
-| 34 | ClearerVoice-Studio TSE | Extract | Not stated (sheet) | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | models/34_clearervoice-tse/ | planned |
-| 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | models/35_pyannote-separation-ami/ | planned |
-| 36 | Nemotron 3 Diarization + enrollment prefeed | Gate | 99.2M (sheet) | Yes | OpenMDW-1.1 (commercial OK) (yes) | NVIDIA | [link](https://huggingface.co/nvidia/Nemotron-3-Diarization) | models/36_nemotron3-diarization/ | planned |
-| 37 | Streaming Sortformer 4spk v2.1 + enrollment prefeed | Gate | 117M (sheet) | Yes | NVIDIA Open Model License (yes) | NVIDIA | [link](https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1) | models/37_sortformer-4spk-v2.1/ | planned |
-| 38 | Audar-Diarization-V1 | Gate | 117.7M (sheet) | Yes | AudarAI Community License v1.0 (limited commercial; enterprise license for large-scale / MaaS) (unclear) | Audar AI (community fine-tune) | [link](https://huggingface.co/audarai/Audar-Diarization-V1) | models/38_audar-diarization-v1/ | planned |
-| 39 | Ultra-Sortformer 8spk | Gate | ~117M (sheet) | Yes | Apache-2.0 on fine-tune; NVIDIA OML on base (unclear) | devsy0117 / mago-ai (community) | [link](https://huggingface.co/mago-ai/ultra_diar_streaming_sortformer_8spk_v1) | models/39_ultra-sortformer-8spk/ | planned |
-| 40 | G-STAR Streaming Sortformer 8spk v0 | Gate | ~117M (sheet) | Yes | Not stated (base: NVIDIA OML) (unclear) | G-STAR-SA-ASR (community) | [link](https://huggingface.co/G-STAR-SA-ASR/gstar_streaming_sortformer_8spk_v0) | models/40_gstar-sortformer-8spk/ | planned |
-| 41 | WhisperLiveKit | Gate (framework) | Diarizer: Sortformer ~117M or diart (Whisper not counted) (sheet) | Yes | MIT (WLK code); SimulStreaming backend dual-licensed (yes) | Quentin Fuxa | [link](https://github.com/QuentinFuxa/WhisperLiveKit) | models/41_whisperlivekit/ | planned |
-| 42 | multitalker-parakeet-streaming-0.6b-v1 | TS-ASR | 0.6B (sheet) | Yes | Check card (unclear) | NVIDIA | [link](https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1) | models/42_multitalker-parakeet-0.6b/ | planned |
-| 43 | DiCoW v3.3 | TS-ASR | 0.9B (sheet) | No (30 s windows) | CC-BY-4.0 weights; Apache-2.0 code (yes) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/DiCoW_v3_3) | models/43_dicow-v3.3/ | ask first |
-| 44 | SE-DiCoW | TS-ASR | ~1B (sheet) | No | CC-BY-4.0 (verify) (unclear) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/SE-DiCoW) | models/44_se-dicow/ | ask first |
-| 45 | SoloSpeech | Extract | Not stated (sheet) | No | Check repo (unclear) | Helin Wang et al. | [link](https://github.com/WangHelin1997/SoloSpeech) | models/45_solospeech/ | ask first |
-| 46 | AuK | Extract (generative foundation model) | Not stated (sheet) | No | Check repo (unclear) | Tencent Hunyuan | [link](https://github.com/Tencent-Hunyuan/AuK) | models/46_auk/ | ask first |
-| 47 | SAM-Audio | Separate (text/visual/span prompts) | 1.93B (base-tv) / 3.72B (large-tv) (sheet) | No | SAM License (commercial OK, use restrictions) (yes) | Meta FAIR | [link](https://huggingface.co/facebook/sam-audio-large-tv) | models/47_sam-audio/ | ask first |
-| 48 | REAL-TSE causal baselines (spk_emb_causal_100, tfmap_context_causal_100) | Extract | ~27M (BSRNN) (sheet) | Yes (≤100 ms rule) | WeSep code Apache-2.0; checkpoint license unclear (unclear) | REAL-TSE / WeSep authors | [link](https://github.com/REAL-TSE/wesep-real-tse) | models/48_real-tse-causal/ | docs-only |
-| 49 | WeSep toolkit | Extract (toolkit) | BSRNN / SpEx+ / others (sheet) | Causal recipes | Apache-2.0 (yes) | WeNet community | [link](https://github.com/wenet-e2e/WeSep) | models/49_wesep-toolkit/ | docs-only |
-| 50 | SpeakerBeam (BUT, Asteroid) | Extract (train yourself) | — (sheet) | Causal possible | Check repo (unclear) | BUT / NTT authors | [link](https://github.com/butspeechfit/speakerbeam) | models/50_speakerbeam-but/ | docs-only |
-| 51 | TS-SUPERB | Toolkit | — (sheet) | — | Check repo (unclear) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/TS_SUPERB) | models/51_ts-superb/ | docs-only |
-| 52 | Legacy TSE research code (SpEx+, WASE, LiMuSE, speaker_extraction, UniversalSpeakerExtraction) | Extract (research) | — (sheet) | No | Check each repo (unclear) | Various | [link](https://github.com/gemengtju/SpEx_Plus) | models/52_legacy-tse-code/ | docs-only |
-| 53 | Personal VAD / HyWA PVAD | Gate (frame-level) | ~130K (PVAD paper) (sheet) | Yes (paper) | Paper only; Google holds a patent on PVAD 2.0 (no) | Google; HyWA authors | [link](https://arxiv.org/abs/1908.04284) | models/53_personal-vad/ | docs-only |
-| 54 | Asymmetric CFG TS-ASR (enrollment-conditioned Whisper) | TS-ASR (paper) | — (sheet) | — | Paper (unclear) | — | [link](https://arxiv.org/abs/2609.30476) | models/54_asymmetric-cfg-ts-asr/ | docs-only |
-| 55 | FluidAudio | Gate | Sortformer 117M / LS-EEND ~10M (sheet) | Yes | Apache-2.0 (SDK) (yes) | FluidInference | [link](https://github.com/FluidInference/FluidAudio) | models/55_fluidaudio/ | docs-only |
-| 56 | Falcon | Extract (audio + video) | Not stated (sheet) | Yes (causal) | Check repo (unclear) | Kai Li et al. (NeurIPS 2026) | [link](https://github.com/JusperLee/Falcon) | models/56_falcon/ | docs-only |
-| 57 | DAVE | Extract (audio + video) | TIGER-M backbone 2.56M (sheet) | No | Check repo (unclear) | TaurenMountain | [link](https://huggingface.co/TaurenMountain/DAVE) | models/57_dave/ | docs-only |
-| 58 | Tap2Listen | Extract (audio + video) | Not stated (sheet) | Yes (paper) | Paper (unclear) | Hansol Park et al. | [link](https://arxiv.org/abs/2610.36643) | models/58_tap2listen/ | docs-only |
+| 01 | Silero VAD v6 | VAD | 243.6K | Yes | MIT (yes) | Silero | [link](https://github.com/snakers4/silero-vad) | [models/silero-vad/](models/silero-vad/) | done |
+| 02 | TEN-VAD | VAD | Small (sheet) | Yes | Apache-2.0 + non-compete clause (unclear) | Agora (TEN framework) | [link](https://github.com/TEN-framework/ten-vad) | models/ten-vad/ | planned |
+| 03 | FireRedVAD | VAD | Small (sheet) | Yes | Check repo (unclear) | FireRedTeam (Xiaohongshu) | [link](https://github.com/FireRedTeam/FireRedVAD) | models/fireredvad/ | planned |
+| 04 | TIGER | Separate + pick | <1M (speech); 4.22M (DnR variant) (sheet) | Not stated | Apache-2.0 (yes) | Tsinghua (Kai Li et al.) | [link](https://huggingface.co/JusperLee/TIGER-speech) | models/tiger/ | planned |
+| 05 | ReDimNet2 (B0–B6) | Speaker embedding | 1.1M–12.3M (sheet) | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | models/redimnet2/ | planned |
+| 06 | tse-conv-tasnet-48k | Extract | 1.45M (sheet) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | models/tse-conv-tasnet-48k/ | planned |
+| 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M (sheet) | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | models/pyannote-segmentation-3/ | planned |
+| 08 | DeepFilterNet3 | Noise suppression (baseline) | — (sheet) | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | models/deepfilternet3/ | planned |
+| 09 | Hush | Extract (no enrollment) | ~8 MB model (DeepFilterNet-based) (sheet) | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | models/hush/ | planned |
+| 10 | 3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2 | Speaker embedding | 7.2M / 6.61M / 17.8M (sheet) | — | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | models/3dspeaker-campp-eres2net/ | planned |
+| 11 | WeSpeaker ResNet34-LM (pyannote) | Speaker embedding | ~6.6M (sheet) | — | CC-BY-4.0 (gated) (yes) | pyannote / WeNet | [link](https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM) | models/wespeaker-resnet34-lm/ | planned |
+| 12 | VAD + speaker-verification gate (DIY) | Gate | VAD ~2 MB + embedding 1–27M (sheet) | Yes | Depends on parts (yes) | — | [link](https://github.com/snakers4/silero-vad) | models/vad-verification-gate/ | planned |
+| 13 | diarize (PyPI) | Gate (offline 2nd pass) | Silero VAD + WeSpeaker embedding (sheet) | No (CPU-only) | Apache-2.0 (yes) | Community | [link](https://pypi.org/project/diarize/) | models/diarize-pypi/ | planned |
+| 14 | diart + speaker verification | Gate | Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet) | Yes | MIT (code) + each model's license (yes) | Juan Coria; P. Burke (2026 paper) | [link](https://github.com/juanmc2005/diart) | models/diart-verification/ | planned |
+| 15 | pyannote speaker-diarization-3.1 | Gate (offline 2nd pass) | ~8M (segmentation-3.0 1.47M + ResNet34 ~6.6M) (sheet) | No | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/speaker-diarization-3.1) | models/pyannote-diarization-3.1/ | planned |
+| 16 | pyannote speaker-diarization-community-1 | Gate (offline 2nd pass) | ~8M (segmentation + WeSpeaker ResNet34) (sheet) | No | CC-BY-4.0 (gated) (yes) | pyannote / pyannoteAI | [link](https://huggingface.co/pyannote/speaker-diarization-community-1) | models/pyannote-community-1/ | planned |
+| 17 | sherpa-onnx speaker diarization | Gate (offline 2nd pass) | ~8M (segmentation-3.0 + 3D-Speaker / NeMo embedding) (sheet) | No (offline API) | Apache-2.0 (yes) | k2-fsa (Next-gen Kaldi) | [link](https://github.com/k2-fsa/sherpa-onnx) | models/sherpa-onnx-diarization/ | planned |
+| 18 | 3D-Speaker diarization pipeline | Gate (offline 2nd pass) | CAM++ ~7.2M + VAD (sheet) | No | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | models/3dspeaker-diarization/ | planned |
+| 19 | WhisperX | Gate (offline 2nd pass) | Diarization ≈8M (pyannote) + Whisper (sheet) | No | BSD-2-Clause (yes) | Max Bain | [link](https://github.com/m-bain/whisperX) | models/whisperx/ | planned |
+| 20 | Senko | Gate (offline 2nd pass) | ~9M (CAM++ 7.2M + segmentation-3.0 VAD) (sheet) | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | models/senko/ | planned |
+| 21 | LS-EEND | Gate | ~10M (estimate) (sheet) | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | models/ls-eend/ | planned |
+| 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | Not stated (sheet) | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | models/td-speakerbeam-espnet/ | planned |
+| 23 | ReDimNet2+ | Speaker embedding | ~12.3M (B6 backbone) (sheet) | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | models/redimnet2-plus/ | planned |
+| 24 | voiceprint-focus x16 | Extract | ~17M (est. from 65.5 MiB ONNX) (sheet) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | models/voiceprint-focus/ | planned |
+| 25 | SpeechBrain ECAPA-TDNN | Speaker embedding | ~20M (sheet) | — | Apache-2.0 (yes) | SpeechBrain | [link](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | models/speechbrain-ecapa/ | planned |
+| 26 | USEF-TSE / USEF-Laura-TSE | Extract | Not stated (TF-GridNet front-end) (sheet) | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | models/usef-tse/ | planned (Laura variant: ask first) |
+| 27 | TitaNet-Large | Speaker embedding | 23M (sheet) | — | CC-BY-4.0 (yes) | NVIDIA | [link](https://huggingface.co/nvidia/speakerverification_en_titanet_large) | models/titanet-large/ | planned |
+| 28 | SUPlime | Gate (offline 2nd pass) | Segmentation + SimAM-ResNet34 (~25M) (sheet) | No | CC BY-NC 4.0 weights; MIT code (no) | Re:WayAI | [link](https://huggingface.co/rewayai/suplime) | models/suplime/ | planned |
+| 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.2M / 50.2M (sheet) | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | models/wespeaker-simam-resnet/ | planned |
+| 30 | DiariZen | Gate (offline 2nd pass) | Large-s80 ≈ 69M; Base-s80 ≈ 25M (sheet) | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | models/diarizen/ | planned |
+| 31 | VoxLock | Extract | 27M (sheet) | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | models/voxlock/ | planned |
+| 32 | ECAPA2 | Speaker embedding | 27.1M (sheet) | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | models/ecapa2/ | planned |
+| 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | TitaNet-L 23M + MSDD + VAD (sheet) | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | models/nemo-cascaded-diarizer/ | planned |
+| 34 | ClearerVoice-Studio TSE | Extract | Not stated (sheet) | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | models/clearervoice-tse/ | planned |
+| 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | models/pyannote-separation-ami/ | planned |
+| 36 | Nemotron 3 Diarization + enrollment prefeed | Gate | 99.2M (sheet) | Yes | OpenMDW-1.1 (commercial OK) (yes) | NVIDIA | [link](https://huggingface.co/nvidia/Nemotron-3-Diarization) | models/nemotron3-diarization/ | planned |
+| 37 | Streaming Sortformer 4spk v2.1 + enrollment prefeed | Gate | 117M (sheet) | Yes | NVIDIA Open Model License (yes) | NVIDIA | [link](https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1) | models/sortformer-4spk-v2.1/ | planned |
+| 38 | Audar-Diarization-V1 | Gate | 117.7M (sheet) | Yes | AudarAI Community License v1.0 (limited commercial; enterprise license for large-scale / MaaS) (unclear) | Audar AI (community fine-tune) | [link](https://huggingface.co/audarai/Audar-Diarization-V1) | models/audar-diarization-v1/ | planned |
+| 39 | Ultra-Sortformer 8spk | Gate | ~117M (sheet) | Yes | Apache-2.0 on fine-tune; NVIDIA OML on base (unclear) | devsy0117 / mago-ai (community) | [link](https://huggingface.co/mago-ai/ultra_diar_streaming_sortformer_8spk_v1) | models/ultra-sortformer-8spk/ | planned |
+| 40 | G-STAR Streaming Sortformer 8spk v0 | Gate | ~117M (sheet) | Yes | Not stated (base: NVIDIA OML) (unclear) | G-STAR-SA-ASR (community) | [link](https://huggingface.co/G-STAR-SA-ASR/gstar_streaming_sortformer_8spk_v0) | models/gstar-sortformer-8spk/ | planned |
+| 41 | WhisperLiveKit | Gate (framework) | Diarizer: Sortformer ~117M or diart (Whisper not counted) (sheet) | Yes | MIT (WLK code); SimulStreaming backend dual-licensed (yes) | Quentin Fuxa | [link](https://github.com/QuentinFuxa/WhisperLiveKit) | models/whisperlivekit/ | planned |
+| 42 | multitalker-parakeet-streaming-0.6b-v1 | TS-ASR | 0.6B (sheet) | Yes | Check card (unclear) | NVIDIA | [link](https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1) | models/multitalker-parakeet-0.6b/ | planned |
+| 43 | DiCoW v3.3 | TS-ASR | 0.9B (sheet) | No (30 s windows) | CC-BY-4.0 weights; Apache-2.0 code (yes) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/DiCoW_v3_3) | models/dicow-v3.3/ | ask first |
+| 44 | SE-DiCoW | TS-ASR | ~1B (sheet) | No | CC-BY-4.0 (verify) (unclear) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/SE-DiCoW) | models/se-dicow/ | ask first |
+| 45 | SoloSpeech | Extract | Not stated (sheet) | No | Check repo (unclear) | Helin Wang et al. | [link](https://github.com/WangHelin1997/SoloSpeech) | models/solospeech/ | ask first |
+| 46 | AuK | Extract (generative foundation model) | Not stated (sheet) | No | Check repo (unclear) | Tencent Hunyuan | [link](https://github.com/Tencent-Hunyuan/AuK) | models/auk/ | ask first |
+| 47 | SAM-Audio | Separate (text/visual/span prompts) | 1.93B (base-tv) / 3.72B (large-tv) (sheet) | No | SAM License (commercial OK, use restrictions) (yes) | Meta FAIR | [link](https://huggingface.co/facebook/sam-audio-large-tv) | models/sam-audio/ | ask first |
+| 48 | REAL-TSE causal baselines (spk_emb_causal_100, tfmap_context_causal_100) | Extract | ~27M (BSRNN) (sheet) | Yes (≤100 ms rule) | WeSep code Apache-2.0; checkpoint license unclear (unclear) | REAL-TSE / WeSep authors | [link](https://github.com/REAL-TSE/wesep-real-tse) | models/real-tse-causal/ | docs-only |
+| 49 | WeSep toolkit | Extract (toolkit) | BSRNN / SpEx+ / others (sheet) | Causal recipes | Apache-2.0 (yes) | WeNet community | [link](https://github.com/wenet-e2e/WeSep) | models/wesep-toolkit/ | docs-only |
+| 50 | SpeakerBeam (BUT, Asteroid) | Extract (train yourself) | — (sheet) | Causal possible | Check repo (unclear) | BUT / NTT authors | [link](https://github.com/butspeechfit/speakerbeam) | models/speakerbeam-but/ | docs-only |
+| 51 | TS-SUPERB | Toolkit | — (sheet) | — | Check repo (unclear) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/TS_SUPERB) | models/ts-superb/ | docs-only |
+| 52 | Legacy TSE research code (SpEx+, WASE, LiMuSE, speaker_extraction, UniversalSpeakerExtraction) | Extract (research) | — (sheet) | No | Check each repo (unclear) | Various | [link](https://github.com/gemengtju/SpEx_Plus) | models/legacy-tse-code/ | docs-only |
+| 53 | Personal VAD / HyWA PVAD | Gate (frame-level) | ~130K (PVAD paper) (sheet) | Yes (paper) | Paper only; Google holds a patent on PVAD 2.0 (no) | Google; HyWA authors | [link](https://arxiv.org/abs/1908.04284) | models/personal-vad/ | docs-only |
+| 54 | Asymmetric CFG TS-ASR (enrollment-conditioned Whisper) | TS-ASR (paper) | — (sheet) | — | Paper (unclear) | — | [link](https://arxiv.org/abs/2609.30476) | models/asymmetric-cfg-ts-asr/ | docs-only |
+| 55 | FluidAudio | Gate | Sortformer 117M / LS-EEND ~10M (sheet) | Yes | Apache-2.0 (SDK) (yes) | FluidInference | [link](https://github.com/FluidInference/FluidAudio) | models/fluidaudio/ | docs-only |
+| 56 | Falcon | Extract (audio + video) | Not stated (sheet) | Yes (causal) | Check repo (unclear) | Kai Li et al. (NeurIPS 2026) | [link](https://github.com/JusperLee/Falcon) | models/falcon/ | docs-only |
+| 57 | DAVE | Extract (audio + video) | TIGER-M backbone 2.56M (sheet) | No | Check repo (unclear) | TaurenMountain | [link](https://huggingface.co/TaurenMountain/DAVE) | models/dave/ | docs-only |
+| 58 | Tap2Listen | Extract (audio + video) | Not stated (sheet) | Yes (paper) | Paper (unclear) | Hansol Park et al. | [link](https://arxiv.org/abs/2610.36643) | models/tap2listen/ | docs-only |
 <!-- OVERVIEW:END -->
 
 ## Benchmark results
 
 <!-- RESULTS:BEGIN -->
-GPU: none yet. Test set: none yet.
+GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 
 | # | Model | Device | Precision | RTF | Algorithmic latency | p95 chunk compute | Peak GPU mem | Peak RAM | Key quality metric |
 |---|---|---|---|---|---|---|---|---|---|
-| – | no model has run yet | | | | | | | | |
+| 01 | Silero VAD v6 | cuda | fp32 | 0.0313 | 32 ms | 1.425 ms (RT OK) | 152 MB | 838 MB | speech F1 syn 0.988 / real 0.869 |
 <!-- RESULTS:END -->
 
 ## Blockers
@@ -198,7 +198,7 @@ These need something only the repo owner can provide (token, license acceptance,
 ## How to add a model
 
 1. Add an entry to `models/plan.json` (`nn`, `slug`, `folder`, `xlsx_name`, `status`, `commercial`), and add the row to the xlsx if it is new.
-2. Create `models/NN_slug/` with `README.md`, `setup.sh`, `requirements.txt`, `run.py`, `benchmark.py`.
+2. Create `models/<slug>/` with `README.md`, `setup.sh`, `requirements.txt`, `run.py`, `benchmark.py`.
    - `setup.sh` makes `.venv` and installs pinned deps plus `-e ../../common`.
    - `benchmark.py` uses `tsebench_common.bench` (`base_parser`, `run`, `MemoryMonitor`) and writes outputs to `outputs/` in the format for its approach (see `common/tsebench_common/results.py`).
 3. Run the benchmark, then `python ../../scripts/score.py --model-dir .`.

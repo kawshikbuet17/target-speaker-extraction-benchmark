@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "silero-vad",
+    "name": "Silero VAD v6",
+    "approach": "vad",
+    "variants_tested": [
+      "silero-vad 6.3 JIT, 16 kHz branch"
+    ],
+    "params": 243585,
+    "params_source": "measured",
+    "disk_size_mb": 2.24,
+    "license": "MIT",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "silero-vad": "6.3",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      6.1231,
+      6.0234,
+      6.3631
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 6.1231,
+    "rtf": 0.03127,
+    "rtfx": 31.98,
+    "streaming": {
+      "chunk_ms": 32.0,
+      "lookahead_ms": 0,
+      "algorithmic_latency_ms": 32.0,
+      "chunk_compute_ms": {
+        "mean": 0.999,
+        "p50": 0.982,
+        "p95": 1.425,
+        "max": 3.234,
+        "n": 18342
+      },
+      "first_output_latency_ms": 33.12,
+      "realtime_ok": true
+    },
+    "load_time_s": 0.435
+  },
+  "memory": {
+    "peak_ram_mb": 837.8,
+    "peak_gpu_mb": 152.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 16.5
+  },
+  "quality": {
+    "speech_frames_synthetic": {
+      "precision": 0.997,
+      "recall": 0.9791,
+      "f1": 0.988
+    },
+    "speech_frames_real": {
+      "precision": 0.9899,
+      "recall": 0.7746,
+      "f1": 0.8691
+    }
+  },
+  "not_measured": {},
+  "notes": [
+    "Params counted on the 16 kHz sub-model (_model). The JIT file also holds an 8 kHz sub-model (219009 params) that is not used here.",
+    "Segments: hysteresis 0.5 / 0.35, min speech 250 ms, min silence 100 ms, pad 30 ms (silero defaults).",
+    "Per-chunk time includes the host<->device copy of one 32 ms chunk.",
+    "silero_vad sets torch.set_num_threads(1) on import, so all runs use 1 CPU thread."
+  ]
+}
