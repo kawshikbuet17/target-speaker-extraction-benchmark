@@ -43,11 +43,16 @@ class Pipe:
         segs = [(round(s.start, 3), round(s.end, 3), lab) for s, _, lab in ann.itertracks(yield_label=True)]
         e_ref = self.embed(enroll)
         sims = {}
-        if cents is not None:
-            for lab, c in zip(labels, cents):
-                c = np.asarray(c, dtype=np.float32)
-                if np.all(np.isfinite(c)) and np.linalg.norm(c) > 0:
-                    sims[lab] = float(np.dot(e_ref, c / np.linalg.norm(c)))
+        for i, lab in enumerate(labels):
+            c = np.asarray(cents[i], dtype=np.float32) if cents is not None and i < len(cents) else None
+            if c is None or not np.all(np.isfinite(c)) or np.linalg.norm(c) == 0:
+                # centroid missing (e.g. speaker only heard in overlap): embed up to 20 s of its audio directly
+                parts = [x[int(s * SR):int(e * SR)] for s, e, k in segs if k == lab]
+                a = np.concatenate(parts)[: 20 * SR] if parts else np.zeros(0, np.float32)
+                if len(a) < SR // 2:
+                    continue
+                c = self.embed(a)
+            sims[lab] = float(np.dot(e_ref, c / np.linalg.norm(c)))
         return segs, sims
 
 
