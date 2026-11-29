@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "whisperlivekit",
+    "name": "WhisperLiveKit (faster-whisper large-v3-turbo + Sortformer v2) + enrollment prefeed",
+    "approach": "ts-asr",
+    "variants_tested": [
+      "whisperlivekit 0.2.28, backend faster-whisper, policy localagreement, model large-v3-turbo, lan en, diarization sortformer (nvidia/diar_streaming_sortformer_4spk-v2, WLK's own settings)"
+    ],
+    "params": null,
+    "params_source": null,
+    "disk_size_mb": null,
+    "license": "MIT (WLK code); Whisper MIT; Sortformer v2 NVIDIA Open Model License",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "auto (CTranslate2 compute_type=auto) / fp32 (Sortformer)",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.12.11",
+      "torch": "2.8.0",
+      "whisperlivekit": "0.2.28",
+      "faster_whisper": "1.2.1",
+      "ctranslate2": "4.9.1",
+      "nemo_toolkit": "3.0.0"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 34
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 0,
+    "repeats": 1,
+    "rtf": null,
+    "rtfx": null,
+    "total_audio_s": 1005.61,
+    "load_time_s": 19.787,
+    "streaming": null,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "LocalAgreement: a word is committed once two Whisper passes agree; see commit latency",
+    "word_commit_latency_s": {
+      "median": 15.251,
+      "p90": 68.638,
+      "max": 122.376,
+      "n": 2167
+    },
+    "flush_after_end_s": {
+      "median": 8.437,
+      "max": 64.931
+    },
+    "asr_call_ms": {
+      "mean_of_items": 3119.8,
+      "p95_max": 19418.2
+    }
+  },
+  "memory": {
+    "peak_ram_mb": 2921.8,
+    "peak_gpu_mb": 2178.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 919.3,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 300,
+      "max": 1485
+    },
+    "gpu_temp_max_c": 92,
+    "gpu_thermal_throttle_frac": 0.988
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "wer_synthetic_tsasr": 0.4798,
+    "wer_synthetic_raw": 0.3133,
+    "wer_real_tsasr": 0.2575,
+    "wer_real_raw": 0.2649,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_tsasr": 7.733
+  },
+  "not_measured": {
+    "rtf": "real-time playback (wall time = audio time); see word_commit_latency_s and flush_after_end_s",
+    "params": "framework: Whisper large-v3-turbo (809M, card) + Sortformer v2 (~117M); not counted",
+    "chunk_compute_ms": "WLK runs ASR and diarization in its own async loop; per-call ASR time is in asr_call_ms"
+  },
+  "notes": [
+    "Enrollment prefeed: enrollment + 0.3 s silence + mixture in one session. Target = diarization label owning most token time inside the enrollment; the target transcript = that label's words after the enrollment.",
+    "Word commit latency = stream-clock time when a word first appears in the output minus the word's end time in the audio.",
+    "SimulStreaming (WLK's default policy, dual-licensed) was not used; LocalAgreement with faster-whisper instead.",
+    "Same Whisper model as the reference ASR, but WLK's own settings (streaming buffer, its own VAD/VAC)."
+  ]
+}

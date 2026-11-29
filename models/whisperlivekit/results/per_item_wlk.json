@@ -1,0 +1,206 @@
+{
+ "syn_000": {
+  "target": 1,
+  "n_words": 55,
+  "flush_s": 7.909,
+  "commit_latency_median_s": 11.686
+ },
+ "syn_001": {
+  "target": 1,
+  "n_words": 39,
+  "flush_s": 3.377,
+  "commit_latency_median_s": 9.185
+ },
+ "syn_002": {
+  "target": 1,
+  "n_words": 29,
+  "flush_s": 13.628,
+  "commit_latency_median_s": 14.148
+ },
+ "syn_003": {
+  "target": 1,
+  "n_words": 50,
+  "flush_s": 13.242,
+  "commit_latency_median_s": 15.691
+ },
+ "syn_004": {
+  "target": 1,
+  "n_words": 46,
+  "flush_s": 4.03,
+  "commit_latency_median_s": 10.597
+ },
+ "syn_005": {
+  "target": 1,
+  "n_words": 40,
+  "flush_s": 4.457,
+  "commit_latency_median_s": 13.069
+ },
+ "syn_006": {
+  "target": 1,
+  "n_words": 40,
+  "flush_s": 3.214,
+  "commit_latency_median_s": 9.373
+ },
+ "syn_007": {
+  "target": 1,
+  "n_words": 6,
+  "flush_s": 4.013,
+  "commit_latency_median_s": 6.707
+ },
+ "syn_008": {
+  "target": 1,
+  "n_words": 38,
+  "flush_s": 5.22,
+  "commit_latency_median_s": 8.916
+ },
+ "syn_009": {
+  "target": 1,
+  "n_words": 47,
+  "flush_s": 14.945,
+  "commit_latency_median_s": 15.595
+ },
+ "syn_010": {
+  "target": 1,
+  "n_words": 39,
+  "flush_s": 5.332,
+  "commit_latency_median_s": 11.987
+ },
+ "syn_011": {
+  "target": 1,
+  "n_words": 38,
+  "flush_s": 10.608,
+  "commit_latency_median_s": 15.428
+ },
+ "syn_012": {
+  "target": 1,
+  "n_words": 46,
+  "flush_s": 3.233,
+  "commit_latency_median_s": 9.602
+ },
+ "syn_013": {
+  "target": 1,
+  "n_words": 11,
+  "flush_s": 6.653,
+  "commit_latency_median_s": 7.155
+ },
+ "syn_014": {
+  "target": 1,
+  "n_words": 0,
+  "flush_s": 7.812,
+  "commit_latency_median_s": 10.852
+ },
+ "syn_015": {
+  "target": 1,
+  "n_words": 5,
+  "flush_s": 7.703,
+  "commit_latency_median_s": 8.254
+ },
+ "syn_016": {
+  "target": 1,
+  "n_words": 37,
+  "flush_s": 23.763,
+  "commit_latency_median_s": 25.933
+ },
+ "syn_017": {
+  "target": 1,
+  "n_words": 59,
+  "flush_s": 9.252,
+  "commit_latency_median_s": 8.436
+ },
+ "syn_018": {
+  "target": 1,
+  "n_words": 62,
+  "flush_s": 35.667,
+  "commit_latency_median_s": 38.068
+ },
+ "syn_019": {
+  "target": 1,
+  "n_words": 0,
+  "flush_s": 30.758,
+  "commit_latency_median_s": 6.961
+ },
+ "syn_020": {
+  "target": 1,
+  "n_words": 4,
+  "flush_s": 4.085,
+  "commit_latency_median_s": 5.339
+ },
+ "syn_021": {
+  "target": 1,
+  "n_words": 29,
+  "flush_s": 8.93,
+  "commit_latency_median_s": 14.74
+ },
+ "syn_022": {
+  "target": 1,
+  "n_words": 59,
+  "flush_s": 7.917,
+  "commit_latency_median_s": 12.959
+ },
+ "syn_023": {
+  "target": 1,
+  "n_words": 27,
+  "flush_s": 10.823,
+  "commit_latency_median_s": 17.535
+ },
+ "krisp_work_211": {
+  "target": 1,
+  "n_words": 72,
+  "flush_s": 3.882,
+  "commit_latency_median_s": 14.738
+ },
+ "krisp_work_215": {
+  "target": 1,
+  "n_words": 133,
+  "flush_s": 64.931,
+  "commit_latency_median_s": 60.665
+ },
+ "krisp_work_240": {
+  "target": 1,
+  "n_words": 103,
+  "flush_s": 26.443,
+  "commit_latency_median_s": 32.19
+ },
+ "krisp_work_261": {
+  "target": 1,
+  "n_words": 43,
+  "flush_s": 61.864,
+  "commit_latency_median_s": 96.843
+ },
+ "krisp_call_center_022": {
+  "target": 1,
+  "n_words": 56,
+  "flush_s": 14.936,
+  "commit_latency_median_s": 15.529
+ },
+ "krisp_call_center_031": {
+  "target": 1,
+  "n_words": 162,
+  "flush_s": 55.21,
+  "commit_latency_median_s": 65.363
+ },
+ "krisp_call_center_089": {
+  "target": 1,
+  "n_words": 113,
+  "flush_s": 59.158,
+  "commit_latency_median_s": 65.872
+ },
+ "krisp_call_center_103": {
+  "target": 1,
+  "n_words": 118,
+  "flush_s": 48.822,
+  "commit_latency_median_s": 53.12
+ },
+ "krisp_phone_calls_110": {
+  "target": 1,
+  "n_words": 74,
+  "flush_s": 7.249,
+  "commit_latency_median_s": 11.441
+ },
+ "krisp_phone_calls_125": {
+  "target": 1,
+  "n_words": 48,
+  "flush_s": 7.944,
+  "commit_latency_median_s": 10.515
+ }
+}
