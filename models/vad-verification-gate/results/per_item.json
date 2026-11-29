@@ -1,0 +1,274 @@
+{
+ "syn_000": {
+  "si_sdr": -10.547,
+  "si_sdr_mix": 0.892,
+  "si_sdri": -11.439,
+  "wer_raw": 0.0222,
+  "wer_proc": 0.8889,
+  "hyp": "on the appearance of in reality I appreciate it."
+ },
+ "syn_001": {
+  "si_sdr": -5.664,
+  "si_sdr_mix": -0.206,
+  "si_sdri": -5.458,
+  "wer_raw": 1.0465,
+  "wer_proc": 0.6047,
+  "hyp": "I am not interrupted by this. I am pronounced to be thoughtless and indiscreet. I am meant to bear on matters of such high..."
+ },
+ "syn_002": {
+  "si_sdr": -4.887,
+  "si_sdr_mix": -1.38,
+  "si_sdri": -3.508,
+  "wer_raw": 0.5652,
+  "wer_proc": 0.6522,
+  "hyp": "better than we men and bear it better to"
+ },
+ "syn_003": {
+  "si_sdr": -10.351,
+  "si_sdr_mix": -1.675,
+  "si_sdri": -8.676,
+  "wer_raw": 1.1765,
+  "wer_proc": 0.9412,
+  "hyp": "Saying a simple sorry."
+ },
+ "syn_004": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": -1.824,
+  "si_sdri": 1.824,
+  "wer_raw": 0.5,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_005": {
+  "si_sdr": -7.459,
+  "si_sdr_mix": -1.417,
+  "si_sdri": -6.042,
+  "wer_raw": 0.7917,
+  "wer_proc": 0.7083,
+  "hyp": "But never did he object to the suitcase for any reason."
+ },
+ "syn_006": {
+  "si_sdr": -1.741,
+  "si_sdr_mix": -0.239,
+  "si_sdri": -1.502,
+  "wer_raw": 0.5,
+  "wer_proc": 0.7,
+  "hyp": "now illuminated by the morning radio later in the day"
+ },
+ "syn_007": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": -1.579,
+  "si_sdri": 1.579,
+  "wer_raw": 1.9474,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_008": {
+  "si_sdr": -2.294,
+  "si_sdr_mix": 3.328,
+  "si_sdri": -5.621,
+  "wer_raw": 0.0645,
+  "wer_proc": 0.6774,
+  "hyp": "The sound of Medea is the high ground of the road, by the mountain cavil."
+ },
+ "syn_009": {
+  "si_sdr": -1.246,
+  "si_sdr_mix": 4.971,
+  "si_sdri": -6.217,
+  "wer_raw": 0.0,
+  "wer_proc": 0.6296,
+  "hyp": "Then they all marched out of the sea, and the sea is advancing steadily."
+ },
+ "syn_010": {
+  "si_sdr": -17.552,
+  "si_sdr_mix": 4.569,
+  "si_sdri": -22.121,
+  "wer_raw": 0.0256,
+  "wer_proc": 0.8974,
+  "hyp": "that you will never"
+ },
+ "syn_011": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": 3.835,
+  "si_sdri": -3.835,
+  "wer_raw": 0.0,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_012": {
+  "si_sdr": -5.545,
+  "si_sdr_mix": 3.848,
+  "si_sdri": -9.393,
+  "wer_raw": 0.0,
+  "wer_proc": 0.8235,
+  "hyp": "but on this particular very unusual"
+ },
+ "syn_013": {
+  "si_sdr": -10.67,
+  "si_sdr_mix": 3.402,
+  "si_sdri": -14.071,
+  "wer_raw": 0.0714,
+  "wer_proc": 0.9286,
+  "hyp": "Pottery who says"
+ },
+ "syn_014": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": 3.344,
+  "si_sdri": -3.344,
+  "wer_raw": 0.7105,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_015": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": 3.251,
+  "si_sdri": -3.251,
+  "wer_raw": 0.0312,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_016": {
+  "si_sdr": -4.596,
+  "si_sdr_mix": 8.9,
+  "si_sdri": -13.496,
+  "wer_raw": 0.0294,
+  "wer_proc": 0.7941,
+  "hyp": "the prairies and the prairies and syncratically and wasteful methods."
+ },
+ "syn_017": {
+  "si_sdr": 0.282,
+  "si_sdr_mix": 8.93,
+  "si_sdri": -8.649,
+  "wer_raw": 0.0,
+  "wer_proc": 0.4902,
+  "hyp": "was kept on the coach box one cold night when they were out at a ball came almost frozen in fact he did die in the infirmary"
+ },
+ "syn_018": {
+  "si_sdr": -8.178,
+  "si_sdr_mix": 8.833,
+  "si_sdri": -17.011,
+  "wer_raw": 0.0208,
+  "wer_proc": 0.8958,
+  "hyp": "Thank you so much for joining us on 8th Street."
+ },
+ "syn_019": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": 8.663,
+  "si_sdri": -8.663,
+  "wer_raw": 0.4865,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_020": {
+  "si_sdr": 0.0,
+  "si_sdr_mix": 8.574,
+  "si_sdri": -8.574,
+  "wer_raw": 0.0,
+  "wer_proc": 1.0,
+  "hyp": ""
+ },
+ "syn_021": {
+  "si_sdr": -7.711,
+  "si_sdr_mix": 9.221,
+  "si_sdri": -16.932,
+  "wer_raw": 0.0,
+  "wer_proc": 0.8462,
+  "hyp": "...Sharlet and Splendid, the Tempest..."
+ },
+ "syn_022": {
+  "si_sdr": 2.505,
+  "si_sdr_mix": 9.743,
+  "si_sdri": -7.238,
+  "wer_raw": 0.2857,
+  "wer_proc": 0.3469,
+  "hyp": "the description she gave of the coming the women's political so humorous and they were both laughing when the young people passed them and thus Mr. Hopkins failed to of the other video."
+ },
+ "syn_023": {
+  "si_sdr": -9.868,
+  "si_sdr_mix": 8.268,
+  "si_sdri": -18.136,
+  "wer_raw": 0.0345,
+  "wer_proc": 0.8621,
+  "hyp": "From side to side."
+ },
+ "krisp_work_211": {
+  "wer_raw": 0.25,
+  "wer_proc": 0.7361,
+  "hyp": "We have our mouth to the beard. Use it aerial for spread. was revolutionary for its era. Relatively small people would finally see it in person at the Louvre.",
+  "leaked_raw": 0,
+  "leaked_proc": 0,
+  "secondary_min": 0.212
+ },
+ "krisp_work_215": {
+  "wer_raw": 0.0161,
+  "wer_proc": 0.5081,
+  "hyp": "from Canada to a small patch of The generation that has never been to Mexico before and will never return north, yet they find the exact same trees that the parents roosted in. They discovered that monarchs use a combination of a time-compensated sun compass and even polarized light patterns to navigate the extraordinary their entire millions of years into an insect's most fascinating You",
+  "leaked_raw": 0,
+  "leaked_proc": 6,
+  "secondary_min": 0.837
+ },
+ "krisp_work_240": {
+  "wer_raw": 0.375,
+  "wer_proc": 0.7604,
+  "hyp": "They find the exact same trees there. Scientists have discovered that monarchs turns to navigate. The internet is essentially hard to Such a specific geographic destination remains one of but",
+  "leaked_raw": 32,
+  "leaked_proc": 0,
+  "secondary_min": 0.561
+ },
+ "krisp_work_261": {
+  "wer_raw": 0.04,
+  "wer_proc": 0.02,
+  "hyp": "languages such as Quenya and Sindarin. The trilogy contains more than 480,000 words across three volumes. Later film adaptations directed by Peter Jackson earned multiple awards and grossed billions of dollars globally. Fans regularly visit locations in New Zealand where scenes were filmed. The story continues to influence fantasy literature worldwide.",
+  "leaked_raw": 1,
+  "leaked_proc": 1,
+  "secondary_min": 0.458
+ },
+ "krisp_call_center_022": {
+  "wer_raw": 0.9298,
+  "wer_proc": 0.2632,
+  "hyp": "Switching to the previous slide is that to 60 but adds unlimited class access. You can apply the new rate starting next billing cycle if you'd like to A confirmation of the plan change Before we wrap up, was there another matter you wanted to address?",
+  "leaked_raw": 51,
+  "leaked_proc": 0,
+  "secondary_min": 0.36
+ },
+ "krisp_call_center_031": {
+  "wer_raw": 0.7931,
+  "wer_proc": 0.6207,
+  "hyp": "Thank you. Today's renewal rate is four point three months earning roughly eight hundred With inflation near I have also emailed across different assets Equities to bonds At our leads of zero one one three four nine she'll book that for and you'll receive a confirmation email thank you for calling Thank you.",
+  "leaked_raw": 65,
+  "leaked_proc": 1,
+  "secondary_min": 0.536
+ },
+ "krisp_call_center_089": {
+  "wer_raw": 0.2466,
+  "wer_proc": 0.0959,
+  "hyp": "I have Ryan Smith file pulled up, prescription number Rx201 is ready and your co-pay today comes to $18.40 after insurance adjustment. Would you like to pick up in store or should we arrange delivery to your home address? If delivery works better, please expect it within 24 hours via our courier partner. Is there another medication or question I can help you with before we wrap up?",
+  "leaked_raw": 14,
+  "leaked_proc": 0,
+  "secondary_min": 0.473
+ },
+ "krisp_call_center_103": {
+  "wer_raw": 0.0948,
+  "wer_proc": 0.431,
+  "hyp": "430 pounds each and you can force the penalty interest while saving you roughly 540 pounds the repayment charge circumstances improve you can clear it sooner your first payment of will fall on july 5th Start by direct debit from your account ending 6209 and the post-assigned agreement to 5 And the two days before each payment, if things change again, call our support 2-4-7-6-4-9-6-0-3 The plan together Done the right thing by calling us Mrs. Doyle",
+  "leaked_raw": 0,
+  "leaked_proc": 0,
+  "secondary_min": 0.41
+ },
+ "krisp_phone_calls_110": {
+  "wer_raw": 0.0506,
+  "wer_proc": 0.2532,
+  "hyp": "Michael, our project meeting has been moved from this afternoon because the client requested more time to prepare. Please bring the latest presentation and the budget spreadsheet so we can before the meeting starts. We will discuss the timeline for the next development phase and make sure everyone agrees on the remaining tasks. If you have any questions before the meeting, Thank you.",
+  "leaked_raw": 0,
+  "leaked_proc": 0,
+  "secondary_min": 0.0
+ },
+ "krisp_phone_calls_125": {
+  "wer_raw": 0.0,
+  "wer_proc": 0.62,
+  "hyp": "I will call you again if I'm delayed by morning, whether we still have enough coffee for tomorrow morning.",
+  "leaked_raw": 0,
+  "leaked_proc": 0,
+  "secondary_min": 0.034
+ }
+}

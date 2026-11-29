@@ -1,0 +1,9 @@
+torch==2.5.1
+torchaudio==2.5.1
+silero-vad==6.3
+modelscope
+addict
+pyyaml
+scipy
+numpy<2
+soundfile
