@@ -7,7 +7,7 @@ Approach: speaker embedding.
 - Params: 12,394,784 (measured)
 
 ## Requirements
-GPU or CPU. Python 3.11. Checkpoint 50 MB. `setup.sh` clones the code repo into `repo/` (267 MB; it includes training material).
+GPU or CPU. Python 3.11. Checkpoint 100.5 MB (the FSDP checkpoint holds the whole training model). `setup.sh` clones the code repo into `repo/` (267 MB; it includes training material).
 
 ## Setup
 ```bash
