@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "pyannote-separation-ami",
+    "name": "pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet)",
+    "approach": "separate",
+    "variants_tested": [],
+    "params": null,
+    "params_source": null,
+    "disk_size_mb": null,
+    "license": "MIT (gated: auto-approved after accepting the conditions)",
+    "commercial": "yes"
+  },
+  "status": "blocked",
+  "status_reason": "gated HF repos: access not granted to the token (403)",
+  "date": "2026-11-29",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "HF returns 403 for pyannote/speech-separation-ami-1.0 and pyannote/separation-ami-1.0 with the provided token; the conditions on both pages must be accepted first"
+  },
+  "notes": []
+}

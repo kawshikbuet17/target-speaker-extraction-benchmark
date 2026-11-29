@@ -153,7 +153,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 32 | ECAPA2 | Speaker embedding | 27.11M | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | [models/ecapa2/](models/ecapa2/) | done |
 | 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | 28.84M | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | [models/nemo-cascaded-diarizer/](models/nemo-cascaded-diarizer/) | done |
 | 34 | ClearerVoice-Studio TSE | Extract | 11.14M | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | [models/clearervoice-tse/](models/clearervoice-tse/) | done |
-| 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | models/pyannote-separation-ami/ | planned |
+| 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | [models/pyannote-separation-ami/](models/pyannote-separation-ami/) | blocked (gated HF repos: access not granted to the token (403)) |
 | 36 | Nemotron 3 Diarization + enrollment prefeed | Gate | 99.2M (sheet) | Yes | OpenMDW-1.1 (commercial OK) (yes) | NVIDIA | [link](https://huggingface.co/nvidia/Nemotron-3-Diarization) | models/nemotron3-diarization/ | planned |
 | 37 | Streaming Sortformer 4spk v2.1 + enrollment prefeed | Gate | 117M (sheet) | Yes | NVIDIA Open Model License (yes) | NVIDIA | [link](https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1) | models/sortformer-4spk-v2.1/ | planned |
 | 38 | Audar-Diarization-V1 | Gate | 117.7M (sheet) | Yes | AudarAI Community License v1.0 (limited commercial; enterprise license for large-scale / MaaS) (unclear) | Audar AI (community fine-tune) | [link](https://huggingface.co/audarai/Audar-Diarization-V1) | models/audar-diarization-v1/ | planned |
@@ -227,6 +227,7 @@ These need something only the repo owner can provide (token, license acceptance,
 <!-- BLOCKERS:BEGIN -->
 - 06 tse-conv-tasnet-48k: weights not public (HF repo gone)
 - 24 voiceprint-focus x16: license forbids for-profit evaluation (owner decision)
+- 35 pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet): gated HF repos: access not granted to the token (403)
 <!-- BLOCKERS:END -->
 
 ## How to add a model
