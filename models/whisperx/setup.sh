@@ -14,4 +14,4 @@ else
 fi
 .venv/bin/python -c "
 from tsebench_common.paths import setup_caches; setup_caches()
-import wx_lib as W; W.WX("cpu"); print("ok")"
+import wx_lib as W; W.WX('cpu'); print('ok')"

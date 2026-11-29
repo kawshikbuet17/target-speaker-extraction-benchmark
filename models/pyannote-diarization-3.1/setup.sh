@@ -14,4 +14,4 @@ else
 fi
 .venv/bin/python -c "
 from tsebench_common.paths import setup_caches; setup_caches()
-import pdiar_lib as s; s.Pipe("cpu"); print("ok")"
+import pdiar_lib as s; s.Pipe('cpu'); print('ok')"

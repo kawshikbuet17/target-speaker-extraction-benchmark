@@ -12,4 +12,4 @@ else
 fi
 .venv/bin/python -c "
 from tsebench_common.paths import setup_caches; setup_caches()
-import sb_lib as w; w.load("cpu"); print("ok")"
+import sb_lib as w; w.load('cpu'); print('ok')"

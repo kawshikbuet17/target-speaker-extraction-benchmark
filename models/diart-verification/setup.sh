@@ -14,4 +14,4 @@ else
 fi
 .venv/bin/python -c "
 from tsebench_common.paths import setup_caches; setup_caches()
-import diart_lib as D; D.Gate("cpu").params(); print("ok")"
+import diart_lib as D; D.Gate('cpu').params(); print('ok')"
