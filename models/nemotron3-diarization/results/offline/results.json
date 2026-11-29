@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "nemotron3-diarization",
+    "name": "Nemotron 3 Diarization + enrollment prefeed (offline)",
+    "approach": "gate",
+    "variants_tested": [
+      "nvidia/Nemotron-3-Diarization (.nemo, NeMo Speech @ 3.1.0+085f576a78), streaming config 'offline': spkcache 264, fifo 40, chunk 340, right context 40, update period 300 (80 ms frames)"
+    ],
+    "params": 99230547,
+    "params_source": "measured",
+    "disk_size_mb": 198.68,
+    "license": "OpenMDW-1.1",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.12.11",
+      "torch": "2.8.0",
+      "nemo_toolkit": "3.1.0+085f576a78",
+      "numpy": "2.5.5"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      0.7109,
+      0.7775,
+      0.7779
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 0.7775,
+    "rtf": 0.00397,
+    "rtfx": 251.83,
+    "streaming": {
+      "chunk_ms": 27200.0,
+      "lookahead_ms": 3200.0,
+      "algorithmic_latency_ms": 30400.000000000004,
+      "chunk_compute_ms": {
+        "mean": 61.671,
+        "p50": 60.702,
+        "p95": 78.798,
+        "max": 83.758,
+        "n": 33
+      },
+      "first_output_latency_ms": 30457.96,
+      "realtime_ok": true
+    },
+    "load_time_s": 13.443
+  },
+  "memory": {
+    "peak_ram_mb": 2115.6,
+    "peak_gpu_mb": 822.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 600.9
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 5.775,
+    "si_sdri_db": 1.848,
+    "si_sdri_db_by_sir": {
+      "0": 1.771,
+      "5": 2.254,
+      "10": 1.52
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_gated": 0.0979,
+    "wer_real_raw": 0.2649,
+    "wer_real_gated": 0.0585,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_gated_median_item": 0.0329,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_gated_median_item": 0.0345,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_gated": 0.773,
+    "target_frames_synthetic": {
+      "precision": 0.9753,
+      "recall": 0.9637,
+      "f1": 0.9694
+    },
+    "target_frames_real": {
+      "precision": 0.9977,
+      "recall": 0.905,
+      "f1": 0.9491
+    },
+    "channel0_drift_rate": 0.0
+  },
+  "not_measured": {},
+  "notes": [
+    "Algorithmic latency = chunk (27200 ms) + right context (3200 ms), as on the model card.",
+    "Enrollment prefeed: enrollment + 0.3 s silence + mixture through one streaming session; target = speaker channel most active over the enrollment frames; channel0_drift = 1 if that channel is not channel 0.",
+    "Output resolution 10 ms. Activity threshold 0.5. Features for the whole input are computed first (mel only, cheap), then the chunk loop runs; per-chunk compute = one forward_streaming_step.",
+    "first_output = compute of the first step that outputs a mixture frame (prefeed already done).",
+    "T4 attention shim: sdpa. NeMo's compiled FlexAttention kernel needs more shared memory than the T4 has; it is replaced by SDPA under the same mask (checked equal to eager flex_attention: max |diff| 2e-6)."
+  ]
+}

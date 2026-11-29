@@ -1,0 +1,5 @@
+nemo_toolkit[asr] @ git+https://github.com/NVIDIA-NeMo/Speech@085f576a789000f2d0e4de5a71677080c46979f4
+torch==2.8.0
+torchaudio==2.8.0
+huggingface_hub<1.0
+soundfile
