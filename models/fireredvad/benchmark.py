@@ -49,6 +49,9 @@ def process(it):
 streaming = {"chunk_ms": 10.0, "lookahead_ms": 15.0, "algorithmic_latency_ms": 25.0} if a.mode == "stream" else None
 timing = bench.run(process, items, timing_items, repeats=a.repeats, streaming=streaming)
 timing["load_time_s"] = round(load_s, 3)
+if a.mode == "offline":
+    timing["algorithmic_latency_ms"] = 1625
+    timing["algorithmic_latency_note"] = "1.6 s model lookahead + 25 ms window"
 mem = mon.stop()
 
 sub = "Stream-VAD" if a.mode == "stream" else "VAD"

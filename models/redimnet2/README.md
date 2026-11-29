@@ -42,6 +42,7 @@ Test set `tsebench-v1`. GPU: Tesla T4, fp32. RTF = extraction time per second of
 | B2 | 3.7M | 0.42% | 12.2% | 0.34 | 0.0084 | not measured | 470 MB | 1,080 MB |
 | B6 | 12.4M | 0.00% | 8.2% | 0.24 | 0.0114 | 0.442 | 1,762 MB | 1,102 MB |
 
+- Algorithmic latency: the segment length (one embedding per input segment; 3–8 s utterances here).
 - Clean: 12,720 LibriSpeech trials (240 target), clean against clean.
 - Hard: 792 trials (49 target), clean enrollment against crops of the noisy mixtures (target over interferers at 0–10 dB SIR, or interferer only).
 - CPU timing used 40 utterances (212 s of audio) and timing only (`--no-quality`). B2 CPU timing was not run.

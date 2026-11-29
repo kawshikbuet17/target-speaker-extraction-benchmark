@@ -16,6 +16,7 @@
 | Processing (s, median of 3) | 48.487 |
 | RTF | 0.248 |
 | RTFx | 4.04 |
+| Algorithmic latency | whole file (offline clustering) |
 | Peak GPU mem (MB) | not measured |
 | Peak RAM (MB) | 784.9 |
 

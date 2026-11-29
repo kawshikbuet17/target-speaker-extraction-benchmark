@@ -52,7 +52,9 @@
     "rtfx": 77.17,
     "streaming": null,
     "load_time_s": 1.368,
-    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)",
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here"
   },
   "memory": {
     "peak_ram_mb": 1138.8,

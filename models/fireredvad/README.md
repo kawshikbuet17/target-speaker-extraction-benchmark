@@ -36,7 +36,7 @@ Test set `tsebench-v1` (24 synthetic + 10 Krisp files). fp32. Main result = Stre
 | Metric | Stream-VAD, T4 | Stream-VAD, CPU 1 thread | Offline VAD, T4 |
 |---|---|---|---|
 | RTF (median of 3) | 0.531 | 0.575 | 0.0034 |
-| Algorithmic latency | 25 ms (25 ms window, 10 ms hop) | 25 ms | offline (1.6 s lookahead) |
+| Algorithmic latency | 25 ms (25 ms window, 10 ms hop) | 25 ms | 1.625 s (1.6 s model lookahead + 25 ms window) |
 | Per-hop compute mean / p50 / p95 / max | 5.39 / 5.13 / 7.36 / 12.7 ms | 5.73 / 5.49 / 8.90 / 14.9 ms | – |
 | First-output latency | 30.0 ms | 29.1 ms | – |
 | Real-time OK (p95 < 10 ms) | yes | yes | – |

@@ -49,7 +49,9 @@
     "rtf": 0.16903,
     "rtfx": 5.92,
     "streaming": null,
-    "load_time_s": 1.145
+    "load_time_s": 1.145,
+    "algorithmic_latency_ms": 10000,
+    "algorithmic_latency_note": "separation window"
   },
   "memory": {
     "peak_ram_mb": 1179.8,

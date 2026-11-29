@@ -45,6 +45,7 @@ Test set `tsebench-v1`. GPU: Tesla T4, fp32. RTF = extraction time per second of
 | ERes2NetV2 (zh-cn 200k) | 17.9M | 1.67% | 8.2% | 0.33 | 0.0058 | 0.182 | 588 MB | 0.94 s |
 
 Peak RAM in the GPU runs is about 1.1 GB for each.
+- Algorithmic latency: the segment length (one embedding per input segment; 3–8 s utterances here).
 - Clean: 12,720 LibriSpeech trials (240 target). Hard: 792 trials (49 target), clean enrollment against noisy mixture crops.
 
 ## Notes

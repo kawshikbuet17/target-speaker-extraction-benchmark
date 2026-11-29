@@ -38,6 +38,8 @@ def process(it):
 
 timing = bench.run(process, items, timing_items, repeats=a.repeats)
 timing["load_time_s"] = round(load_s, 3)
+timing["algorithmic_latency_ms"] = None
+timing["algorithmic_latency_note"] = "whole file (offline clustering)"
 mem = mon.stop()
 
 from silero_vad import load_silero_vad  # noqa: E402

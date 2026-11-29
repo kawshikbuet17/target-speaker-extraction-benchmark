@@ -44,6 +44,8 @@ def process(it):
 
 timing = bench.run(process, items, timing_items, repeats=a.repeats)
 timing["load_time_s"] = round(load_s, 3)
+timing["algorithmic_latency_ms"] = a.chunk * 1000
+timing["algorithmic_latency_note"] = "separation window"
 mem = mon.stop()
 
 r = results.new_results("tiger", "TIGER (speech)", "separate")

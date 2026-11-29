@@ -16,6 +16,7 @@
 | Processing (s, median of 3) | 4.841 |
 | RTF | 0.006 |
 | RTFx | 165.18 |
+| Algorithmic latency | segment length, 3-8 s here |
 | Peak GPU mem (MB) | 306 |
 | Peak RAM (MB) | 1082.3 |
 

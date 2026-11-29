@@ -34,6 +34,7 @@ Test set `tsebench-v1`. Tesla T4, fp32. RTF = extraction time per second of audi
 |---|---|
 | EER clean (12,720 trials) | 0.37% (minDCF 0.013) |
 | EER hard (792 trials, 49 target) | 6.2% (minDCF 0.20) |
+| Algorithmic latency | segment length (one embedding per input segment; 3–8 s here) |
 | RTF T4 | 0.0024 (RTFx 410) |
 | RTF CPU, 1 thread (40 utterances) | 0.077 |
 | Load time | 0.89 s |

@@ -60,6 +60,8 @@ if hard_list.exists() and not a.no_quality:
             u = Utt(l.split()[0], "embed_hard")
             embs[u.id] = rl.embed(model, u.wav, dev)
 timing["load_time_s"] = round(load_s, 3)
+timing["algorithmic_latency_ms"] = None
+timing["algorithmic_latency_note"] = "segment length, 3-8 s here"
 timing["note"] = "RTF = extraction time per second of audio over 160 utterances of 3-8 s (one call per utterance)"
 mem = mon.stop()
 if not a.no_quality:

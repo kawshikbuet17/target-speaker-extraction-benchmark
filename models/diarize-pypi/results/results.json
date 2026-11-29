@@ -53,7 +53,9 @@
     "rtf": 0.24762,
     "rtfx": 4.04,
     "streaming": null,
-    "load_time_s": 0.097
+    "load_time_s": 0.097,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "whole file (offline clustering)"
   },
   "memory": {
     "peak_ram_mb": 784.9,

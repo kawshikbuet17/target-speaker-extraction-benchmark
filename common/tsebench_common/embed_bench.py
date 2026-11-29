@@ -57,6 +57,8 @@ def run(args, folder: str, name: str, load: Callable[[], object], embed: Callabl
                 u = Utt(ts.root, l.split()[0], "embed_hard", sr)
                 process(u)
     timing["load_time_s"] = round(load_s, 3)
+    timing["algorithmic_latency_ms"] = None
+    timing["algorithmic_latency_note"] = "segment length, 3-8 s here"
     timing["note"] = "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
     mem = mon.stop()
     if not no_quality:

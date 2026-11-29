@@ -123,6 +123,17 @@ def merge_quality(path: str | Path, quality: dict) -> dict:
     return r
 
 
+def latency_text(t: dict) -> str:
+    """Algorithmic latency as text: streaming chunk+lookahead, or the offline value/note."""
+    s = t.get("streaming") or {}
+    ms = s.get("algorithmic_latency_ms") if s else t.get("algorithmic_latency_ms")
+    note = t.get("algorithmic_latency_note")
+    if ms is None:
+        return note or NOT_MEASURED
+    txt = f"{ms / 1000:g} s" if ms >= 1000 else f"{ms:g} ms"
+    return f"{txt} ({note})" if note else txt
+
+
 def _fmt(v, nd=3):
     if v is None:
         return NOT_MEASURED
@@ -149,6 +160,8 @@ def to_markdown(r: dict) -> str:
     rows = [("Load time (s)", t.get("load_time_s")), ("Mode", t.get("mode")),
             ("Audio (s, timing subset)", t.get("total_audio_s")), ("Processing (s, median of 3)", t.get("total_proc_s")),
             ("RTF", t.get("rtf")), ("RTFx", t.get("rtfx"))]
+    if not t.get("streaming"):
+        rows.append(("Algorithmic latency", latency_text(t)))
     s = t.get("streaming") or {}
     if s:
         c = s.get("chunk_compute_ms") or {}

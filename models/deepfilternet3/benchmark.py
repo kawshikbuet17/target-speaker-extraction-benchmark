@@ -39,7 +39,8 @@ def process(it):
 
 timing = bench.run(process, items, timing_items, repeats=a.repeats)
 timing["load_time_s"] = round(load_s, 3)
-timing["algorithmic_latency_ms_card"] = 40
+timing["algorithmic_latency_ms"] = 40
+timing["algorithmic_latency_note"] = "card"
 mem = mon.stop()
 
 r = results.new_results("deepfilternet3", "DeepFilterNet3", "enhance")

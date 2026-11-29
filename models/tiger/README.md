@@ -34,7 +34,7 @@ Test set `tsebench-v1` (24 synthetic + 10 Krisp files). Tesla T4, fp32, offline,
 | Metric | Value |
 |---|---|
 | RTF (median of 3) | 0.169 (RTFx 5.9) |
-| Latency | offline (10 s windows) |
+| Algorithmic latency | 10 s (separation window; offline, chunked) |
 | Load time | 1.15 s |
 | Peak GPU memory | 1,364 MB |
 | Peak RAM | 1,180 MB |

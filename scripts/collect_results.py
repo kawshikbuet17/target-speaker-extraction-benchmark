@@ -15,6 +15,11 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "common"))
+from tsebench_common import results as results_mod  # noqa: E402
+
 XLSX = ROOT / "target_user_extraction_models.xlsx"
 
 
@@ -163,7 +168,7 @@ def main():
                 gpus.add(env["gpu_name"])
             if r.get("testset", {}).get("name"):
                 testsets.add(f"{r['testset']['name']} (manifest {r['testset'].get('manifest_sha256')})")
-            alg = num(s.get("algorithmic_latency_ms"), unit=" ms") if s else "offline"
+            alg = results_mod.latency_text(t)
             p95 = num((s.get("chunk_compute_ms") or {}).get("p95"), unit=" ms") if s else "n/a"
             rt = f" (RT {'OK' if s.get('realtime_ok') else 'NO'})" if s and s.get("realtime_ok") is not None else ""
             dev = env.get("device", "")

@@ -52,7 +52,8 @@
     "rtfx": 120.77,
     "streaming": null,
     "load_time_s": 2.093,
-    "algorithmic_latency_ms_card": 40
+    "algorithmic_latency_ms": 40,
+    "algorithmic_latency_note": "card"
   },
   "memory": {
     "peak_ram_mb": 2746.6,

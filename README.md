@@ -81,6 +81,7 @@ Built by `scripts/build_testset.py` with seed 0. All audio is 16 kHz mono.
 - Quality pass: every item runs once. The first call is the warm-up.
 - Timing: the timing subset runs 3 times and the median pass time is reported. RTF = processing time / audio time (lower is better). RTFx = 1 / RTF.
 - Streaming models get audio in their own chunk size. Recorded: algorithmic latency (chunk + lookahead), per-chunk compute (mean / p50 / p95 / max), and first-output latency. Real-time OK means p95 chunk compute < chunk duration.
+- Offline models also get an algorithmic latency: how much audio they must see before they can output anything. That is the processing window (e.g. TIGER 10 s), the model's lookahead (e.g. FireRedVAD offline 1.6 s), the segment length (speaker embeddings), or "whole file" (clustering diarizers). "(card)" means it was taken from the paper or model card, not measured.
 - Also recorded: load time, params (counted from the loaded model, or "(card)"), disk size, peak GPU memory (NVML, above the idle baseline), peak RAM (RSS), precision, and CPU threads.
 - The benchmark GPU is otherwise empty during timed runs.
 
@@ -188,14 +189,14 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 01 | Silero VAD v6 | cuda | fp32 | 0.0313 | 32 ms | 1.425 ms (RT OK) | 152 MB | 838 MB | speech F1 syn 0.988 / real 0.869 |
 | 02 | TEN-VAD | cpu | fp32 (native lib) | 0.0152 | 16 ms | 0.383 ms (RT OK) | n/a (cpu) | 61 MB | speech F1 syn 0.987 / real 0.899 |
 | 03 | FireRedVAD (Stream-VAD) | cuda | fp32 | 0.5315 | 25 ms | 7.355 ms (RT OK) | 152 MB | 644 MB | speech F1 syn 0.988 / real 0.873 |
-| 04 | TIGER (speech) | cuda | fp32 | 0.169 | offline | n/a | 1364 MB | 1180 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
-| 05 | ReDimNet2-B6 | cuda | fp32 | 0.0114 | offline | n/a | 1762 MB | 1102 MB | EER clean 0.0%, hard 8.2% (minDCF 0.245) |
-| 08 | DeepFilterNet3 | cuda | fp32 | 0.0083 | offline | n/a | 1628 MB | 2747 MB | WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min |
+| 04 | TIGER (speech) | cuda | fp32 | 0.169 | 10 s (separation window) | n/a | 1364 MB | 1180 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
+| 05 | ReDimNet2-B6 | cuda | fp32 | 0.0114 | segment length, 3-8 s here | n/a | 1762 MB | 1102 MB | EER clean 0.0%, hard 8.2% (minDCF 0.245) |
+| 08 | DeepFilterNet3 | cuda | fp32 | 0.0083 | 40 ms (card) | n/a | 1628 MB | 2747 MB | WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min |
 | 09 | Hush | cpu | fp32 (ONNX, native lib) | 0.0774 | 20 ms | 1.477 ms (RT OK) | n/a (cpu) | 87 MB | WER syn 31.3%→39.9%, real 26.5%→14.8%; SI-SDRi -0.3 dB; leak 42.0→1.5 w/min |
-| 10 | 3D-Speaker CAM++ (VoxCeleb) | cuda | fp32 | 0.013 | offline | n/a | 190 MB | 1139 MB | EER clean 0.0%, hard 6.1% (minDCF 0.399) |
-| 11 | WeSpeaker ResNet34-LM (pyannote) | cuda | fp32 | 0.0024 | offline | n/a | 232 MB | 1443 MB | EER clean 0.4%, hard 6.2% (minDCF 0.204) |
-| 12 | VAD + verification gate (Silero + CAM++) | cuda | fp32 | 0.0844 | 1032 ms | 108.483 ms (RT OK) | 200 MB | 1267 MB | target F1 syn 0.317 / real 0.693; WER syn 31.3%→80.7%, real 26.5%→45.6% |
-| 13 | diarize (PyPI) + enrollment pick | cpu | fp32 | 0.2476 | offline | n/a | n/a (cpu) | 785 MB | target F1 syn 0.305 / real 0.684; WER syn 31.3%→83.0%, real 26.5%→48.1% |
+| 10 | 3D-Speaker CAM++ (VoxCeleb) | cuda | fp32 | 0.013 | segment length, 3-8 s here | n/a | 190 MB | 1139 MB | EER clean 0.0%, hard 6.1% (minDCF 0.399) |
+| 11 | WeSpeaker ResNet34-LM (pyannote) | cuda | fp32 | 0.0024 | segment length, 3-8 s here | n/a | 232 MB | 1443 MB | EER clean 0.4%, hard 6.2% (minDCF 0.204) |
+| 12 | VAD + verification gate (Silero + CAM++) | cuda | fp32 | 0.0844 | 1.032 s | 108.483 ms (RT OK) | 200 MB | 1267 MB | target F1 syn 0.317 / real 0.693; WER syn 31.3%→80.7%, real 26.5%→45.6% |
+| 13 | diarize (PyPI) + enrollment pick | cpu | fp32 | 0.2476 | whole file (offline clustering) | n/a | n/a (cpu) | 785 MB | target F1 syn 0.305 / real 0.684; WER syn 31.3%→83.0%, real 26.5%→48.1% |
 <!-- RESULTS:END -->
 
 ## Blockers
