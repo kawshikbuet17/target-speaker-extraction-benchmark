@@ -31,6 +31,10 @@ class MemoryMonitor:
         self.gpu_baseline = None
         self._nvml = None
         self._proc = psutil.Process(os.getpid())
+        self.clocks: list[int] = []
+        self.temps: list[int] = []
+        self.thermal: list[bool] = []
+        self._clk_t = 0.0
 
     def _rss(self) -> int:
         """Own RSS + children's unique memory (USS). Children's RSS would double-count pages they share
@@ -88,11 +92,26 @@ class MemoryMonitor:
             self.sample()
             time.sleep(self.interval)
 
+    def _clock(self):
+        """SM clock, temperature and thermal throttling, at most every 0.5 s (a hot GPU slows itself down)."""
+        if self._nvml is None or time.time() - self._clk_t < 0.5:
+            return
+        self._clk_t = time.time()
+        pynvml, h = self._nvml
+        try:
+            self.clocks.append(pynvml.nvmlDeviceGetClockInfo(h, pynvml.NVML_CLOCK_SM))
+            self.temps.append(pynvml.nvmlDeviceGetTemperature(h, pynvml.NVML_TEMPERATURE_GPU))
+            r = pynvml.nvmlDeviceGetCurrentClocksThrottleReasons(h)
+            self.thermal.append(bool(r & (0x20 | 0x40)))  # sw / hw thermal slowdown
+        except Exception:
+            pass
+
     def sample(self):
         self.peak_rss = max(self.peak_rss, self._rss())
         used, proc = self._gpu()
         self.peak_gpu_used = max(self.peak_gpu_used, used)
         self.peak_gpu_proc = max(self.peak_gpu_proc, proc)
+        self._clock()
 
     def start(self) -> "MemoryMonitor":
         self._init_nvml()
@@ -118,6 +137,11 @@ class MemoryMonitor:
             delta = self.peak_gpu_used - (self.gpu_baseline or 0)
             out["gpu_baseline_mb"] = round((self.gpu_baseline or 0) / mb, 1)
             out["peak_gpu_mb"] = round(max(delta, self.peak_gpu_proc) / mb, 1)
+            if self.clocks:
+                c = sorted(self.clocks)
+                out["gpu_sm_clock_mhz"] = {"min": c[0], "median": c[len(c) // 2], "max": c[-1]}
+                out["gpu_temp_max_c"] = max(self.temps) if self.temps else None
+                out["gpu_thermal_throttle_frac"] = round(sum(self.thermal) / len(self.thermal), 3) if self.thermal else None
         try:
             import sys
 
