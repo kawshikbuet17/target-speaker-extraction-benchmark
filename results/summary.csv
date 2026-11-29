@@ -35,7 +35,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 34,ClearerVoice-Studio TSE,clearervoice-tse,Extract,done,11.14M,Apache-2.0 (verify per model),unclear,cuda,fp32,Tesla T4,0.01648,60.69,1.461,,,,2486.0,894.4,"WER syn 31.3%→39.8%, real 26.5%→88.1%; SI-SDRi -4.0 dB; leak 42.0→54.9 w/min"
 35,pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet),pyannote-separation-ami,Separate + pick,blocked (gated HF repos: access not granted to the token (403)),Not stated (WavLM-based) (sheet),MIT (gated),yes,,,,,,,,,,,,
 36,Nemotron 3 Diarization + enrollment prefeed,nemotron3-diarization,Gate,done,99.23M,OpenMDW-1.1 (commercial OK),yes,cuda,fp32,Tesla T4,0.2354,4.25,13.185,1040.0,264.757,True,816.0,2143.2,"target F1 syn 0.971 / real 0.949; WER syn 31.3%→10.7%, real 26.5%→5.6%; ch0 drift 0.0%"
-37,Streaming Sortformer 4spk v2.1 + enrollment prefeed,sortformer-4spk-v2.1,Gate,planned,117M (sheet),NVIDIA Open Model License,yes,,,,,,,,,,,,
+37,Streaming Sortformer 4spk v2.1 + enrollment prefeed,sortformer-4spk-v2.1,Gate,done,117.69M,NVIDIA Open Model License,yes,cuda,fp32,Tesla T4,0.40096,2.49,14.006,1040.0,255.039,True,1346.0,2172.1,"target F1 syn 0.961 / real 0.94; WER syn 31.3%→7.3%, real 26.5%→10.1%; ch0 drift 2.9%"
 38,Audar-Diarization-V1,audar-diarization-v1,Gate,planned,117.7M (sheet),AudarAI Community License v1.0 (limited commercial; enterprise license for large-scale / MaaS),unclear,,,,,,,,,,,,
 39,Ultra-Sortformer 8spk,ultra-sortformer-8spk,Gate,planned,~117M (sheet),Apache-2.0 on fine-tune; NVIDIA OML on base,unclear,,,,,,,,,,,,
 40,G-STAR Streaming Sortformer 8spk v0,gstar-sortformer-8spk,Gate,planned,~117M (sheet),Not stated (base: NVIDIA OML),unclear,,,,,,,,,,,,
