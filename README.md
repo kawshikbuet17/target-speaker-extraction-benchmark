@@ -130,7 +130,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 10 | 3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2 | Speaker embedding | 7.18M | — | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | [models/3dspeaker-campp-eres2net/](models/3dspeaker-campp-eres2net/) | done |
 | 11 | WeSpeaker ResNet34-LM (pyannote) | Speaker embedding | 6.63M | — | CC-BY-4.0 (gated) (yes) | pyannote / WeNet | [link](https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM) | [models/wespeaker-resnet34-lm/](models/wespeaker-resnet34-lm/) | done |
 | 12 | VAD + speaker-verification gate (DIY) | Gate | 7.42M | Yes | Depends on parts (yes) | — | [link](https://github.com/snakers4/silero-vad) | [models/vad-verification-gate/](models/vad-verification-gate/) | done |
-| 13 | diarize (PyPI) | Gate (offline 2nd pass) | Silero VAD + WeSpeaker embedding (sheet) | No (CPU-only) | Apache-2.0 (yes) | Community | [link](https://pypi.org/project/diarize/) | models/diarize-pypi/ | planned |
+| 13 | diarize (PyPI) | Gate (offline 2nd pass) | 6.87M | No (CPU-only) | Apache-2.0 (yes) | Community | [link](https://pypi.org/project/diarize/) | [models/diarize-pypi/](models/diarize-pypi/) | done |
 | 14 | diart + speaker verification | Gate | Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet) | Yes | MIT (code) + each model's license (yes) | Juan Coria; P. Burke (2026 paper) | [link](https://github.com/juanmc2005/diart) | models/diart-verification/ | planned |
 | 15 | pyannote speaker-diarization-3.1 | Gate (offline 2nd pass) | ~8M (segmentation-3.0 1.47M + ResNet34 ~6.6M) (sheet) | No | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/speaker-diarization-3.1) | models/pyannote-diarization-3.1/ | planned |
 | 16 | pyannote speaker-diarization-community-1 | Gate (offline 2nd pass) | ~8M (segmentation + WeSpeaker ResNet34) (sheet) | No | CC-BY-4.0 (gated) (yes) | pyannote / pyannoteAI | [link](https://huggingface.co/pyannote/speaker-diarization-community-1) | models/pyannote-community-1/ | planned |
@@ -195,6 +195,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 10 | 3D-Speaker CAM++ (VoxCeleb) | cuda | fp32 | 0.013 | offline | n/a | 190 MB | 1139 MB | EER clean 0.0%, hard 6.1% (minDCF 0.399) |
 | 11 | WeSpeaker ResNet34-LM (pyannote) | cuda | fp32 | 0.0024 | offline | n/a | 232 MB | 1443 MB | EER clean 0.4%, hard 6.2% (minDCF 0.204) |
 | 12 | VAD + verification gate (Silero + CAM++) | cuda | fp32 | 0.0844 | 1032 ms | 108.483 ms (RT OK) | 200 MB | 1267 MB | target F1 syn 0.317 / real 0.693; WER syn 31.3%→80.7%, real 26.5%→45.6% |
+| 13 | diarize (PyPI) + enrollment pick | cpu | fp32 | 0.2476 | offline | n/a | n/a (cpu) | 785 MB | target F1 syn 0.305 / real 0.684; WER syn 31.3%→83.0%, real 26.5%→48.1% |
 <!-- RESULTS:END -->
 
 ## Blockers

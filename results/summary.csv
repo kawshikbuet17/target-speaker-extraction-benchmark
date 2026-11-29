@@ -11,7 +11,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 10,3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2,3dspeaker-campp-eres2net,Speaker embedding,done,7.18M,Apache-2.0,yes,cuda,fp32,Tesla T4,0.01296,77.17,1.368,,,,190.0,1138.8,"EER clean 0.0%, hard 6.1% (minDCF 0.399)"
 11,WeSpeaker ResNet34-LM (pyannote),wespeaker-resnet34-lm,Speaker embedding,done,6.63M,CC-BY-4.0 (gated),yes,cuda,fp32,Tesla T4,0.00244,410.42,0.887,,,,232.0,1443.4,"EER clean 0.4%, hard 6.2% (minDCF 0.204)"
 12,VAD + speaker-verification gate (DIY),vad-verification-gate,Gate,done,7.42M,Depends on parts,yes,cuda,fp32,Tesla T4,0.0844,11.85,1.091,1032.0,108.483,True,200.0,1266.7,"target F1 syn 0.317 / real 0.693; WER syn 31.3%→80.7%, real 26.5%→45.6%"
-13,diarize (PyPI),diarize-pypi,Gate (offline 2nd pass),planned,Silero VAD + WeSpeaker embedding (sheet),Apache-2.0,yes,,,,,,,,,,,,
+13,diarize (PyPI),diarize-pypi,Gate (offline 2nd pass),done,6.87M,Apache-2.0,yes,cpu,fp32,,0.24762,4.04,0.097,,,,,784.9,"target F1 syn 0.305 / real 0.684; WER syn 31.3%→83.0%, real 26.5%→48.1%"
 14,diart + speaker verification,diart-verification,Gate,planned,Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet),MIT (code) + each model's license,yes,,,,,,,,,,,,
 15,pyannote speaker-diarization-3.1,pyannote-diarization-3.1,Gate (offline 2nd pass),planned,~8M (segmentation-3.0 1.47M + ResNet34 ~6.6M) (sheet),MIT (gated),yes,,,,,,,,,,,,
 16,pyannote speaker-diarization-community-1,pyannote-community-1,Gate (offline 2nd pass),planned,~8M (segmentation + WeSpeaker ResNet34) (sheet),CC-BY-4.0 (gated),yes,,,,,,,,,,,,
