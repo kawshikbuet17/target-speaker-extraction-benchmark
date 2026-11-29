@@ -16,7 +16,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 15,pyannote speaker-diarization-3.1,pyannote-diarization-3.1,Gate (offline 2nd pass),planned,~8M (segmentation-3.0 1.47M + ResNet34 ~6.6M) (sheet),MIT (gated),yes,,,,,,,,,,,,
 16,pyannote speaker-diarization-community-1,pyannote-community-1,Gate (offline 2nd pass),planned,~8M (segmentation + WeSpeaker ResNet34) (sheet),CC-BY-4.0 (gated),yes,,,,,,,,,,,,
 17,sherpa-onnx speaker diarization,sherpa-onnx-diarization,Gate (offline 2nd pass),done,8.73M,Apache-2.0,yes,cpu,fp32 (ONNX Runtime),,0.16949,5.9,1.365,,,,,387.3,"target F1 syn 0.883 / real 0.943; WER syn 31.3%→24.6%, real 26.5%→9.7%"
-18,3D-Speaker diarization pipeline,3dspeaker-diarization,Gate (offline 2nd pass),planned,CAM++ ~7.2M + VAD (sheet),Apache-2.0,yes,,,,,,,,,,,,
+18,3D-Speaker diarization pipeline,3dspeaker-diarization,Gate (offline 2nd pass),done,6.85M,Apache-2.0,yes,cuda,fp32,Tesla T4,0.01953,51.2,6.947,,,,618.0,1787.2,"target F1 syn 0.809 / real 0.983; WER syn 31.3%→31.3%, real 26.5%→6.1%"
 19,WhisperX,whisperx,Gate (offline 2nd pass),planned,Diarization ≈8M (pyannote) + Whisper (sheet),BSD-2-Clause,yes,,,,,,,,,,,,
 20,Senko,senko,Gate (offline 2nd pass),planned,~9M (CAM++ 7.2M + segmentation-3.0 VAD) (sheet),MIT,yes,,,,,,,,,,,,
 21,LS-EEND,ls-eend,Gate,planned,~10M (estimate) (sheet),Check repo,unclear,,,,,,,,,,,,

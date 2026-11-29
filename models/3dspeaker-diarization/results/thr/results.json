@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "3dspeaker-diarization",
+    "name": "3D-Speaker diarization + enrollment pick (cos >= tau)",
+    "approach": "gate",
+    "variants_tested": [
+      "3D-Speaker infer_diarization (commit 065629c): FSMN VAD + CAM++ zh-en advanced + spectral clustering, include_overlap=False"
+    ],
+    "params": 6848544,
+    "params_source": "measured",
+    "disk_size_mb": 33.0,
+    "license": "Apache-2.0",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "modelscope": "1.40.3",
+      "funasr": "1.4.29",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      3.8241,
+      3.6192,
+      4.0737
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 3.8241,
+    "rtf": 0.01953,
+    "rtfx": 51.2,
+    "streaming": null,
+    "load_time_s": 6.947,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "whole file (offline clustering)"
+  },
+  "memory": {
+    "peak_ram_mb": 1787.2,
+    "peak_gpu_mb": 618.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 323.0
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 4.112,
+    "si_sdri_db": 0.185,
+    "si_sdri_db_by_sir": {
+      "0": -0.034,
+      "5": 0.271,
+      "10": 0.317
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_gated": 0.317,
+    "wer_real_raw": 0.2649,
+    "wer_real_gated": 0.0609,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_gated_median_item": 0.2154,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_gated_median_item": 0.0461,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_gated": 0.773,
+    "target_frames_synthetic": {
+      "precision": 0.7377,
+      "recall": 0.9172,
+      "f1": 0.8177
+    },
+    "target_frames_real": {
+      "precision": 0.9775,
+      "recall": 0.9893,
+      "f1": 0.9834
+    }
+  },
+  "not_measured": {
+    "chunk_compute_ms": "offline (whole file)",
+    "overlap_mode": "include_overlap needs gated pyannote/segmentation-3.0 (HF 403 at test time)"
+  },
+  "notes": [
+    "Params = CAM++ zh-en advanced + FSMN VAD.",
+    "Target pick: every speaker with cosine >= tau = 0.3939 (EER point on clean trials).",
+    "Speaker count automatic (spectral clustering, pval 0.012, max 15)."
+  ]
+}
