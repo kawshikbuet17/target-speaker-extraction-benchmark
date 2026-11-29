@@ -126,7 +126,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 06 | tse-conv-tasnet-48k | Extract | 1.45M (card) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | [models/tse-conv-tasnet-48k/](models/tse-conv-tasnet-48k/) | blocked (weights not public (HF repo gone)) |
 | 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M (card) | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | [models/pyannote-segmentation-3/](models/pyannote-segmentation-3/) | blocked (needs HF access (gated; HF_TOKEN not set)) |
 | 08 | DeepFilterNet3 | Noise suppression (baseline) | 2.14M | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | [models/deepfilternet3/](models/deepfilternet3/) | done |
-| 09 | Hush | Extract (no enrollment) | ~8 MB model (DeepFilterNet-based) (sheet) | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | models/hush/ | planned |
+| 09 | Hush | Extract (no enrollment) | 2.28M | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | [models/hush/](models/hush/) | done |
 | 10 | 3D-Speaker CAM++ / ERes2Net-base / ERes2NetV2 | Speaker embedding | 7.2M / 6.61M / 17.8M (sheet) | — | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | models/3dspeaker-campp-eres2net/ | planned |
 | 11 | WeSpeaker ResNet34-LM (pyannote) | Speaker embedding | ~6.6M (sheet) | — | CC-BY-4.0 (gated) (yes) | pyannote / WeNet | [link](https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM) | models/wespeaker-resnet34-lm/ | planned |
 | 12 | VAD + speaker-verification gate (DIY) | Gate | VAD ~2 MB + embedding 1–27M (sheet) | Yes | Depends on parts (yes) | — | [link](https://github.com/snakers4/silero-vad) | models/vad-verification-gate/ | planned |
@@ -191,6 +191,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 04 | TIGER (speech) | cuda | fp32 | 0.169 | offline | n/a | 1364 MB | 1180 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
 | 05 | ReDimNet2-B6 | cuda | fp32 | 0.0114 | offline | n/a | 1762 MB | 1102 MB | EER clean 0.0%, hard 8.2% (minDCF 0.245) |
 | 08 | DeepFilterNet3 | cuda | fp32 | 0.0083 | offline | n/a | 1628 MB | 2747 MB | WER syn 31.3%→61.6%, real 26.5%→25.8%; SI-SDRi -1.5 dB; leak 42.0→22.4 w/min |
+| 09 | Hush | cpu | fp32 (ONNX, native lib) | 0.0774 | 20 ms | 1.477 ms (RT OK) | n/a (cpu) | 87 MB | WER syn 31.3%→39.9%, real 26.5%→14.8%; SI-SDRi -0.3 dB; leak 42.0→1.5 w/min |
 <!-- RESULTS:END -->
 
 ## Blockers
