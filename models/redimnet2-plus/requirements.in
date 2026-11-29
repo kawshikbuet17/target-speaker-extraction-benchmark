@@ -1,0 +1,8 @@
+torch==2.5.1
+torchaudio==2.5.1
+omegaconf
+hydra-core
+scipy
+numpy<2
+soundfile
+huggingface_hub<1.0

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "redimnet2-plus",
+    "name": "ReDimNet2+ (B6, robust)",
+    "approach": "embedding",
+    "variants_tested": [
+      "lab260/redimnet2-plus (LMFT) via lab260ru/redimnet2-plus asv code @2a8d6db"
+    ],
+    "params": 12394784,
+    "params_source": "measured",
+    "disk_size_mb": 100.53,
+    "license": "Apache-2.0 (weights), MIT (code)",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.11.15",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 160,
+    "timing_items": 160
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      9.8785,
+      10.2835,
+      10.7301
+    ],
+    "total_audio_s": 799.58,
+    "total_proc_s": 10.2835,
+    "rtf": 0.01286,
+    "rtfx": 77.75,
+    "streaming": null,
+    "load_time_s": 1.283,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here",
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 1196.9,
+    "peak_gpu_mb": 1762.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 364.9
+  },
+  "quality": {
+    "eer": 0.0,
+    "min_dcf_p001": 0.0,
+    "n_trials": 12720,
+    "n_target_trials": 240,
+    "trial_set": "data/embed/trials.txt (LibriSpeech test-clean, clean vs clean)",
+    "hard": {
+      "eer": 0.06089,
+      "min_dcf_p001": 0.1429,
+      "n_trials": 792,
+      "n_target_trials": 49,
+      "trial_set": "data/embed_hard/trials.txt (clean enrollment vs noisy mixture crops)"
+    }
+  },
+  "not_measured": {},
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization.",
+    "Checkpoint loads only with return_2d_output=True (HF config says False); uses the model's own 72-mel frontend (the README's 64-mel torchaudio frontend does not fit the network)."
+  ]
+}

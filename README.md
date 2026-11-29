@@ -141,7 +141,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 20 | Senko | Gate (offline 2nd pass) | 8.40M | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | [models/senko/](models/senko/) | done |
 | 21 | LS-EEND | Gate | 11.18M | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | [models/ls-eend/](models/ls-eend/) | done |
 | 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | 41.47M | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | [models/td-speakerbeam-espnet/](models/td-speakerbeam-espnet/) | done |
-| 23 | ReDimNet2+ | Speaker embedding | ~12.3M (B6 backbone) (sheet) | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | models/redimnet2-plus/ | planned |
+| 23 | ReDimNet2+ | Speaker embedding | 12.39M | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | [models/redimnet2-plus/](models/redimnet2-plus/) | done |
 | 24 | voiceprint-focus x16 | Extract | ~17M (est. from 65.5 MiB ONNX) (sheet) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | models/voiceprint-focus/ | planned |
 | 25 | SpeechBrain ECAPA-TDNN | Speaker embedding | ~20M (sheet) | — | Apache-2.0 (yes) | SpeechBrain | [link](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | models/speechbrain-ecapa/ | planned |
 | 26 | USEF-TSE / USEF-Laura-TSE | Extract | Not stated (TF-GridNet front-end) (sheet) | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | models/usef-tse/ | planned (Laura variant: ask first) |
@@ -207,6 +207,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 20 | Senko + enrollment pick (best speaker) | cuda | fp32 | 0.0109 | whole file (offline clustering) | n/a | 988 MB | 2573 MB | target F1 syn 0.804 / real 0.944; WER syn 31.3%→54.1%, real 26.5%→6.2% |
 | 21 | LS-EEND (DIHARD III) + enrollment prefeed | cuda | fp32 | 0.2089 | 1.07 s | 23.463 ms (RT OK) | 206 MB | 1062 MB | target F1 syn 0.928 / real 0.943; WER syn 31.3%→18.2%, real 26.5%→8.3%; ch0 drift 0.0% |
 | 22 | TD-SpeakerBeam (ESPnet, wsj0-2mix) + RawNet3 | cuda | fp32 | 0.0229 | whole file (non-causal TCN) | n/a | 3226 MB | 1422 MB | WER syn 31.3%→69.5%, real 26.5%→101.4%; SI-SDRi -11.7 dB; leak 42.0→78.4 w/min |
+| 23 | ReDimNet2+ (B6, robust) | cuda | fp32 | 0.0129 | segment length, 3-8 s here | n/a | 1762 MB | 1197 MB | EER clean 0.0%, hard 6.1% (minDCF 0.143) |
 <!-- RESULTS:END -->
 
 ## Blockers
