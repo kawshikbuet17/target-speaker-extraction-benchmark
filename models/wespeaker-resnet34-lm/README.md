@@ -43,7 +43,7 @@ Test set `tsebench-v1`. Tesla T4, fp32. RTF = extraction time per second of audi
 ## Notes
 - It is the fastest embedding on the GPU so far (RTF 0.0024). On the hard set it is level with CAM++ and ReDimNet2-B0 (6.1–6.2%), within the noise of 49 target trials.
 - Embedding dim 256. Cosine scoring, no score normalization.
-- pyannote.audio pulls many dependencies (lightning, torchcodec, ...), about a 5 GB venv. For a light deployment, use WeSpeaker's own ONNX export.
+- pyannote.audio pulls many dependencies (lightning, torchcodec, ...): the venv here is 6.9 GB. For a light deployment, use WeSpeaker's own ONNX export.
 
 ## Prepared By
 Kawshik Kumar Paul  
