@@ -151,8 +151,8 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 30 | DiariZen | Gate (offline 2nd pass) | 76.09M | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | [models/diarizen/](models/diarizen/) | done |
 | 31 | VoxLock | Extract | 24.51M | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | [models/voxlock/](models/voxlock/) | done |
 | 32 | ECAPA2 | Speaker embedding | 27.11M | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | [models/ecapa2/](models/ecapa2/) | done |
-| 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | TitaNet-L 23M + MSDD + VAD (sheet) | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | models/nemo-cascaded-diarizer/ | planned |
-| 34 | ClearerVoice-Studio TSE | Extract | Not stated (sheet) | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | models/clearervoice-tse/ | planned |
+| 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | 28.84M | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | [models/nemo-cascaded-diarizer/](models/nemo-cascaded-diarizer/) | done |
+| 34 | ClearerVoice-Studio TSE | Extract | 11.14M | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | [models/clearervoice-tse/](models/clearervoice-tse/) | done |
 | 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | models/pyannote-separation-ami/ | planned |
 | 36 | Nemotron 3 Diarization + enrollment prefeed | Gate | 99.2M (sheet) | Yes | OpenMDW-1.1 (commercial OK) (yes) | NVIDIA | [link](https://huggingface.co/nvidia/Nemotron-3-Diarization) | models/nemotron3-diarization/ | planned |
 | 37 | Streaming Sortformer 4spk v2.1 + enrollment prefeed | Gate | 117M (sheet) | Yes | NVIDIA Open Model License (yes) | NVIDIA | [link](https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1) | models/sortformer-4spk-v2.1/ | planned |
@@ -216,6 +216,8 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 30 | DiariZen large + enrollment pick (best speaker) | cuda | fp32 | 0.2162 | whole file (offline clustering) | n/a | 13472 MB | 2230 MB | target F1 syn 0.903 / real 0.95; WER syn 31.3%→19.1%, real 26.5%→5.7% |
 | 31 | VoxLock (int8) | cpu | int8 (ONNX Runtime) | 1.4175 | 64 ms | 61.868 ms (RT NO) | n/a (cpu) | 234 MB | WER syn 31.3%→14.4%, real 26.5%→9.6%; SI-SDRi 7.9 dB; leak 42.0→7.2 w/min |
 | 32 | ECAPA2 | cuda | fp32 | 0.2967 | segment length, 3-8 s here | n/a | 2098 MB | 1150 MB | EER clean 0.0%, hard 10.2% (minDCF 0.358) |
+| 33 | NeMo cascaded diarizer (TitaNet + MSDD) + enrollment pick (best speaker) | cuda | fp32 | 0.0504 | whole file (offline clustering) | n/a | 1912 MB | 2541 MB | target F1 syn 0.852 / real 0.963; WER syn 31.3%→27.4%, real 26.5%→6.1% |
+| 34 | ClearerVoice-Studio SpEx+ (WSJ0-2mix, 8 kHz) | cuda | fp32 | 0.0165 | whole file (non-causal model, gLN over the file) | n/a | 2486 MB | 894 MB | not scored |
 <!-- RESULTS:END -->
 
 ## Blockers

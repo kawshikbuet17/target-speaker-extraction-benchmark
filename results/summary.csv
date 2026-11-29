@@ -31,8 +31,8 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 30,DiariZen,diarizen,Gate (offline 2nd pass),done,76.09M,MIT code; CC BY-NC 4.0 weights,no,cuda,fp32,Tesla T4,0.21618,4.63,2.752,,,,13472.0,2230.0,"target F1 syn 0.903 / real 0.95; WER syn 31.3%→19.1%, real 26.5%→5.7%"
 31,VoxLock,voxlock,Extract,done,24.51M,Apache-2.0,yes,cpu,int8 (ONNX Runtime),,1.4175,0.71,0.157,64.0,61.868,False,,234.3,"WER syn 31.3%→14.4%, real 26.5%→9.6%; SI-SDRi 7.9 dB; leak 42.0→7.2 w/min"
 32,ECAPA2,ecapa2,Speaker embedding,done,27.11M,CC-BY-NC-4.0,no,cuda,fp32,Tesla T4,0.2967,3.37,1.237,,,,2098.0,1149.8,"EER clean 0.0%, hard 10.2% (minDCF 0.358)"
-33,NeMo cascaded diarizer (TitaNet + MSDD),nemo-cascaded-diarizer,Gate (offline 2nd pass),planned,TitaNet-L 23M + MSDD + VAD (sheet),Apache-2.0 code; TitaNet CC-BY-4.0,yes,,,,,,,,,,,,
-34,ClearerVoice-Studio TSE,clearervoice-tse,Extract,planned,Not stated (sheet),Apache-2.0 (verify per model),unclear,,,,,,,,,,,,
+33,NeMo cascaded diarizer (TitaNet + MSDD),nemo-cascaded-diarizer,Gate (offline 2nd pass),done,28.84M,Apache-2.0 code; TitaNet CC-BY-4.0,yes,cuda,fp32,Tesla T4,0.05044,19.83,4.228,,,,1912.0,2541.3,"target F1 syn 0.852 / real 0.963; WER syn 31.3%→27.4%, real 26.5%→6.1%"
+34,ClearerVoice-Studio TSE,clearervoice-tse,Extract,done,11.14M,Apache-2.0 (verify per model),unclear,cuda,fp32,Tesla T4,0.01648,60.69,1.461,,,,2486.0,894.4,not scored
 35,pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet),pyannote-separation-ami,Separate + pick,planned,Not stated (WavLM-based) (sheet),MIT (gated),yes,,,,,,,,,,,,
 36,Nemotron 3 Diarization + enrollment prefeed,nemotron3-diarization,Gate,planned,99.2M (sheet),OpenMDW-1.1 (commercial OK),yes,,,,,,,,,,,,
 37,Streaming Sortformer 4spk v2.1 + enrollment prefeed,sortformer-4spk-v2.1,Gate,planned,117M (sheet),NVIDIA Open Model License,yes,,,,,,,,,,,,
