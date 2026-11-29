@@ -138,8 +138,8 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 17 | sherpa-onnx speaker diarization | Gate (offline 2nd pass) | 8.73M | No (offline API) | Apache-2.0 (yes) | k2-fsa (Next-gen Kaldi) | [link](https://github.com/k2-fsa/sherpa-onnx) | [models/sherpa-onnx-diarization/](models/sherpa-onnx-diarization/) | done |
 | 18 | 3D-Speaker diarization pipeline | Gate (offline 2nd pass) | 6.85M | No | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | [models/3dspeaker-diarization/](models/3dspeaker-diarization/) | done |
 | 19 | WhisperX | Gate (offline 2nd pass) | Diarization ≈8M (pyannote) + Whisper (sheet) | No | BSD-2-Clause (yes) | Max Bain | [link](https://github.com/m-bain/whisperX) | models/whisperx/ | planned |
-| 20 | Senko | Gate (offline 2nd pass) | ~9M (CAM++ 7.2M + segmentation-3.0 VAD) (sheet) | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | models/senko/ | planned |
-| 21 | LS-EEND | Gate | ~10M (estimate) (sheet) | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | models/ls-eend/ | planned |
+| 20 | Senko | Gate (offline 2nd pass) | 8.40M | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | [models/senko/](models/senko/) | done |
+| 21 | LS-EEND | Gate | ~10M (estimate) (sheet) | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | [models/ls-eend/](models/ls-eend/) | planned |
 | 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | Not stated (sheet) | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | models/td-speakerbeam-espnet/ | planned |
 | 23 | ReDimNet2+ | Speaker embedding | ~12.3M (B6 backbone) (sheet) | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | models/redimnet2-plus/ | planned |
 | 24 | voiceprint-focus x16 | Extract | ~17M (est. from 65.5 MiB ONNX) (sheet) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | models/voiceprint-focus/ | planned |
@@ -199,6 +199,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 13 | diarize (PyPI) + enrollment pick | cpu | fp32 | 0.2476 | whole file (offline clustering) | n/a | n/a (cpu) | 785 MB | target F1 syn 0.305 / real 0.684; WER syn 31.3%→83.0%, real 26.5%→48.1% |
 | 17 | sherpa-onnx diarization + enrollment pick (best speaker) | cpu | fp32 (ONNX Runtime) | 0.1695 | whole file (offline clustering) | n/a | n/a (cpu) | 387 MB | target F1 syn 0.883 / real 0.943; WER syn 31.3%→24.6%, real 26.5%→9.7% |
 | 18 | 3D-Speaker diarization + enrollment pick (best speaker) | cuda | fp32 | 0.0195 | whole file (offline clustering) | n/a | 618 MB | 1787 MB | target F1 syn 0.809 / real 0.983; WER syn 31.3%→31.3%, real 26.5%→6.1% |
+| 20 | Senko + enrollment pick (best speaker) | cuda | fp32 | 0.0109 | whole file (offline clustering) | n/a | 988 MB | 2573 MB | target F1 syn 0.804 / real 0.944; WER syn 31.3%→54.1%, real 26.5%→6.2% |
 <!-- RESULTS:END -->
 
 ## Blockers
