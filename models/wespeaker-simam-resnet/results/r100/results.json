@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "wespeaker-simam-resnet",
+    "name": "WeSpeaker SimAM-ResNet100 (VoxBlink2+VoxCeleb2)",
+    "approach": "embedding",
+    "variants_tested": [
+      "voxblink2_samresnet100_ft.onnx (WeSpeaker, ModelScope mirror)"
+    ],
+    "params": 50212224,
+    "params_source": "measured",
+    "disk_size_mb": 201.12,
+    "license": "Apache-2.0 (WeSpeaker); trained on VoxBlink2 (check its data terms)",
+    "commercial": "unclear"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32 (ONNX Runtime)",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.11.15",
+      "onnxruntime-gpu": "1.26.0",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 160,
+    "timing_items": 160
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      63.7195,
+      63.6614,
+      63.6543
+    ],
+    "total_audio_s": 799.58,
+    "total_proc_s": 63.6614,
+    "rtf": 0.07962,
+    "rtfx": 12.56,
+    "streaming": null,
+    "load_time_s": 1.55,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here",
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 1089.0,
+    "peak_gpu_mb": 636.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {
+    "eer": 4e-05,
+    "min_dcf_p001": 0.0042,
+    "n_trials": 12720,
+    "n_target_trials": 240,
+    "trial_set": "data/embed/trials.txt (LibriSpeech test-clean, clean vs clean)",
+    "hard": {
+      "eer": 0.10216,
+      "min_dcf_p001": 0.3469,
+      "n_trials": 792,
+      "n_target_trials": 49,
+      "trial_set": "data/embed_hard/trials.txt (clean enrollment vs noisy mixture crops)"
+    }
+  },
+  "not_measured": {},
+  "notes": [
+    "Embedding dim 256. Cosine scoring, no score normalization."
+  ]
+}

@@ -147,7 +147,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 26 | USEF-TSE / USEF-Laura-TSE | Extract | 15.64M | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | [models/usef-tse/](models/usef-tse/) | done |
 | 27 | TitaNet-Large | Speaker embedding | 25.33M | — | CC-BY-4.0 (yes) | NVIDIA | [link](https://huggingface.co/nvidia/speakerverification_en_titanet_large) | [models/titanet-large/](models/titanet-large/) | done |
 | 28 | SUPlime | Gate (offline 2nd pass) | 139.54M | No | CC BY-NC 4.0 weights; MIT code (no) | Re:WayAI | [link](https://huggingface.co/rewayai/suplime) | [models/suplime/](models/suplime/) | done |
-| 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.2M / 50.2M (sheet) | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | models/wespeaker-simam-resnet/ | planned |
+| 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.21M | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | [models/wespeaker-simam-resnet/](models/wespeaker-simam-resnet/) | done |
 | 30 | DiariZen | Gate (offline 2nd pass) | Large-s80 ≈ 69M; Base-s80 ≈ 25M (sheet) | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | models/diarizen/ | planned |
 | 31 | VoxLock | Extract | 27M (sheet) | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | models/voxlock/ | planned |
 | 32 | ECAPA2 | Speaker embedding | 27.1M (sheet) | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | models/ecapa2/ | planned |
@@ -212,6 +212,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 26 | USEF-TFGridNet (wham!) | cuda | fp32 | 0.8044 | 8 s (8 s processing window (offline model)) | n/a | 2896 MB | 1076 MB | WER syn 31.3%→11.3%, real 26.5%→29.2%; SI-SDRi 1.0 dB; leak 42.0→2.1 w/min |
 | 27 | TitaNet-Large (NeMo) | cuda | fp32 | 0.003 | segment length, 3-8 s here | n/a | 506 MB | 2061 MB | EER clean 0.5%, hard 2.3% (minDCF 0.143) |
 | 28 | SUPlime + enrollment pick (best speaker) | cuda | fp32 | 0.7694 | whole file (offline clustering) | n/a | 11300 MB | 2929 MB | target F1 syn 0.845 / real 0.96; WER syn 31.3%→29.6%, real 26.5%→7.3% |
+| 29 | WeSpeaker SimAM-ResNet34 (VoxBlink2+VoxCeleb2) | cuda | fp32 (ONNX Runtime) | 0.0195 | segment length, 3-8 s here | n/a | 636 MB | 1024 MB | EER clean 0.0%, hard 6.1% (minDCF 0.286) |
 <!-- RESULTS:END -->
 
 ## Blockers

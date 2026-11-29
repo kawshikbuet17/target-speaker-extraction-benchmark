@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "wespeaker-simam-resnet",
+    "name": "WeSpeaker SimAM-ResNet34 (VoxBlink2+VoxCeleb2)",
+    "approach": "embedding",
+    "variants_tested": [
+      "voxblink2_samresnet34_ft.onnx (WeSpeaker, ModelScope mirror)"
+    ],
+    "params": 25205762,
+    "params_source": "measured",
+    "disk_size_mb": 100.87,
+    "license": "Apache-2.0 (WeSpeaker); trained on VoxBlink2 (check its data terms)",
+    "commercial": "unclear"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32 (ONNX Runtime)",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.11.15",
+      "onnxruntime-gpu": "1.26.0",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 40,
+    "timing_items": 40
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      52.2753,
+      52.5563,
+      51.919
+    ],
+    "total_audio_s": 211.96,
+    "total_proc_s": 52.2753,
+    "rtf": 0.24663,
+    "rtfx": 4.05,
+    "streaming": null,
+    "load_time_s": 0.428,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here",
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 925.8,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {},
+  "not_measured": {
+    "quality": "timing-only run (--no-quality); quality is in the GPU run"
+  },
+  "notes": [
+    "Embedding dim 256. Cosine scoring, no score normalization."
+  ]
+}
