@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "voiceprint-focus",
+    "name": "voiceprint-focus x16",
+    "approach": "extract",
+    "variants_tested": [],
+    "params": 17000000,
+    "params_source": "estimate",
+    "disk_size_mb": null,
+    "license": "code Apache-2.0; weights x16 Research Use Only v1.1",
+    "commercial": "no"
+  },
+  "status": "blocked",
+  "status_reason": "license forbids for-profit evaluation (owner decision)",
+  "date": "2026-11-29",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "weights license (LICENSE-WEIGHTS v1.1, sections 1.4 and 3.2) treats internal evaluation/benchmarking by or for a for-profit entity as prohibited Commercial Use; not run pending the repo owner's decision"
+  },
+  "notes": []
+}

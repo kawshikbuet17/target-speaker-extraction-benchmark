@@ -142,7 +142,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 21 | LS-EEND | Gate | 11.18M | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | [models/ls-eend/](models/ls-eend/) | done |
 | 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | 41.47M | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | [models/td-speakerbeam-espnet/](models/td-speakerbeam-espnet/) | done |
 | 23 | ReDimNet2+ | Speaker embedding | 12.39M | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | [models/redimnet2-plus/](models/redimnet2-plus/) | done |
-| 24 | voiceprint-focus x16 | Extract | ~17M (est. from 65.5 MiB ONNX) (sheet) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | models/voiceprint-focus/ | planned |
+| 24 | voiceprint-focus x16 | Extract | 17.00M (est.) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | [models/voiceprint-focus/](models/voiceprint-focus/) | blocked (license forbids for-profit evaluation (owner decision)) |
 | 25 | SpeechBrain ECAPA-TDNN | Speaker embedding | ~20M (sheet) | — | Apache-2.0 (yes) | SpeechBrain | [link](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | models/speechbrain-ecapa/ | planned |
 | 26 | USEF-TSE / USEF-Laura-TSE | Extract | Not stated (TF-GridNet front-end) (sheet) | No | Check repo (unclear) | Bang Zeng & Ming Li (DKU) | [link](https://github.com/ZBang/USEF-TSE) | models/usef-tse/ | planned (Laura variant: ask first) |
 | 27 | TitaNet-Large | Speaker embedding | 23M (sheet) | — | CC-BY-4.0 (yes) | NVIDIA | [link](https://huggingface.co/nvidia/speakerverification_en_titanet_large) | models/titanet-large/ | planned |
@@ -216,6 +216,7 @@ These need something only the repo owner can provide (token, license acceptance,
 
 <!-- BLOCKERS:BEGIN -->
 - 06 tse-conv-tasnet-48k: weights not public (HF repo gone)
+- 24 voiceprint-focus x16: license forbids for-profit evaluation (owner decision)
 <!-- BLOCKERS:END -->
 
 ## How to add a model
