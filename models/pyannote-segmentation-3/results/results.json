@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "pyannote-segmentation-3",
+    "name": "pyannote segmentation-3.0",
+    "approach": "gate",
+    "variants_tested": [],
+    "params": 1470000,
+    "params_source": "card",
+    "disk_size_mb": null,
+    "license": "MIT (gated)",
+    "commercial": "yes"
+  },
+  "status": "blocked",
+  "status_reason": "needs HF access (gated; HF_TOKEN not set)",
+  "date": "2026-11-29",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "pyannote/segmentation-3.0 is gated ('auto'); download returns 401 without HF_TOKEN (checked 2026-11-29)"
+  },
+  "notes": []
+}
