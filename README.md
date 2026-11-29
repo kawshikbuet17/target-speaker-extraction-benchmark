@@ -148,7 +148,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 27 | TitaNet-Large | Speaker embedding | 25.33M | — | CC-BY-4.0 (yes) | NVIDIA | [link](https://huggingface.co/nvidia/speakerverification_en_titanet_large) | [models/titanet-large/](models/titanet-large/) | done |
 | 28 | SUPlime | Gate (offline 2nd pass) | 139.54M | No | CC BY-NC 4.0 weights; MIT code (no) | Re:WayAI | [link](https://huggingface.co/rewayai/suplime) | [models/suplime/](models/suplime/) | done |
 | 29 | WeSpeaker SimAM-ResNet34 / ResNet100 (VoxBlink2) | Speaker embedding | 25.21M | — | Check VoxBlink2 data terms (unclear) | WeNet | [link](https://github.com/wenet-e2e/wespeaker) | [models/wespeaker-simam-resnet/](models/wespeaker-simam-resnet/) | done |
-| 30 | DiariZen | Gate (offline 2nd pass) | Large-s80 ≈ 69M; Base-s80 ≈ 25M (sheet) | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | models/diarizen/ | planned |
+| 30 | DiariZen | Gate (offline 2nd pass) | 76.09M | No | MIT code; CC BY-NC 4.0 weights (no) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/DiariZen) | [models/diarizen/](models/diarizen/) | done |
 | 31 | VoxLock | Extract | 27M (sheet) | Yes | Apache-2.0 (yes) | Arbaz Siddiqui (community) | [link](https://github.com/arbazsiddiqui/voxlock) | models/voxlock/ | planned |
 | 32 | ECAPA2 | Speaker embedding | 27.1M (sheet) | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | models/ecapa2/ | planned |
 | 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | TitaNet-L 23M + MSDD + VAD (sheet) | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | models/nemo-cascaded-diarizer/ | planned |
@@ -213,6 +213,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 27 | TitaNet-Large (NeMo) | cuda | fp32 | 0.003 | segment length, 3-8 s here | n/a | 506 MB | 2061 MB | EER clean 0.5%, hard 2.3% (minDCF 0.143) |
 | 28 | SUPlime + enrollment pick (best speaker) | cuda | fp32 | 0.7694 | whole file (offline clustering) | n/a | 11300 MB | 2929 MB | target F1 syn 0.845 / real 0.96; WER syn 31.3%→29.6%, real 26.5%→7.3% |
 | 29 | WeSpeaker SimAM-ResNet34 (VoxBlink2+VoxCeleb2) | cuda | fp32 (ONNX Runtime) | 0.0195 | segment length, 3-8 s here | n/a | 636 MB | 1024 MB | EER clean 0.0%, hard 6.1% (minDCF 0.286) |
+| 30 | DiariZen large + enrollment pick (best speaker) | cuda | fp32 | 0.2162 | whole file (offline clustering) | n/a | 13472 MB | 2230 MB | target F1 syn 0.903 / real 0.95; WER syn 31.3%→19.1%, real 26.5%→5.7% |
 <!-- RESULTS:END -->
 
 ## Blockers

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "diarizen",
+    "name": "DiariZen base + enrollment pick (best speaker)",
+    "approach": "gate",
+    "variants_tested": [
+      "BUT-FIT/diarizen-wavlm-base-s80-md (DiariZen commit 844f555): WavLM-base-s80 + Conformer EEND segmentation, WeSpeaker ResNet34-LM, VBx clustering; shipped config"
+    ],
+    "params": 31808011,
+    "params_source": "measured",
+    "disk_size_mb": 228.91,
+    "license": "CC BY-NC 4.0 weights; MIT code; WeSpeaker CC-BY-4.0",
+    "commercial": "no"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.1.1",
+      "torchaudio": "2.1.1",
+      "pyannote.audio": "3.1.1",
+      "diarizen": "0.0.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      41.7606,
+      41.5692,
+      42.1145
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 41.7606,
+    "rtf": 0.21327,
+    "rtfx": 4.69,
+    "streaming": null,
+    "load_time_s": 1.477,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "whole file (offline clustering)"
+  },
+  "memory": {
+    "peak_ram_mb": 2098.1,
+    "peak_gpu_mb": 6782.0,
+    "gpu_baseline_mb": 705.2,
+    "peak_gpu_torch_allocated_mb": 3514.3
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 4.64,
+    "si_sdri_db": 0.713,
+    "si_sdri_db_by_sir": {
+      "0": 0.864,
+      "5": 0.964,
+      "10": 0.311
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_gated": 0.2154,
+    "wer_real_raw": 0.2649,
+    "wer_real_gated": 0.0958,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_gated_median_item": 0.0691,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_gated_median_item": 0.0455,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_gated": 6.702,
+    "target_frames_synthetic": {
+      "precision": 0.8095,
+      "recall": 0.9789,
+      "f1": 0.8862
+    },
+    "target_frames_real": {
+      "precision": 0.9574,
+      "recall": 0.9157,
+      "f1": 0.9361
+    }
+  },
+  "not_measured": {
+    "chunk_compute_ms": "offline (whole file)"
+  },
+  "notes": [
+    "Params = DiariZen segmentation (WavLM + Conformer) + WeSpeaker ResNet34-LM.",
+    "Target pick: best speaker only. Each speaker's audio (up to 20 s) embedded with the pipeline's WeSpeaker model and compared with the enrollment embedding.",
+    "Speaker count automatic; overlap-aware output."
+  ]
+}

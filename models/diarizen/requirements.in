@@ -1,0 +1,17 @@
+torch==2.1.1
+torchaudio==2.1.1
+numpy==1.26.4
+einops
+h5py
+joblib
+librosa
+scipy
+soundfile
+pyyaml
+toml
+tqdm
+pandas
+accelerate==1.6.0
+huggingface_hub<1.0
+-e ./repo/pyannote-audio
+-e ./repo
