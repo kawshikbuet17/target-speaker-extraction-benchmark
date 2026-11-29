@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "3dspeaker-campp-eres2net",
+    "name": "3D-Speaker ERes2NetV2 (200k speakers, zh-cn common)",
+    "approach": "embedding",
+    "variants_tested": [
+      "iic/speech_eres2netv2_sv_zh-cn_16k-common v1.0.1 (pretrained_eres2netv2.ckpt)"
+    ],
+    "params": 17859632,
+    "params_source": "measured",
+    "disk_size_mb": 71.77,
+    "license": "Apache-2.0",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "modelscope": "1.40.3",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 160,
+    "timing_items": 160
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      4.9008,
+      4.6347,
+      4.5416
+    ],
+    "total_audio_s": 799.58,
+    "total_proc_s": 4.6347,
+    "rtf": 0.0058,
+    "rtfx": 172.52,
+    "streaming": null,
+    "load_time_s": 0.943,
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 1076.7,
+    "peak_gpu_mb": 588.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 205.5
+  },
+  "quality": {
+    "eer": 0.01667,
+    "min_dcf_p001": 0.1438,
+    "n_trials": 12720,
+    "n_target_trials": 240,
+    "trial_set": "data/embed/trials.txt (LibriSpeech test-clean, clean vs clean)",
+    "hard": {
+      "eer": 0.08187,
+      "min_dcf_p001": 0.3265,
+      "n_trials": 792,
+      "n_target_trials": 49,
+      "trial_set": "data/embed_hard/trials.txt (clean enrollment vs noisy mixture crops)"
+    }
+  },
+  "not_measured": {},
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization."
+  ]
+}
