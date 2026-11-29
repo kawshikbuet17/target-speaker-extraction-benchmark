@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "pyannote-diarization-3.1",
+    "name": "pyannote speaker-diarization-3.1 + enrollment pick (cos >= tau)",
+    "approach": "gate",
+    "variants_tested": [
+      "pyannote/speaker-diarization-3.1 via pyannote.audio 3.3.2 (segmentation-3.0 + WeSpeaker ResNet34-LM + agglomerative clustering), default hyper-parameters"
+    ],
+    "params": 8107601,
+    "params_source": "measured",
+    "disk_size_mb": 26.65,
+    "license": "MIT (gated pipeline and segmentation); WeSpeaker CC-BY-4.0",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "pyannote.audio": "3.3.2",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      19.8786,
+      19.864,
+      19.8574
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 19.864,
+    "rtf": 0.10145,
+    "rtfx": 9.86,
+    "streaming": null,
+    "load_time_s": 2.09,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "whole file (offline clustering)"
+  },
+  "memory": {
+    "peak_ram_mb": 1573.9,
+    "peak_gpu_mb": 2830.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 1628.9
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 3.609,
+    "si_sdri_db": -0.319,
+    "si_sdri_db_by_sir": {
+      "0": 0.853,
+      "5": -3.079,
+      "10": 1.27
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_gated": 0.2974,
+    "wer_real_raw": 0.2649,
+    "wer_real_gated": 0.0647,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_gated_median_item": 0.0799,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_gated_median_item": 0.039,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_gated": 0.773,
+    "target_frames_synthetic": {
+      "precision": 0.8779,
+      "recall": 0.9388,
+      "f1": 0.9074
+    },
+    "target_frames_real": {
+      "precision": 0.9899,
+      "recall": 0.9136,
+      "f1": 0.9502
+    }
+  },
+  "not_measured": {
+    "chunk_compute_ms": "offline (whole file)"
+  },
+  "notes": [
+    "Params = segmentation-3.0 + WeSpeaker ResNet34-LM.",
+    "Target pick: every speaker with cosine >= tau = 0.4095 (EER point on clean trials). Speaker centroids from return_embeddings=True; enrollment embedded with the pipeline's embedding model.",
+    "Speaker count automatic; overlap-aware output."
+  ]
+}

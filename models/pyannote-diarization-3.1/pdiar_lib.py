@@ -1,0 +1,64 @@
+"""pyannote speaker-diarization pipeline + target pick with the pipeline's own speaker centroids.
+Needs HF_TOKEN in the environment (gated pipeline and segmentation model)."""
+from __future__ import annotations
+
+import numpy as np
+import torch
+
+SR = 16000
+PIPELINE = "pyannote/speaker-diarization-3.1"
+
+
+class Pipe:
+    def __init__(self, device: str, name: str = PIPELINE):
+        from pyannote.audio import Pipeline
+
+        self.dev = torch.device("cuda:0" if device == "cuda" else "cpu")
+        self.p = Pipeline.from_pretrained(name)
+        self.p.to(self.dev)
+
+    def _emb_model(self):
+        return self.p._embedding  # PretrainedSpeakerEmbedding used by the pipeline
+
+    def params(self) -> int:
+        n = sum(p.numel() for p in self.p._segmentation.model.parameters())
+        emb = self._emb_model()
+        mdl = getattr(emb, "model_", None) or getattr(emb, "model", None)
+        try:
+            n += sum(p.numel() for p in mdl.parameters())
+        except Exception:
+            pass
+        return n
+
+    def embed(self, x: np.ndarray) -> np.ndarray:
+        w = torch.from_numpy(x.astype(np.float32))[None, None]
+        e = np.asarray(self._emb_model()(w)).reshape(-1)
+        return e / (np.linalg.norm(e) + 1e-9)
+
+    def run(self, x: np.ndarray, enroll: np.ndarray):
+        out = self.p({"waveform": torch.from_numpy(x.astype(np.float32))[None], "sample_rate": SR},
+                     return_embeddings=True)
+        ann, cents = out if isinstance(out, tuple) else (out, None)
+        labels = ann.labels()
+        segs = [(round(s.start, 3), round(s.end, 3), lab) for s, _, lab in ann.itertracks(yield_label=True)]
+        e_ref = self.embed(enroll)
+        sims = {}
+        if cents is not None:
+            for lab, c in zip(labels, cents):
+                c = np.asarray(c, dtype=np.float32)
+                if np.all(np.isfinite(c)) and np.linalg.norm(c) > 0:
+                    sims[lab] = float(np.dot(e_ref, c / np.linalg.norm(c)))
+        return segs, sims
+
+
+def pick(segs, sims, tau=None):
+    if not sims:
+        return []
+    keep = {max(sims, key=sims.get)} if tau is None else ({k for k, v in sims.items() if v >= tau} or {max(sims, key=sims.get)})
+    out = []
+    for s, e in sorted((s, e) for s, e, k in segs if k in keep):
+        if out and s <= out[-1][1] + 0.05:
+            out[-1][1] = round(max(out[-1][1], e), 3)
+        else:
+            out.append([round(s, 3), round(e, 3)])
+    return out
