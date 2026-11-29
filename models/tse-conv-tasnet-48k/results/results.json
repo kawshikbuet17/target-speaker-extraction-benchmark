@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "tse-conv-tasnet-48k",
+    "name": "tse-conv-tasnet-48k",
+    "approach": "extract",
+    "variants_tested": [],
+    "params": 1450000,
+    "params_source": "card",
+    "disk_size_mb": null,
+    "license": "unclear (HF card gone; mellonella code Apache-2.0)",
+    "commercial": "unclear"
+  },
+  "status": "blocked",
+  "status_reason": "weights not public (HF repo gone)",
+  "date": "2026-11-29",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "no public checkpoint; huggingface.co/penta2himajin/tse-conv-tasnet-48k returns 401 and is not in the author's model list (checked 2026-11-29)"
+  },
+  "notes": [
+    "The mellonella GitHub repo has TSE training and ONNX export code but no released TSE weights."
+  ]
+}

@@ -123,7 +123,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 03 | FireRedVAD | VAD | 567.9K | Yes | Check repo (unclear) | FireRedTeam (Xiaohongshu) | [link](https://github.com/FireRedTeam/FireRedVAD) | [models/fireredvad/](models/fireredvad/) | done |
 | 04 | TIGER | Separate + pick | 821.9K | Not stated | Apache-2.0 (yes) | Tsinghua (Kai Li et al.) | [link](https://huggingface.co/JusperLee/TIGER-speech) | [models/tiger/](models/tiger/) | done |
 | 05 | ReDimNet2 (B0–B6) | Speaker embedding | 12.39M | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | [models/redimnet2/](models/redimnet2/) | done |
-| 06 | tse-conv-tasnet-48k | Extract | 1.45M (sheet) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | models/tse-conv-tasnet-48k/ | planned |
+| 06 | tse-conv-tasnet-48k | Extract | 1.45M (card) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | [models/tse-conv-tasnet-48k/](models/tse-conv-tasnet-48k/) | blocked (weights not public (HF repo gone)) |
 | 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M (sheet) | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | models/pyannote-segmentation-3/ | planned |
 | 08 | DeepFilterNet3 | Noise suppression (baseline) | — (sheet) | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | models/deepfilternet3/ | planned |
 | 09 | Hush | Extract (no enrollment) | ~8 MB model (DeepFilterNet-based) (sheet) | Yes | Apache-2.0 (yes) | Weya AI | [link](https://huggingface.co/weya-ai/hush) | models/hush/ | planned |
@@ -197,7 +197,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 These need something only the repo owner can provide (token, license acceptance, hardware).
 
 <!-- BLOCKERS:BEGIN -->
-- none yet
+- 06 tse-conv-tasnet-48k: weights not public (HF repo gone)
 <!-- BLOCKERS:END -->
 
 ## How to add a model
