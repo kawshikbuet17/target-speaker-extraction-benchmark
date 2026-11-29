@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "fireredvad",
+    "name": "FireRedVAD (Stream-VAD)",
+    "approach": "vad",
+    "variants_tested": [
+      "fireredvad 0.0.2, Stream-VAD (HF FireRedTeam/FireRedVAD)"
+    ],
+    "params": 567937,
+    "params_source": "measured",
+    "disk_size_mb": 2.28,
+    "license": "Apache-2.0",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "fireredvad": "0.0.2",
+      "kaldi-native-fbank": "1.23.3",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      104.0676,
+      101.6761,
+      111.1066
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 104.0676,
+    "rtf": 0.53148,
+    "rtfx": 1.88,
+    "streaming": {
+      "chunk_ms": 10.0,
+      "lookahead_ms": 15.0,
+      "algorithmic_latency_ms": 25.0,
+      "chunk_compute_ms": {
+        "mean": 5.39,
+        "p50": 5.126,
+        "p95": 7.355,
+        "max": 12.682,
+        "n": 58695
+      },
+      "first_output_latency_ms": 29.95,
+      "realtime_ok": true
+    },
+    "load_time_s": 0.66
+  },
+  "memory": {
+    "peak_ram_mb": 644.2,
+    "peak_gpu_mb": 152.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 11.5
+  },
+  "quality": {
+    "speech_frames_synthetic": {
+      "precision": 0.9921,
+      "recall": 0.9831,
+      "f1": 0.9876
+    },
+    "speech_frames_real": {
+      "precision": 0.9904,
+      "recall": 0.7809,
+      "f1": 0.8733
+    }
+  },
+  "not_measured": {},
+  "notes": [
+    "Thresholds from the official README examples (speech_threshold 0.4, smooth window 5 frames).",
+    "Stream mode: one detect_frame() call per 10 ms hop on the latest 25 ms window; the model has N2=0 (no lookahead). Algorithmic latency = 25 ms window (10 ms hop + 15 ms extra window). The 5-frame causal smoothing adds decision delay on top.",
+    "Offline mode: N2=20 lookahead per DFSMN layer (8 layers), so it is not real-time."
+  ]
+}

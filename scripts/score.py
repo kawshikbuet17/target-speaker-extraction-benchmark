@@ -281,6 +281,7 @@ def main():
     ap.add_argument("--model-dir", default=".")
     ap.add_argument("--testset", default=str(ROOT / "data"))
     ap.add_argument("--outputs", default=None, help="default: <model-dir>/outputs")
+    ap.add_argument("--results", default=None, help="results dir of a variant (default: <model-dir>/results)")
     ap.add_argument("--device", choices=["cuda", "cpu"], default=None)
     args = ap.parse_args()
     setup_caches(ROOT)
@@ -290,7 +291,8 @@ def main():
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     mdir = Path(args.model_dir).resolve()
     outs = Path(args.outputs).resolve() if args.outputs else mdir / "outputs"
-    rpath = mdir / "results" / "results.json"
+    rdir = Path(args.results).resolve() if args.results else mdir / "results"
+    rpath = rdir / "results.json"
     r = results.load(rpath)
     approach = r["model"]["approach"]
     ts = TestSet(args.testset)
@@ -410,8 +412,8 @@ def main():
     if approach in ("vad", "embedding"):
         quality.pop("whisper_reference", None)
     r["quality"] = quality
-    results.write_all(r, mdir / "results")
-    (mdir / "results" / "per_item.json").write_text(json.dumps(per, indent=1, ensure_ascii=False) + "\n")
+    results.write_all(r, rdir)
+    (rdir / "per_item.json").write_text(json.dumps(per, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps({k: v for k, v in quality.items() if k != "whisper_reference"}, indent=1))
 
 
