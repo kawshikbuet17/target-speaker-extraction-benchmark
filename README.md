@@ -135,7 +135,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 14 | diart + speaker verification | Gate | Seg 1.47M + embedding (e.g. TitaNet-L 23M) (sheet) | Yes | MIT (code) + each model's license (yes) | Juan Coria; P. Burke (2026 paper) | [link](https://github.com/juanmc2005/diart) | models/diart-verification/ | planned |
 | 15 | pyannote speaker-diarization-3.1 | Gate (offline 2nd pass) | ~8M (segmentation-3.0 1.47M + ResNet34 ~6.6M) (sheet) | No | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/speaker-diarization-3.1) | models/pyannote-diarization-3.1/ | planned |
 | 16 | pyannote speaker-diarization-community-1 | Gate (offline 2nd pass) | ~8M (segmentation + WeSpeaker ResNet34) (sheet) | No | CC-BY-4.0 (gated) (yes) | pyannote / pyannoteAI | [link](https://huggingface.co/pyannote/speaker-diarization-community-1) | models/pyannote-community-1/ | planned |
-| 17 | sherpa-onnx speaker diarization | Gate (offline 2nd pass) | ~8M (segmentation-3.0 + 3D-Speaker / NeMo embedding) (sheet) | No (offline API) | Apache-2.0 (yes) | k2-fsa (Next-gen Kaldi) | [link](https://github.com/k2-fsa/sherpa-onnx) | models/sherpa-onnx-diarization/ | planned |
+| 17 | sherpa-onnx speaker diarization | Gate (offline 2nd pass) | 8.73M | No (offline API) | Apache-2.0 (yes) | k2-fsa (Next-gen Kaldi) | [link](https://github.com/k2-fsa/sherpa-onnx) | [models/sherpa-onnx-diarization/](models/sherpa-onnx-diarization/) | done |
 | 18 | 3D-Speaker diarization pipeline | Gate (offline 2nd pass) | CAM++ ~7.2M + VAD (sheet) | No | Apache-2.0 (yes) | Alibaba | [link](https://github.com/modelscope/3D-Speaker) | models/3dspeaker-diarization/ | planned |
 | 19 | WhisperX | Gate (offline 2nd pass) | Diarization ≈8M (pyannote) + Whisper (sheet) | No | BSD-2-Clause (yes) | Max Bain | [link](https://github.com/m-bain/whisperX) | models/whisperx/ | planned |
 | 20 | Senko | Gate (offline 2nd pass) | ~9M (CAM++ 7.2M + segmentation-3.0 VAD) (sheet) | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | models/senko/ | planned |
@@ -197,6 +197,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 11 | WeSpeaker ResNet34-LM (pyannote) | cuda | fp32 | 0.0024 | segment length, 3-8 s here | n/a | 232 MB | 1443 MB | EER clean 0.4%, hard 6.2% (minDCF 0.204) |
 | 12 | VAD + verification gate (Silero + CAM++) | cuda | fp32 | 0.0844 | 1.032 s | 108.483 ms (RT OK) | 200 MB | 1267 MB | target F1 syn 0.317 / real 0.693; WER syn 31.3%→80.7%, real 26.5%→45.6% |
 | 13 | diarize (PyPI) + enrollment pick | cpu | fp32 | 0.2476 | whole file (offline clustering) | n/a | n/a (cpu) | 785 MB | target F1 syn 0.305 / real 0.684; WER syn 31.3%→83.0%, real 26.5%→48.1% |
+| 17 | sherpa-onnx diarization + enrollment pick (best speaker) | cpu | fp32 (ONNX Runtime) | 0.1695 | whole file (offline clustering) | n/a | n/a (cpu) | 387 MB | target F1 syn 0.883 / real 0.943; WER syn 31.3%→24.6%, real 26.5%→9.7% |
 <!-- RESULTS:END -->
 
 ## Blockers

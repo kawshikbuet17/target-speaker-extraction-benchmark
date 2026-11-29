@@ -1,0 +1,88 @@
+#!/usr/bin/env python
+"""Benchmark sherpa-onnx offline diarization as a target-speaker gate (CPU, offline).
+
+Two picks from the same run:
+  results/      best speaker only           -> outputs/<id>.json
+  results/thr/  all speakers with cos >= tau -> outputs_thr/<id>.json
+tau = EER point of the same CAM++ ONNX on the clean LibriSpeech trials (fixed before the mixtures).
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+
+from tsebench_common import audio, bench, results
+from tsebench_common.device import env_info
+from tsebench_common.testset import TestSet
+from tsebench_common.timing import Timer
+import sherpa_lib as s
+
+p = bench.base_parser(__doc__)
+a = p.parse_args()
+dev = "cpu"
+threads = a.threads or 1
+ts = TestSet(a.testset)
+items = ts.subset(limit=a.limit)
+timing_items = [it for it in ts.timing_items() if it in items] or items[:2]
+outs, outs_thr = Path(a.outputs), Path(str(Path(a.outputs)).rstrip("/") + "_thr")
+outs.mkdir(parents=True, exist_ok=True)
+outs_thr.mkdir(parents=True, exist_ok=True)
+
+mon = bench.MemoryMonitor(dev).start()
+with Timer(sync=None) as tl:
+    d = s.Diarizer(threads)
+load_s = tl.elapsed
+
+emb = {}
+for l in (ts.root / ts.meta["embed_utts"]).read_text().split("\n"):
+    if l.strip():
+        u = l.split()[0]
+        emb[u] = d.embed(audio.load(ts.root / "embed" / f"{u}.wav", s.SR)[0])
+lab, sc = [], []
+for l in (ts.root / ts.meta["trials"]).read_text().split("\n"):
+    if l.strip():
+        t, u, v = l.split()
+        lab.append(int(t))
+        sc.append(float(np.dot(emb[u], emb[v])))
+lab, sc = np.array(lab), np.array(sc)
+cands = np.linspace(sc.min(), sc.max(), 2000)
+fa = np.array([(sc[lab == 0] >= c).mean() for c in cands])
+miss = np.array([(sc[lab == 1] < c).mean() for c in cands])
+tau = round(float(cands[np.argmin(np.abs(fa - miss))]), 4)
+print("tau", tau)
+
+
+def process(it):
+    x, _ = audio.load(it.mix, s.SR)
+    segs, sims = d.run(x, audio.load(it.enroll, s.SR)[0])
+    sims_s = {str(k): v for k, v in sims.items()}
+    for o, t in [(outs, None), (outs_thr, tau)]:
+        (o / f"{it.id}.json").write_text(json.dumps({"segments": s.pick(segs, sims, t), "diarization": segs,
+                                                      "speaker_cosine": sims_s, "tau": t}))
+
+
+timing = bench.run(process, items, timing_items, repeats=a.repeats)
+timing["load_time_s"] = round(load_s, 3)
+timing["algorithmic_latency_ms"] = None
+timing["algorithmic_latency_note"] = "whole file (offline clustering)"
+mem = mon.stop()
+
+params = (bench.count_onnx_params(s.SEG) or 0) + (bench.count_onnx_params(s.EMB) or 0)
+for sub, name, pick_note in [("", "sherpa-onnx diarization + enrollment pick (best speaker)", "best speaker only"),
+                              ("thr", "sherpa-onnx diarization + enrollment pick (cos >= tau)",
+                               f"every speaker with cosine >= tau = {tau} (EER point on clean trials)")]:
+    r = results.new_results("sherpa-onnx-diarization", name, "gate")
+    r["model"].update(variants_tested=["sherpa-onnx 2.0.3: pyannote segmentation-3.0 ONNX + 3D-Speaker CAM++ VoxCeleb ONNX, "
+                                       "fast clustering threshold 0.5"],
+                      params=params, params_source="measured", disk_size_mb=bench.disk_size_mb([s.SEG, s.EMB]),
+                      license="Apache-2.0 (sherpa-onnx); segmentation-3.0 MIT; CAM++ Apache-2.0", commercial="yes")
+    r["env"] = env_info(dev, "fp32 (ONNX Runtime)", threads, ["sherpa-onnx", "numpy"])
+    r["testset"] = {"name": ts.meta.get("name"), "manifest_sha256": results.manifest_sha256(a.testset),
+                    "n_items": len(items), "timing_items": len(timing_items)}
+    r["timing"] = timing
+    r["memory"] = mem
+    r["not_measured"] = {"peak_gpu_mb": "CPU build", "chunk_compute_ms": "offline (whole file)"}
+    r["notes"] = ["Params = segmentation-3.0 ONNX + CAM++ ONNX.", f"Target pick: {pick_note}.",
+                  "Speaker count automatic (clustering threshold 0.5, sherpa-onnx default)."]
+    results.write_all(r, Path(a.out) / sub)
+print(json.dumps({k: timing[k] for k in ["rtf", "rtfx", "load_time_s"]}), json.dumps(mem), params)

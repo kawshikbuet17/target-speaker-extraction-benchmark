@@ -1,0 +1,4 @@
+sherpa-onnx==2.0.3
+onnx
+numpy<2
+soundfile
