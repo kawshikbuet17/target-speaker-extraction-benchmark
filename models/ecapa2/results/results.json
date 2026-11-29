@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "ecapa2",
+    "name": "ECAPA2",
+    "approach": "embedding",
+    "variants_tested": [
+      "Jenthe/ECAPA2 ecapa2.pt (TorchScript, fp32, JIT optimizer off)"
+    ],
+    "params": 27107708,
+    "params_source": "measured",
+    "disk_size_mb": 108.9,
+    "license": "CC-BY-NC-4.0",
+    "commercial": "no"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 160,
+    "timing_items": 160
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      237.2352,
+      237.2062,
+      237.3242
+    ],
+    "total_audio_s": 799.58,
+    "total_proc_s": 237.2352,
+    "rtf": 0.2967,
+    "rtfx": 3.37,
+    "streaming": null,
+    "load_time_s": 1.237,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "segment length, 3-8 s here",
+    "note": "RTF = extraction time per second of audio over clean utterances of 3-8 s (one call each)"
+  },
+  "memory": {
+    "peak_ram_mb": 1149.8,
+    "peak_gpu_mb": 2098.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 499.4
+  },
+  "quality": {
+    "eer": 0.00048,
+    "min_dcf_p001": 0.0167,
+    "n_trials": 12720,
+    "n_target_trials": 240,
+    "trial_set": "data/embed/trials.txt (LibriSpeech test-clean, clean vs clean)",
+    "hard": {
+      "eer": 0.10216,
+      "min_dcf_p001": 0.3577,
+      "n_trials": 792,
+      "n_target_trials": 49,
+      "trial_set": "data/embed_hard/trials.txt (clean enrollment vs noisy mixture crops)"
+    }
+  },
+  "not_measured": {
+    "cpu_rtf_1_thread": "40-utterance run stopped after 4.5 h; 5-utterance probe did not finish in 50 min"
+  },
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization."
+  ]
+}
