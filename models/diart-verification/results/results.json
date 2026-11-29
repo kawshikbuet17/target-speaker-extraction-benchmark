@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "diart-verification",
+    "name": "diart + enrollment prefeed (seg-3.0 + WeSpeaker R34-LM)",
+    "approach": "gate",
+    "variants_tested": [
+      "diart 0.9.2: pyannote/segmentation-3.0 + pyannote/wespeaker-voxceleb-resnet34-LM, duration 5 s, step 0.5 s, latency 0.5 s, default tau/rho/delta"
+    ],
+    "params": 8107601,
+    "params_source": "measured",
+    "disk_size_mb": 26.65,
+    "license": "MIT (diart, segmentation-3.0 gated) + CC-BY-4.0 (WeSpeaker)",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "diart": "0.9.2",
+      "pyannote.audio": "3.3.2",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      51.1295,
+      55.4596,
+      55.0878
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 55.0878,
+    "rtf": 0.28134,
+    "rtfx": 3.55,
+    "streaming": {
+      "chunk_ms": 500.0,
+      "lookahead_ms": 0,
+      "algorithmic_latency_ms": 500.0,
+      "chunk_compute_ms": {
+        "mean": 117.09,
+        "p50": 168.601,
+        "p95": 172.262,
+        "max": 179.709,
+        "n": 1161
+      },
+      "first_output_latency_ms": 659.5,
+      "realtime_ok": true
+    },
+    "load_time_s": 1.767
+  },
+  "memory": {
+    "peak_ram_mb": 1317.7,
+    "peak_gpu_mb": 264.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 113.9
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 2.198,
+    "si_sdri_db": -1.729,
+    "si_sdri_db_by_sir": {
+      "0": -2.399,
+      "5": -0.768,
+      "10": -2.021
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_gated": 0.4223,
+    "wer_real_raw": 0.2649,
+    "wer_real_gated": 0.1144,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_gated_median_item": 0.3962,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_gated_median_item": 0.0617,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_gated": 3.093,
+    "target_frames_synthetic": {
+      "precision": 0.8272,
+      "recall": 0.7666,
+      "f1": 0.7958
+    },
+    "target_frames_real": {
+      "precision": 0.9597,
+      "recall": 0.9004,
+      "f1": 0.9291
+    },
+    "channel0_drift_rate": 0.0294
+  },
+  "not_measured": {},
+  "notes": [
+    "Enrollment prefeed: enrollment + 0.3 s silence + mixture; target = diart label with most speech inside the enrollment span. channel0_drift = 1 if that label is not speaker0.",
+    "Chunk stats = live mixture steps only; RTF includes the prefeed.",
+    "Algorithmic latency = diart latency setting (0.5 s); each output covers the newest 0.5 s step."
+  ]
+}
