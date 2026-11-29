@@ -64,6 +64,8 @@ def run(process: Callable, items: list, timing_items: list, repeats: int = 3,
     Returns the "timing" dict (without load_time_s).
     """
     t0 = time.perf_counter()
+    if not items and timing_items:
+        process(timing_items[0])  # warm-up when there is no quality pass
     for i, it in enumerate(items):
         process(it)
         if (i + 1) % 10 == 0 or i + 1 == len(items):

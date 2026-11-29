@@ -68,7 +68,8 @@ Built by `scripts/build_testset.py` with seed 0. All audio is 16 kHz mono.
 |---|---|---|
 | synthetic | LibriSpeech test-clean target + 1 or 2 other speakers at SIR 0 / 5 / 10 dB, pink noise at 20–30 dB SNR. Each mixture is 10–30 s and has interferer-only stretches. Comes with a 3–5 s enrollment clip (a different utterance of the target), the clean target, its transcript, and 10 ms activity frames | 24 mixtures, 6.9 min |
 | real | [Krisp Voice Isolation Benchmark](https://huggingface.co/datasets/Krisp-AI/VoiceIsolation-Benchmark-Dataset) (CC-BY-NC-4.0, eval only): 4 work + 4 call center + 2 phone calls. Enrollment = the first ≤5 s of the first primary-only segment. Scoring starts after that segment. Phone calls are one long segment, so the whole file is scored there | 10 files, 9.9 min |
-| embed | 160 clean crops (40 speakers × 4, 3–8 s) and 12,720 trials (240 target) | for EER |
+| embed | 160 clean crops (40 speakers × 4, 3–8 s) and 12,720 trials (240 target) | for EER (easy) |
+| embed_hard | the 24 clean enrollment clips against crops of the noisy synthetic mixtures: 24 "target talks over interferer" crops (4 s) and 9 "interferer only" crops. 792 trials (49 target). Built from the synthetic files with no randomness, and not listed in `manifest.json` | for EER (gate-like) |
 
 - Activity truth (synthetic) comes from an energy detector on each clean source. No model is used, so no VAD gets an advantage.
 - Activity truth (real) comes from Krisp's segment labels: target = primary + mix.
@@ -91,7 +92,7 @@ Quality by approach:
 | Separate + pick | pick the stream with the highest cosine to the enrollment (SpeechBrain `spkrec-ecapa-voxceleb` for all models), then score as Extract; also pick agreement with the SI-SDR oracle |
 | Gate (diarization, VAD + verification) | target frame precision / recall / F1 (10 ms); WER on gated audio (mixture × mask); leaked words. Sortformer-style models: enrollment fed first, channel 0 = target, drift rate reported |
 | TS-ASR | WER of the target transcript |
-| Speaker embedding | EER and minDCF (p_target 0.01) on the trial list; extraction time per second of audio |
+| Speaker embedding | EER and minDCF (p_target 0.01) on the clean and the hard trial lists; extraction time per second of audio. The clean list is too easy for strong models (0% EER). The hard list has only 49 target trials, so 1 trial ≈ 2% EER |
 | VAD | speech frame F1; per-frame compute time |
 
 ## Whisper reference
@@ -121,7 +122,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 02 | TEN-VAD | VAD | 75.5K | Yes | Apache-2.0 + non-compete clause (unclear) | Agora (TEN framework) | [link](https://github.com/TEN-framework/ten-vad) | [models/ten-vad/](models/ten-vad/) | done |
 | 03 | FireRedVAD | VAD | 567.9K | Yes | Check repo (unclear) | FireRedTeam (Xiaohongshu) | [link](https://github.com/FireRedTeam/FireRedVAD) | [models/fireredvad/](models/fireredvad/) | done |
 | 04 | TIGER | Separate + pick | 821.9K | Not stated | Apache-2.0 (yes) | Tsinghua (Kai Li et al.) | [link](https://huggingface.co/JusperLee/TIGER-speech) | [models/tiger/](models/tiger/) | done |
-| 05 | ReDimNet2 (B0–B6) | Speaker embedding | 1.1M–12.3M (sheet) | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | models/redimnet2/ | planned |
+| 05 | ReDimNet2 (B0–B6) | Speaker embedding | 12.39M | — | MIT (yes) | PalabraAI | [link](https://huggingface.co/PalabraAI/redimnet2) | [models/redimnet2/](models/redimnet2/) | done |
 | 06 | tse-conv-tasnet-48k | Extract | 1.45M (sheet) | Yes | Check card (unclear) | penta2himajin (mellonella project) | [link](https://huggingface.co/penta2himajin/tse-conv-tasnet-48k) | models/tse-conv-tasnet-48k/ | planned |
 | 07 | pyannote segmentation-3.0 | Gate (component) | 1.47M (sheet) | Via diart (rolling windows) | MIT (gated) (yes) | pyannote | [link](https://huggingface.co/pyannote/segmentation-3.0) | models/pyannote-segmentation-3/ | planned |
 | 08 | DeepFilterNet3 | Noise suppression (baseline) | — (sheet) | Yes | MIT / Apache-2.0 (yes) | Hendrik Schröter | [link](https://github.com/Rikorose/DeepFilterNet) | models/deepfilternet3/ | planned |
@@ -188,6 +189,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 02 | TEN-VAD | cpu | fp32 (native lib) | 0.0152 | 16 ms | 0.383 ms (RT OK) | n/a (cpu) | 61 MB | speech F1 syn 0.987 / real 0.899 |
 | 03 | FireRedVAD (Stream-VAD) | cuda | fp32 | 0.5315 | 25 ms | 7.355 ms (RT OK) | 152 MB | 644 MB | speech F1 syn 0.988 / real 0.873 |
 | 04 | TIGER (speech) | cuda | fp32 | 0.169 | offline | n/a | 1364 MB | 1180 MB | WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min |
+| 05 | ReDimNet2-B6 | cuda | fp32 | 0.0114 | offline | n/a | 1762 MB | 1102 MB | EER clean 0.0%, hard 8.2% (minDCF 0.245) |
 <!-- RESULTS:END -->
 
 ## Blockers

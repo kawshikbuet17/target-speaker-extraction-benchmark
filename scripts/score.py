@@ -375,17 +375,33 @@ def main():
 
     elif approach == "embedding":
         npz = np.load(outs / "embeddings.npz")
-        emb = {k: npz[k] / (np.linalg.norm(npz[k]) + 1e-9) for k in npz.files}
-        lab, sc = [], []
-        for line in (ts.root / ts.meta["trials"]).read_text().split("\n"):
-            if not line.strip():
-                continue
-            l, a, b = line.split()
-            lab.append(int(l))
-            sc.append(float(np.dot(emb[a].ravel(), emb[b].ravel())))
-        eer, dcf = eer_mindcf(np.array(sc), np.array(lab))
-        quality.update(eer=round(eer, 5), min_dcf_p001=round(dcf, 4), n_trials=len(lab),
-                       n_target_trials=int(sum(lab)), trial_set="data/embed/trials.txt (LibriSpeech test-clean, clean)")
+        emb = {k: npz[k].ravel() / (np.linalg.norm(npz[k]) + 1e-9) for k in npz.files}
+
+        def score_trials(path):
+            lab, sc = [], []
+            for line in path.read_text().split("\n"):
+                if not line.strip():
+                    continue
+                l, a, b = line.split()
+                if a not in emb or b not in emb:
+                    return None
+                lab.append(int(l))
+                sc.append(float(np.dot(emb[a], emb[b])))
+            eer, dcf = eer_mindcf(np.array(sc), np.array(lab))
+            return {"eer": round(eer, 5), "min_dcf_p001": round(dcf, 4), "n_trials": len(lab),
+                    "n_target_trials": int(sum(lab))}
+
+        clean = score_trials(ts.root / ts.meta["trials"])
+        quality.update(clean)
+        quality["trial_set"] = "data/embed/trials.txt (LibriSpeech test-clean, clean vs clean)"
+        hard_p = ts.root / "embed_hard" / "trials.txt"
+        if hard_p.exists():
+            hard = score_trials(hard_p)
+            if hard is None:
+                quality["hard"] = "not measured: embeddings for data/embed_hard missing"
+            else:
+                hard["trial_set"] = "data/embed_hard/trials.txt (clean enrollment vs noisy mixture crops)"
+                quality["hard"] = hard
 
     elif approach == "ts-asr":
         wc = {"synthetic": [], "real": []}

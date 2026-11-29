@@ -3,7 +3,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 02,TEN-VAD,ten-vad,VAD,done,75.5K,Apache-2.0 + non-compete clause,unclear,cpu,fp32 (native lib),,0.0152,65.78,0.0009,16.0,0.383,True,,61.0,speech F1 syn 0.987 / real 0.899
 03,FireRedVAD,fireredvad,VAD,done,567.9K,Check repo,unclear,cuda,fp32,Tesla T4,0.53148,1.88,0.66,25.0,7.355,True,152.0,644.2,speech F1 syn 0.988 / real 0.873
 04,TIGER,tiger,Separate + pick,done,821.9K,Apache-2.0,yes,cuda,fp32,Tesla T4,0.16903,5.92,1.145,,,,1364.0,1179.8,"WER syn 31.3%→17.8%, real 26.5%→15.0%; SI-SDRi 8.2 dB; leak 42.0→15.0 w/min"
-05,ReDimNet2 (B0–B6),redimnet2,Speaker embedding,planned,1.1M–12.3M (sheet),MIT,yes,,,,,,,,,,,,
+05,ReDimNet2 (B0–B6),redimnet2,Speaker embedding,done,12.39M,MIT,yes,cuda,fp32,Tesla T4,0.01136,88.05,0.762,,,,1762.0,1101.6,"EER clean 0.0%, hard 8.2% (minDCF 0.245)"
 06,tse-conv-tasnet-48k,tse-conv-tasnet-48k,Extract,planned,1.45M (sheet),Check card,unclear,,,,,,,,,,,,
 07,pyannote segmentation-3.0,pyannote-segmentation-3,Gate (component),planned,1.47M (sheet),MIT (gated),yes,,,,,,,,,,,,
 08,DeepFilterNet3,deepfilternet3,Noise suppression (baseline),planned,— (sheet),MIT / Apache-2.0,yes,,,,,,,,,,,,

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "redimnet2",
+    "name": "ReDimNet2-B6",
+    "approach": "embedding",
+    "variants_tested": [
+      "ReDimNet2-B6 vox2 lm (torch.hub c5bbe0b)"
+    ],
+    "params": 12394784,
+    "params_source": "measured",
+    "disk_size_mb": 50.88,
+    "license": "MIT",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": false,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 40,
+    "timing_items": 40
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      94.7822,
+      93.6385,
+      90.621
+    ],
+    "total_audio_s": 211.96,
+    "total_proc_s": 93.6385,
+    "rtf": 0.44178,
+    "rtfx": 2.26,
+    "streaming": null,
+    "load_time_s": 0.469,
+    "note": "RTF = extraction time per second of audio over 160 utterances of 3-8 s (one call per utterance)"
+  },
+  "memory": {
+    "peak_ram_mb": 1667.6,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {},
+  "not_measured": {
+    "quality": "timing-only run (--no-quality); quality is in the GPU run"
+  },
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization."
+  ]
+}

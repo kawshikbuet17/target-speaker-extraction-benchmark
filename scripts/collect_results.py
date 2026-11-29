@@ -100,7 +100,11 @@ def key_metric(r: dict) -> str:
         fr = (q.get("speech_frames_real") or {}).get("f1")
         return f"speech F1 syn {num(fs)} / real {num(fr)}"
     if a == "embedding":
-        return f"EER {pct(q.get('eer'))}, minDCF(0.01) {num(q.get('min_dcf_p001'))}"
+        s = f"EER clean {pct(q.get('eer'))}"
+        h = q.get("hard")
+        if isinstance(h, dict):
+            s += f", hard {pct(h.get('eer'))} (minDCF {num(h.get('min_dcf_p001'))})"
+        return s
     if a == "ts-asr":
         return (f"WER syn {pct(q.get('wer_synthetic_raw'))}→{pct(q.get('wer_synthetic_tsasr'))}, "
                 f"real {pct(q.get('wer_real_raw'))}→{pct(q.get('wer_real_tsasr'))}")

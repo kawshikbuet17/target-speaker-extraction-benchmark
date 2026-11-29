@@ -15,6 +15,8 @@ Parts
               than 15 s would remain (phone calls: one long segment), the whole file is
               scored and the enrollment clip lies inside it (flag enroll_inside_scored_audio).
   embed/      160 clean utterance crops (40 speakers x 4) + trials.txt for EER / minDCF.
+  embed_hard/ clean enrollments vs crops of the noisy mixtures (target-over-interferer and
+              interferer-only); own trials.txt. Not listed in manifest.json.
 
 All audio is stored as 16 kHz mono 16-bit WAV. data/manifest.json lists everything,
 with a sha256 per file so two builds can be compared.
@@ -356,16 +358,65 @@ def build_embed(utts: dict, out: Path, rng: np.random.Generator) -> str:
     return "embed/trials.txt"
 
 
+def build_embed_hard(out: Path) -> None:
+    """Hard trials from the synthetic set (no randomness; uses files already built).
+
+    Enrollment side: each mixture's clean enroll.wav (label = target speaker).
+    Test side, cut from the noisy mixtures:
+      mixT_<id>  4 s where the target talks over the interferers (label = target speaker)
+      mixI_<id>  up to 4 s where only the interferer talks (1-interferer mixtures; label = interferer)
+    This is what a VAD + verification gate sees. Written to embed_hard/ with its own
+    trials.txt and utts.txt; manifest.json is not changed.
+    """
+    man = json.loads((out / "manifest.json").read_text())
+    d = out / "embed_hard"
+    d.mkdir(parents=True, exist_ok=True)
+    enr, tests = [], []
+    for it in man["items"]:
+        if it["set"] != "synthetic":
+            continue
+        mix, _ = audio.load(out / it["mix"], SR)
+        act = np.load(out / it["activity"])
+        t_act, i_act = act["target"], act["interferers"]
+        e, _ = audio.load(out / it["enroll"], SR)
+        audio.save(d / f"enr_{it['id']}.wav", e, SR)
+        enr.append((f"enr_{it['id']}", it["speaker"]))
+        # target crop: first 4 s window starting at a target-active frame with >= 70 % target activity
+        W = 400
+        for s in np.flatnonzero(t_act):
+            if s + W <= len(t_act) and t_act[s:s + W].mean() >= 0.7:
+                audio.save(d / f"mixT_{it['id']}.wav", mix[s * HOP:(s + W) * HOP], SR)
+                tests.append((f"mixT_{it['id']}", it["speaker"]))
+                break
+        if it["n_interferers"] == 1:
+            only = i_act[: len(t_act)] & ~t_act[: len(i_act)]
+            best = max(_runs(only), key=lambda r: (r[2], r[1] - r[0]), default=None)
+            if best and best[2] and best[1] - best[0] >= 150:
+                a, b = best[0], min(best[1], best[0] + W)
+                audio.save(d / f"mixI_{it['id']}.wav", mix[a * HOP:b * HOP], SR)
+                tests.append((f"mixI_{it['id']}", it["interferer_speakers"][0]))
+    lines = [f"{int(se == st)} {e} {t}" for e, se in enr for t, st in tests]
+    (d / "trials.txt").write_text("\n".join(lines) + "\n")
+    (d / "utts.txt").write_text("\n".join(f"{u} {s}" for u, s in enr + tests) + "\n")
+    n_t = sum(l[0] == "1" for l in lines)
+    print(f"  embed_hard: {len(enr)} enroll, {len(tests)} mixture crops, {len(lines)} trials ({n_t} target)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(ROOT / "data"))
     ap.add_argument("--raw", default=None, help="download cache (default: <out>/raw)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--skip-real", action="store_true")
+    ap.add_argument("--embed-hard-only", action="store_true",
+                    help="only (re)build data/embed_hard from an existing build")
     args = ap.parse_args()
     out = Path(args.out).resolve()
     raw = Path(args.raw).resolve() if args.raw else out / "raw"
     out.mkdir(parents=True, exist_ok=True)
+    if args.embed_hard_only:
+        build_embed_hard(out)
+        return
 
     utts = load_librispeech(raw)
     print(f"LibriSpeech test-clean: {len(utts)} speakers")
@@ -393,6 +444,8 @@ def main():
     tot = sum(i["duration"] for i in items)
     print(f"done: {len(items)} items, {tot / 60:.1f} min audio, manifest sha "
           f"{hashlib.sha256((out / 'manifest.json').read_bytes()).hexdigest()[:16]}")
+    print("building hard embedding trials")
+    build_embed_hard(out)
 
 
 if __name__ == "__main__":

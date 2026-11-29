@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "redimnet2",
+    "name": "ReDimNet2-B2",
+    "approach": "embedding",
+    "variants_tested": [
+      "ReDimNet2-B2 vox2 lm (torch.hub c5bbe0b)"
+    ],
+    "params": 3677760,
+    "params_source": "measured",
+    "disk_size_mb": 15.9,
+    "license": "MIT",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-29",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "torchaudio": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 160,
+    "timing_items": 160
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      7.0961,
+      6.6508,
+      6.6836
+    ],
+    "total_audio_s": 799.58,
+    "total_proc_s": 6.6836,
+    "rtf": 0.00836,
+    "rtfx": 119.63,
+    "streaming": null,
+    "load_time_s": 0.628,
+    "note": "RTF = extraction time per second of audio over 160 utterances of 3-8 s (one call per utterance)"
+  },
+  "memory": {
+    "peak_ram_mb": 1079.7,
+    "peak_gpu_mb": 470.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 120.3
+  },
+  "quality": {
+    "eer": 0.00417,
+    "min_dcf_p001": 0.0083,
+    "n_trials": 12720,
+    "n_target_trials": 240,
+    "trial_set": "data/embed/trials.txt (LibriSpeech test-clean, clean vs clean)",
+    "hard": {
+      "eer": 0.12246,
+      "min_dcf_p001": 0.3373,
+      "n_trials": 792,
+      "n_target_trials": 49,
+      "trial_set": "data/embed_hard/trials.txt (clean enrollment vs noisy mixture crops)"
+    }
+  },
+  "not_measured": {},
+  "notes": [
+    "Embedding dim 192. Cosine scoring, no score normalization."
+  ]
+}
