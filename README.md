@@ -140,7 +140,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 19 | WhisperX | Gate (offline 2nd pass) | 8.11M | No | BSD-2-Clause (yes) | Max Bain | [link](https://github.com/m-bain/whisperX) | [models/whisperx/](models/whisperx/) | done |
 | 20 | Senko | Gate (offline 2nd pass) | 8.40M | No (very fast) | MIT (yes) | narcotic-sh | [link](https://github.com/narcotic-sh/senko) | [models/senko/](models/senko/) | done |
 | 21 | LS-EEND | Gate | 11.18M | Yes (frame-wise) | Check repo (unclear) | Westlake Univ. (Di Liang, Xiaofei Li) | [link](https://github.com/Audio-WestlakeU/FS-EEND) | [models/ls-eend/](models/ls-eend/) | done |
-| 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | Not stated (sheet) | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | models/td-speakerbeam-espnet/ | planned |
+| 22 | TD-SpeakerBeam (ESPnet pretrained) | Extract | 41.47M | No (non-causal config) | CC-BY-4.0 (yes) | Wangyou Zhang (ESPnet) | [link](https://huggingface.co/wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix) | [models/td-speakerbeam-espnet/](models/td-speakerbeam-espnet/) | done |
 | 23 | ReDimNet2+ | Speaker embedding | ~12.3M (B6 backbone) (sheet) | — | Apache-2.0 (yes) | lab260 | [link](https://huggingface.co/lab260/redimnet2-plus) | models/redimnet2-plus/ | planned |
 | 24 | voiceprint-focus x16 | Extract | ~17M (est. from 65.5 MiB ONNX) (sheet) | Yes | Code Apache-2.0; weights Research Use Only (no) | Ximo0519 (community) | [link](https://github.com/Ximo0519/voiceprint-focus) | models/voiceprint-focus/ | planned |
 | 25 | SpeechBrain ECAPA-TDNN | Speaker embedding | ~20M (sheet) | — | Apache-2.0 (yes) | SpeechBrain | [link](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | models/speechbrain-ecapa/ | planned |
@@ -206,6 +206,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 19 | WhisperX (large-v3-turbo + community-1) target transcript | cuda | fp16 (ASR), fp32 (alignment, diarization) | 0.2684 | whole file (offline ASR + clustering) | n/a | 5634 MB | 2564 MB | WER syn 31.3%→62.2%, real 26.5%→8.5%; leak 42.0→1.3 w/min |
 | 20 | Senko + enrollment pick (best speaker) | cuda | fp32 | 0.0109 | whole file (offline clustering) | n/a | 988 MB | 2573 MB | target F1 syn 0.804 / real 0.944; WER syn 31.3%→54.1%, real 26.5%→6.2% |
 | 21 | LS-EEND (DIHARD III) + enrollment prefeed | cuda | fp32 | 0.2089 | 1.07 s | 23.463 ms (RT OK) | 206 MB | 1062 MB | target F1 syn 0.928 / real 0.943; WER syn 31.3%→18.2%, real 26.5%→8.3%; ch0 drift 0.0% |
+| 22 | TD-SpeakerBeam (ESPnet, wsj0-2mix) + RawNet3 | cuda | fp32 | 0.0229 | whole file (non-causal TCN) | n/a | 3226 MB | 1422 MB | WER syn 31.3%→69.5%, real 26.5%→101.4%; SI-SDRi -11.7 dB; leak 42.0→78.4 w/min |
 <!-- RESULTS:END -->
 
 ## Blockers

@@ -1,0 +1,6 @@
+espnet==202511
+espnet_model_zoo
+torch==2.5.1
+torchaudio==2.5.1
+huggingface_hub<1.0
+soundfile
