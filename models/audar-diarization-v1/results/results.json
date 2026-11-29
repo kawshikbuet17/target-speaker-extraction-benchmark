@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "audar-diarization-v1",
+    "name": "Audar-Diarization-V1 + enrollment prefeed (low)",
+    "approach": "gate",
+    "variants_tested": [
+      "audarai/Audar-Diarization-V1 (safetensors, NeMo Speech @ 3.1.0+085f576a78), streaming config 'low': spkcache 188, fifo 188, chunk 6, right context 7, update period 144 (80 ms frames)"
+    ],
+    "params": 117696272,
+    "params_source": "measured",
+    "disk_size_mb": 471.1,
+    "license": "AudarAI Community License v1.0",
+    "commercial": "unclear"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.12.11",
+      "torch": "2.8.0",
+      "nemo_toolkit": "3.1.0+085f576a78",
+      "numpy": "2.5.5"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "streaming",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      78.5142,
+      79.4986,
+      79.0394
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 79.0394,
+    "rtf": 0.40366,
+    "rtfx": 2.48,
+    "streaming": {
+      "chunk_ms": 480.0,
+      "lookahead_ms": 560.0,
+      "algorithmic_latency_ms": 1040.0,
+      "chunk_compute_ms": {
+        "mean": 176.327,
+        "p50": 181.339,
+        "p95": 255.4,
+        "max": 314.611,
+        "n": 1242
+      },
+      "first_output_latency_ms": 1139.63,
+      "realtime_ok": true
+    },
+    "load_time_s": 13.136
+  },
+  "memory": {
+    "peak_ram_mb": 2217.8,
+    "peak_gpu_mb": 904.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 737.4,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 300,
+      "max": 1590
+    },
+    "gpu_temp_max_c": 89,
+    "gpu_thermal_throttle_frac": 0.965
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 5.001,
+    "si_sdri_db": 1.073,
+    "si_sdri_db_by_sir": {
+      "0": -0.266,
+      "5": 2.121,
+      "10": 1.366
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_gated": 0.1763,
+    "wer_real_raw": 0.2649,
+    "wer_real_gated": 0.153,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_gated_median_item": 0.0531,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_gated_median_item": 0.0415,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_gated": 1.289,
+    "target_frames_synthetic": {
+      "precision": 0.9525,
+      "recall": 0.9288,
+      "f1": 0.9405
+    },
+    "target_frames_real": {
+      "precision": 0.9924,
+      "recall": 0.8447,
+      "f1": 0.9126
+    },
+    "channel0_drift_rate": 0.0
+  },
+  "not_measured": {},
+  "notes": [
+    "Algorithmic latency = chunk (480 ms) + right context (560 ms), as on the model card.",
+    "Enrollment prefeed: enrollment + 0.3 s silence + mixture through one streaming session; target = speaker channel most active over the enrollment frames; channel0_drift = 1 if that channel is not channel 0.",
+    "Output resolution 80 ms. Activity threshold 0.5. Features for the whole input are computed first (mel only, cheap), then the chunk loop runs; per-chunk compute = one forward_streaming_step.",
+    "first_output = compute of the first step that outputs a mixture frame (prefeed already done).",
+    "T4 attention shim: sdpa (only used if the model calls FlexAttention; NeMo's compiled kernel does not fit the T4's shared memory, so SDPA under the same mask is used instead)."
+  ]
+}
