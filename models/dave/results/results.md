@@ -1,0 +1,25 @@
+# Results: DAVE
+
+- Status: docs-only (audio-visual: video assigns the target identity; no video in the test set)
+- Device: None (None), precision None, CPU threads None
+- Test set: None (None items, manifest None)
+- Variants tested: -
+- Params: not measured (None)  Disk: not measured MB
+
+## Speed and memory
+
+| Metric | Value |
+|---|---|
+| Load time (s) | not measured |
+| Mode | not measured |
+| Audio (s, timing subset) | not measured |
+| Processing (s, median of 3) | not measured |
+| RTF | not measured |
+| RTFx | not measured |
+| Algorithmic latency | not measured |
+| Peak GPU mem (MB) | not measured |
+| Peak RAM (MB) | not measured |
+
+## Not measured
+
+- all: audio-visual: video assigns the target identity; no video in the test set

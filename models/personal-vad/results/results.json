@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "personal-vad",
+    "name": "Personal VAD / HyWA",
+    "approach": "vad",
+    "variants_tested": [],
+    "params": null,
+    "params_source": null,
+    "disk_size_mb": null,
+    "license": "paper only; Google holds a patent on PVAD 2.0",
+    "commercial": "unclear"
+  },
+  "status": "docs-only",
+  "status_reason": "paper only: no official code or weights",
+  "date": "2026-11-30",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "paper only: no official code or weights"
+  },
+  "notes": []
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "ts-superb",
+    "name": "TS-SUPERB (BUT)",
+    "approach": "extract",
+    "variants_tested": [],
+    "params": null,
+    "params_source": null,
+    "disk_size_mb": null,
+    "license": "Apache-2.0",
+    "commercial": "yes"
+  },
+  "status": "docs-only",
+  "status_reason": "toolkit/benchmark recipes; no pretrained task models released",
+  "date": "2026-11-30",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "toolkit/benchmark recipes; no pretrained task models released"
+  },
+  "notes": []
+}

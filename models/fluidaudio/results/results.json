@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "fluidaudio",
+    "name": "FluidAudio",
+    "approach": "gate",
+    "variants_tested": [],
+    "params": null,
+    "params_source": null,
+    "disk_size_mb": null,
+    "license": "Apache-2.0 (SDK)",
+    "commercial": "yes"
+  },
+  "status": "docs-only",
+  "status_reason": "Apple-only SDK (Swift, CoreML / Neural Engine); cannot run on this Linux machine",
+  "date": "2026-11-30",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "Apple-only SDK (Swift, CoreML / Neural Engine); cannot run on this Linux machine"
+  },
+  "notes": []
+}
