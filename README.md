@@ -162,8 +162,8 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 40 | G-STAR Streaming Sortformer 8spk v0 | Gate | 117.70M | Yes | Not stated (base: NVIDIA OML) (unclear) | G-STAR-SA-ASR (community) | [link](https://huggingface.co/G-STAR-SA-ASR/gstar_streaming_sortformer_8spk_v0) | [models/gstar-sortformer-8spk/](models/gstar-sortformer-8spk/) | done |
 | 41 | WhisperLiveKit | Gate (framework) | Diarizer: Sortformer ~117M or diart (Whisper not counted) (sheet) | Yes | MIT (WLK code); SimulStreaming backend dual-licensed (yes) | Quentin Fuxa | [link](https://github.com/QuentinFuxa/WhisperLiveKit) | [models/whisperlivekit/](models/whisperlivekit/) | done |
 | 42 | multitalker-parakeet-streaming-0.6b-v1 | TS-ASR | 739.98M | Yes | Check card (unclear) | NVIDIA | [link](https://huggingface.co/nvidia/multitalker-parakeet-streaming-0.6b-v1) | [models/multitalker-parakeet-0.6b/](models/multitalker-parakeet-0.6b/) | done |
-| 43 | DiCoW v3.3 | TS-ASR | 0.9B (sheet) | No (30 s windows) | CC-BY-4.0 weights; Apache-2.0 code (yes) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/DiCoW_v3_3) | models/dicow-v3.3/ | ask first |
-| 44 | SE-DiCoW | TS-ASR | ~1B (sheet) | No | CC-BY-4.0 (verify) (unclear) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/SE-DiCoW) | models/se-dicow/ | ask first |
+| 43 | DiCoW v3.3 | TS-ASR | 891.99M | No (30 s windows) | CC-BY-4.0 weights; Apache-2.0 code (yes) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/DiCoW_v3_3) | [models/dicow-v3.3/](models/dicow-v3.3/) | done |
+| 44 | SE-DiCoW | TS-ASR | ~1B (sheet) | No | CC-BY-4.0 (verify) (unclear) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/SE-DiCoW) | [models/se-dicow/](models/se-dicow/) | ask first |
 | 45 | SoloSpeech | Extract | Not stated (sheet) | No | Check repo (unclear) | Helin Wang et al. | [link](https://github.com/WangHelin1997/SoloSpeech) | models/solospeech/ | ask first |
 | 46 | AuK | Extract (generative foundation model) | Not stated (sheet) | No | Check repo (unclear) | Tencent Hunyuan | [link](https://github.com/Tencent-Hunyuan/AuK) | models/auk/ | ask first |
 | 47 | SAM-Audio | Separate (text/visual/span prompts) | 1.93B (base-tv) / 3.72B (large-tv) (sheet) | No | SAM License (commercial OK, use restrictions) (yes) | Meta FAIR | [link](https://huggingface.co/facebook/sam-audio-large-tv) | models/sam-audio/ | ask first |
@@ -226,6 +226,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 40 | G-STAR Streaming Sortformer 8spk v0 + enrollment prefeed (low) | cuda | fp32 | 0.4042 | 1.04 s | 255.869 ms (RT OK) | 1346 MB | 2182 MB | target F1 syn 0.915 / real 0.961; WER syn 31.3%→19.6%, real 26.5%→8.2%; ch0 drift 2.9% |
 | 41 | WhisperLiveKit (faster-whisper large-v3-turbo + Sortformer v2) + enrollment prefeed | cuda | auto (CTranslate2 compute_type=auto) / fp32 (Sortformer) | not measured | LocalAgreement: a word is committed once two Whisper passes agree; see commit latency | n/a | 2178 MB | 2922 MB | WER syn 31.3%→48.0%, real 26.5%→25.8%; leak 42.0→7.7 w/min |
 | 42 | multitalker-parakeet-streaming-0.6b-v1 + Sortformer v2.1 + enrollment prefeed | cuda | amp (autocast, card default) | 0.4638 | 1.12 s | 517.527 ms (RT OK) | 5918 MB | 4063 MB | WER syn 31.3%→12.2%, real 26.5%→18.5%; leak 42.0→1.0 w/min |
+| 43 | DiCoW v3.3 on DiariZen-Large (enrollment pick) | cuda | fp32 | 0.5401 | whole file (offline: needs the full diarization; decodes 30 s windows) | n/a | 4446 MB | 4430 MB | WER syn 31.3%→34.0%, real 26.5%→9.7%; leak 42.0→4.4 w/min |
 <!-- RESULTS:END -->
 
 ## Blockers
