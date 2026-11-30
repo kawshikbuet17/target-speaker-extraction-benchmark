@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "solospeech",
+    "name": "SoloSpeech (generative TSE)",
+    "approach": "extract",
+    "variants_tested": [
+      "OpenSound/SoloSpeech-models @ a20eb37, repo dae8bec scripts/test_v2.py settings (200 DDIM steps, 4 candidates)"
+    ],
+    "params": 596325417,
+    "params_source": "measured",
+    "disk_size_mb": null,
+    "license": "CC-BY-NC-SA-4.0 (weights, HF card); repo README says CC BY-NC 4.0",
+    "commercial": "no"
+  },
+  "status": "skipped",
+  "status_reason": "too slow for this GPU: RTF ~29 on the T4 (full test set would need ~5-6 h); skipped by owner decision",
+  "date": "2026-11-30",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "full benchmark skipped (owner decision) because of run time; only a one-file smoke test was run (see notes)"
+  },
+  "notes": [
+    "Smoke test, syn_009 (11.2 s, 2 windows of 10 s): SI-SDR 5.0 dB (mixture) -> 21.4 dB; 324.3 s processing on a throttled Tesla T4 (RTF ~29); peak torch GPU memory 6.1 GB; load 28.2 s.",
+    "Params = compressor 49,261,169 + extractor 474,096,000 + corrector 65,623,352 + ECAPA rerank 7,344,896."
+  ]
+}
