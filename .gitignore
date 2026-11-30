@@ -47,3 +47,7 @@ huggingface/
 hf_cache/
 torch_cache/
 .hf_cache/
+
+# demo UI runtime data
+demo/sessions/
+demo/logs/

@@ -1,0 +1,65 @@
+# Live demo UI
+
+Pick a model, give the user's enrollment, then talk into the mic or play a file as a live simulation, and watch what the model does.
+
+```
+browser ── HTTPS + WebSocket ──► demo/server.py (FastAPI, demo/.venv)
+  model list, enrollment,            │ one model loaded at a time (on select)
+  mic (AudioWorklet, 16 kHz),        ▼
+  live timeline, players     demo/worker_host.py in models/<slug>/.venv
+                             + demo/adapters/<slug>.py (model-specific code)
+```
+
+## Run
+```bash
+# local only, then open through an SSH tunnel: ssh -L 8076:127.0.0.1:8076 <server>  ->  http://localhost:8076
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<gpu> demo/run.sh
+
+# HTTPS on the network (the browser mic needs HTTPS or localhost); a token is required
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<gpu> \
+DEMO_HOST=0.0.0.0 DEMO_SSL_DIR=/path/with/fullchain.pem+privkey.pem DEMO_TOKEN=<secret> demo/run.sh
+# open https://<host>:8076/?token=<secret> once; a cookie keeps you signed in
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `DEMO_HOST` | `127.0.0.1` | listen address (anything else needs `DEMO_TOKEN`) |
+| `DEMO_PORT` | `8076` | port |
+| `DEMO_SSL_DIR` | – | folder with `fullchain.pem` and `privkey.pem` (read in place) |
+| `DEMO_TOKEN` | – | access token (query `?token=` once, then a cookie) |
+| `DEMO_IDLE_MIN` | `15` | unload an unused model after this many minutes (0 = never) |
+
+Each model needs its own `models/<slug>/.venv` (run its `setup.sh`) and an adapter in `demo/adapters/`.
+
+## Use
+1. **Model**: click a model to load it (GPU or CPU). Its options (latency mode, threshold, precision, …) appear below; change them and press *Apply options* to reload.
+2. **Enrollment**: upload a clip of the user, or record 6 s with the mic.
+3. **Input**: *Start mic* for live audio, or upload a file and press *Live simulation* (fed at 1×/2×/4× speed, as if from a mic) or *Run fast*.
+4. **Settings**: simulation speed, push size, follow window, hear the input and/or the model output live.
+
+The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
+
+Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) run on the whole recording when you press Stop.
+
+## Add a model
+Create `demo/adapters/<slug>.py` (the slug is the folder name under `models/`):
+```python
+META = {"name": "...", "kind": "stream" | "offline", "approach": "gate" | "extract" | ..., "device": "cuda" | "cpu",
+        "gpu_mb": 1200, "latency": "1.04 s", "license": "...", "about": "...",
+        "options": {"threshold": {"label": "...", "type": "number", "min": 0, "max": 1, "step": 0.05, "default": 0.5}}}
+
+from _base import Base
+
+class Adapter(Base):
+    def __init__(self, device, threshold=0.5): ...          # options arrive as keyword arguments
+    def offline(self, x): return {"audio": y}                 # offline models
+    # streaming models: start(), push(x) -> {"t0", "audio", "frames"}, finish() -> {"segments", ...}
+```
+The result fields are listed in `demo/adapters/_base.py`. The adapter runs in the model's own venv with that folder as the working directory, so it can import the model's `*_lib.py`.
+
+## Prepared By
+Kawshik Kumar Paul  
+Senior Software Engineer | Researcher  
+Department of Computer Science and Engineering (CSE)  
+Bangladesh University of Engineering and Technology (BUET)  
+Email: kawshikbuet17@gmail.com  

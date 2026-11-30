@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSE Live Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Target-speaker extraction · live demo</h1>
+  <span id="conn" class="pill">connecting…</span>
+  <span id="gpu" class="pill muted"></span>
+</header>
+
+<main>
+  <aside>
+    <section>
+      <h2>1 · Model <span class="muted small">(click = load on GPU/CPU)</span></h2>
+      <input id="filter" placeholder="filter models…">
+      <div id="models" class="models"></div>
+      <div class="row">
+        <label><input type="radio" name="dev" value="cuda" checked> GPU</label>
+        <label><input type="radio" name="dev" value="cpu"> CPU</label>
+        <button id="load" disabled title="reload the selected model with the device and options below (only if they changed)">Apply options</button>
+      </div>
+      <div id="modelinfo" class="card muted">Pick a model.</div>
+      <div id="options"></div>
+    </section>
+
+    <section>
+      <h2>2 · Enrollment (the user's voice)</h2>
+      <div class="row">
+        <input type="file" id="enrollFile" accept="audio/*">
+      </div>
+      <div class="row">
+        <button id="recEnroll">● Record 6 s</button>
+        <span id="enrollState" class="muted">none</span>
+      </div>
+      <canvas id="enrollWave" height="40"></canvas>
+      <audio id="enrollPlayer" controls></audio>
+    </section>
+
+    <section>
+      <h2>3 · Input</h2>
+      <div class="row">
+        <button id="micStart" class="primary" disabled>🎙 Start mic</button>
+        <button id="stop" disabled>■ Stop</button>
+      </div>
+      <hr>
+      <div class="row"><input type="file" id="mixFile" accept="audio/*"></div>
+      <div class="row">
+        <button id="playLive" disabled>▶ Live simulation</button>
+        <button id="runFast" disabled>⚡ Run fast</button>
+      </div>
+      <div class="muted small">Live simulation feeds the file to the model at the chosen speed, as if it came from a mic.</div>
+    </section>
+
+    <section>
+      <h2>4 · Settings</h2>
+      <div class="opt"><label>simulation speed</label>
+        <select id="speed"><option value="1" selected>1× (real time)</option><option value="2">2×</option><option value="4">4×</option><option value="0">as fast as possible</option></select></div>
+      <div class="opt"><label>push size to the model</label>
+        <select id="pushMs"><option value="40">40 ms</option><option value="100">100 ms</option><option value="200" selected>200 ms</option><option value="400">400 ms</option><option value="1000">1 s</option></select></div>
+      <div class="opt"><label>follow window</label>
+        <select id="window"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+      <label class="row"><input type="checkbox" id="hearInput" checked> hear the input during simulation</label>
+      <label class="row"><input type="checkbox" id="monitor"> hear the model output live</label>
+      <label class="row"><input type="checkbox" id="echo"> mic: browser echo cancel / noise suppression</label>
+    </section>
+  </aside>
+
+  <section class="viewer">
+    <div class="metrics" id="metrics">
+      <div class="metric"><b id="mState">idle</b><span>state</span></div>
+      <div class="metric"><b id="mAudio">0.0 s</b><span>audio in</span></div>
+      <div class="metric"><b id="mLag">–</b><span>output behind input</span></div>
+      <div class="metric"><b id="mStep">–</b><span>compute per step</span></div>
+      <div class="metric"><b id="mLat">–</b><span>model latency</span></div>
+      <div class="metric"><b id="mTarget">–</b><span>target channel</span></div>
+    </div>
+
+    <div class="legend">
+      <span><i class="sw in"></i>input</span>
+      <span><i class="sw out"></i>model output</span>
+      <span><i class="sw tgt"></i>target speaker active</span>
+      <span><i class="sw ch"></i>other speaker channels</span>
+      <label><input type="checkbox" id="follow" checked> follow live</label>
+    </div>
+    <canvas id="timeline"></canvas>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Result</h3>
+        <div id="players" class="muted">Run something to see the result.</div>
+      </div>
+      <div class="card">
+        <h3>Log</h3>
+        <pre id="log"></pre>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Segments / details</h3>
+      <div id="details" class="muted">–</div>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

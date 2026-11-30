@@ -1,0 +1,354 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const SR = 16000, BIN = 0.02; // waveform bins of 20 ms
+
+const S = {
+  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null,
+  ws: null, running: false, mic: null,
+  // timeline data
+  inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null,
+  audioIn: 0, lastOutT: 0, startWall: 0, monitorT: 0, actx: null,
+};
+
+// ------------------------------------------------------------------ helpers
+function log(msg, cls) {
+  const el = $("log"), line = document.createElement("div");
+  line.textContent = `${new Date().toLocaleTimeString()}  ${msg}`;
+  if (cls) line.className = cls;
+  el.prepend(line);
+}
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function setBins(arr, t0, x) {
+  for (let i = 0; i < x.length; i += Math.round(BIN * SR)) {
+    let m = 0;
+    for (let j = i; j < Math.min(x.length, i + Math.round(BIN * SR)); j++) m = Math.max(m, Math.abs(x[j]));
+    arr[Math.floor((t0 + i / SR) / BIN)] = m;
+  }
+}
+function b64ToF32(b64) {
+  const bin = atob(b64), n = bin.length / 2, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+    if (v >= 32768) v -= 65536;
+    out[i] = v / 32768;
+  }
+  return out;
+}
+function wavBlob(f32, sr) {
+  const buf = new ArrayBuffer(44 + f32.length * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + f32.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data");
+  v.setUint32(40, f32.length * 2, true);
+  f32.forEach((x, i) => v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return new Blob([buf], { type: "audio/wav" });
+}
+function updateButtons() {
+  const ready = S.loaded && S.ws && S.ws.readyState === 1;
+  const needEnroll = S.info.needs_enroll !== false;
+  const ok = ready && (!needEnroll || S.enrollId) && !S.running;
+  $("load").disabled = !S.sel || S.running;
+  $("micStart").disabled = !ok;
+  $("playLive").disabled = !ok || !S.mixId;
+  $("runFast").disabled = !ok || !S.mixId;
+  $("stop").disabled = !S.running;
+}
+
+// ------------------------------------------------------------------ models
+async function loadModels() {
+  const r = await (await fetch("/api/models")).json();
+  S.models = r.models;
+  $("gpu").textContent = r.gpu_free_mb != null ? `GPU free ${(r.gpu_free_mb / 1024).toFixed(1)} GB` : "no GPU info";
+  renderModels();
+}
+function renderModels() {
+  const f = $("filter").value.toLowerCase(), box = $("models");
+  box.innerHTML = "";
+  for (const m of S.models) {
+    if (f && !(`${m.name} ${m.slug} ${m.approach} ${m.kind}`.toLowerCase().includes(f))) continue;
+    const d = document.createElement("div");
+    d.className = "model" + (S.sel === m.slug ? " sel" : "") + (m.installed ? "" : " off");
+    d.innerHTML = `<b>${m.row ? "#" + m.row + " " : ""}${m.name}</b>
+      <span class="tag">${m.kind}</span><span class="tag">${m.approach}</span>
+      <span class="tag">${m.device}</span>${m.latency ? `<span class="tag">${m.latency}</span>` : ""}
+      ${m.benchmark ? `<span class="tag">${m.benchmark}</span>` : ""}`;
+    d.onclick = () => { if (!m.installed) return log(`${m.slug}: not installed (run its setup.sh)`, "err");
+      if (S.running) return log("stop the current run first", "err");
+      const changed = S.sel !== m.slug;
+      S.sel = m.slug; renderModels(); if (changed) showInfo(m); loadSelected(); };
+    box.appendChild(d);
+  }
+}
+function renderOptions(m) {
+  const box = $("options"); box.innerHTML = "";
+  const opts = m.options || {};
+  if (!Object.keys(opts).length) return;
+  box.innerHTML = "<h2>model options</h2>";
+  for (const [k, o] of Object.entries(opts)) {
+    const d = document.createElement("div"); d.className = "opt";
+    let ctl;
+    if (o.type === "select") ctl = `<select data-opt="${k}">${o.choices.map((c) => `<option ${c === o.default ? "selected" : ""}>${c}</option>`).join("")}</select>`;
+    else ctl = `<input data-opt="${k}" type="number" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.default}">`;
+    d.innerHTML = `<label>${o.label || k}</label>${ctl}${o.help ? `<div class="help">${o.help}</div>` : ""}`;
+    box.appendChild(d);
+  }
+}
+function getOptions() {
+  const out = {};
+  document.querySelectorAll("[data-opt]").forEach((el) => {
+    const v = el.value; out[el.dataset.opt] = el.type === "number" ? Number(v) : v;
+  });
+  return out;
+}
+function showInfo(m) {
+  renderOptions(m);
+  $("modelinfo").innerHTML = `<b>${m.name}</b><br>${m.about || ""}<br>
+    <span class="muted">license: ${m.license || "?"} · runs on ${m.device}${m.gpu_mb ? ` (~${(m.gpu_mb / 1024).toFixed(1)} GB)` : ""}
+    ${m.loaded ? "" : ""}</span>`;
+  document.querySelector(`input[name=dev][value=${m.device === "cpu" ? "cpu" : "cuda"}]`).checked = true;
+}
+
+// ------------------------------------------------------------------ websocket
+function connect() {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  S.ws = ws;
+  ws.onopen = () => { $("conn").textContent = "connected"; updateButtons(); };
+  ws.onclose = () => { $("conn").textContent = "disconnected – reload"; S.running = false; updateButtons(); };
+  ws.onmessage = (e) => onEvent(JSON.parse(e.data));
+}
+function send(obj) { S.ws.send(JSON.stringify(obj)); }
+
+function onEvent(ev) {
+  switch (ev.type) {
+    case "status": log(ev.msg); $("mState").textContent = "busy"; break;
+    case "error": log("ERROR: " + ev.msg, "err"); $("mState").textContent = "error"; S.running = false; stopMic(); updateButtons(); break;
+    case "loaded":
+      S.loaded = ev.model; S.info = ev.info || {};
+      log(`loaded ${S.info.name || ev.model}`); $("mState").textContent = "ready";
+      $("mLat").textContent = S.info.latency_ms ? `${S.info.latency_ms >= 1000 ? (S.info.latency_ms / 1000).toFixed(2) + " s" : S.info.latency_ms + " ms"}` : "–";
+      if (S.enrollId) send({ op: "enroll", upload_id: S.enrollId });
+      updateButtons(); loadModels(); break;
+    case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); break;
+    case "started": S.running = true; $("mState").textContent = "running"; updateButtons(); break;
+    case "input": setBins(S.inBins, ev.t0, [ev.peak]); S.audioIn = Math.max(S.audioIn, ev.t0 + 0.04); break;
+    case "result": case "final": onResult(ev); break;
+    case "saved": onSaved(ev); break;
+  }
+}
+
+function onResult(ev) {
+  if (ev.audio_b64) {
+    const a = b64ToF32(ev.audio_b64), t0 = ev.t0 || 0;
+    setBins(S.outBins, t0, a);
+    S.lastOutT = Math.max(S.lastOutT, t0 + a.length / SR);
+    if ($("monitor").checked && ev.type === "result") playChunk(a);
+  }
+  if (ev.frames) {
+    const fr = ev.frames, i0 = Math.round(fr.t0 / fr.dt);
+    S.tgt.dt = fr.dt;
+    fr.target.forEach((p, i) => (S.tgt.v[i0 + i] = p));
+    (fr.chans || []).forEach((row, i) => (S.chans[i0 + i] = row));
+    S.lastOutT = Math.max(S.lastOutT, fr.t0 + fr.target.length * fr.dt);
+  }
+  if (ev.step_ms != null) $("mStep").textContent = `${ev.step_ms.toFixed ? ev.step_ms.toFixed(0) : ev.step_ms} ms`;
+  if (ev.target_channel != null) $("mTarget").textContent = `ch${ev.target_channel}${ev.drift ? " (not 0)" : ""}`;
+  if (ev.type === "final") {
+    S.running = false; stopMic(); updateButtons(); $("mState").textContent = "done";
+    S.segs = ev.segments || null;
+    showDetails(ev);
+    log(`done${ev.proc_s != null ? ` in ${ev.proc_s} s` : ""}`);
+  }
+}
+
+function showDetails(ev) {
+  const parts = [];
+  if (ev.stats) parts.push(`<b>steps</b> ${ev.stats.steps}, mean ${ev.stats.step_ms_mean} ms, p95 ${ev.stats.step_ms_p95} ms`);
+  if (ev.target) parts.push(`<b>target</b> ${ev.target}`);
+  if (ev.sims) parts.push(`<b>cosine to enrollment</b> ${Object.entries(ev.sims).map(([k, v]) => `${k}: ${(+v).toFixed(2)}`).join(", ")}`);
+  if (ev.transcript) parts.push(`<b>transcript</b> ${ev.transcript}`);
+  if (ev.segments && ev.segments.length) {
+    const rows = ev.segments.slice(0, 40).map(([s, e]) => `<tr><td>${s.toFixed(2)}</td><td>${e.toFixed(2)}</td><td>${(e - s).toFixed(2)}</td></tr>`).join("");
+    parts.push(`<b>target segments</b> (${ev.segments.length})<table><tr><th>start</th><th>end</th><th>dur</th></tr>${rows}</table>`);
+  }
+  if (ev.notes) parts.push(ev.notes.join("<br>"));
+  $("details").innerHTML = parts.join("<br>") || "–";
+}
+
+function onSaved(ev) {
+  $("players").innerHTML = `<div>Input (${ev.duration} s)</div><audio controls src="${ev.input_url}"></audio>` +
+    (ev.output_url ? `<div>Model output</div><audio controls src="${ev.output_url}"></audio>
+     <div><a href="${ev.output_url}" download>download output</a> · <a href="${ev.input_url}" download>download input</a></div>`
+      : `<div class="muted">This model gives no audio output (see the activity lanes).</div>`);
+}
+
+// ------------------------------------------------------------------ audio in
+async function ensureCtx() {
+  if (!S.actx) { S.actx = new AudioContext(); await S.actx.audioWorklet.addModule("mic-worklet.js"); }
+  if (S.actx.state === "suspended") await S.actx.resume();
+  return S.actx;
+}
+async function startMic(onFrame) {
+  const ctx = await ensureCtx();
+  const proc = $("echo").checked;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: proc, noiseSuppression: proc, autoGainControl: proc, channelCount: 1 } });
+  const src = ctx.createMediaStreamSource(stream), node = new AudioWorkletNode(ctx, "mic-capture");
+  node.port.onmessage = (e) => onFrame(e.data);
+  src.connect(node);
+  S.mic = { stream, src, node };
+}
+function stopMic() {
+  if (!S.mic) return;
+  S.mic.node.port.onmessage = null;
+  S.mic.src.disconnect(); S.mic.stream.getTracks().forEach((t) => t.stop());
+  S.mic = null;
+}
+function playChunk(f32) {
+  const ctx = S.actx; if (!ctx) return;
+  const b = ctx.createBuffer(1, f32.length, SR); b.copyToChannel(f32, 0);
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination);
+  S.monitorT = Math.max(S.monitorT, ctx.currentTime + 0.05); s.start(S.monitorT); S.monitorT += b.duration;
+}
+
+function resetTimeline() {
+  Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
+  $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
+  $("mTarget").textContent = "–"; $("mStep").textContent = "–";
+}
+
+async function upload(file) {
+  const fd = new FormData(); fd.append("file", file, file.name || "audio.wav");
+  const r = await fetch("/api/upload", { method: "POST", body: fd });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || "upload failed");
+  return j;
+}
+function drawMini(canvas, peaks) {
+  const c = canvas.getContext("2d"), w = (canvas.width = canvas.clientWidth), h = canvas.height;
+  c.clearRect(0, 0, w, h); c.fillStyle = css("--tgt");
+  peaks.forEach((p, i) => { const x = (i / peaks.length) * w, y = p * h / 2; c.fillRect(x, h / 2 - y, Math.max(1, w / peaks.length), 2 * y); });
+}
+async function setEnroll(file) {
+  try {
+    const j = await upload(file);
+    S.enrollId = j.id; $("enrollState").textContent = `${j.duration} s`; drawMini($("enrollWave"), j.peaks);
+    $("enrollPlayer").src = `/api/audio/upload/${j.id}.wav`;
+    if (S.loaded) send({ op: "enroll", upload_id: j.id });
+    log(`enrollment uploaded (${j.duration} s)`); updateButtons();
+  } catch (e) { log(e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ timeline
+function draw() {
+  const cv = $("timeline"), c = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const tEnd = Math.max(S.audioIn, S.lastOutT, 1);
+  const follow = $("follow").checked && S.running;
+  const win = Number($("window").value);
+  const t1 = follow ? Math.max(tEnd, win) : tEnd, t0 = follow ? t1 - win : 0;
+  const L = 70, X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - 8);
+  const nCh = S.chans.length ? (S.chans.find(Boolean) || []).length : 0;
+  const lanes = [["input", 0.24], ["output", 0.24], ["target", 0.14]];
+  const chH = nCh ? (H - 30) * 0.38 / nCh : 0;
+  let y = 6;
+  c.font = "11px system-ui"; c.fillStyle = css("--muted");
+  const wave = (bins, color, top, h) => {
+    c.fillStyle = color;
+    const i0 = Math.max(0, Math.floor(t0 / BIN)), i1 = Math.min(bins.length, Math.ceil(t1 / BIN));
+    for (let i = i0; i < i1; i++) { const p = bins[i]; if (!p) continue; const a = Math.min(1, p * 1.5) * h / 2;
+      c.fillRect(X(i * BIN), top + h / 2 - a, Math.max(1, X((i + 1) * BIN) - X(i * BIN)), 2 * a); }
+  };
+  const laneH = (f) => (H - 30) * f * (nCh ? 1 : 1.6);
+  // input
+  let h = laneH(lanes[0][1]); c.fillStyle = css("--muted"); c.fillText("input", 6, y + h / 2); wave(S.inBins, css("--in"), y, h); y += h + 4;
+  h = laneH(lanes[1][1]); c.fillStyle = css("--muted"); c.fillText("output", 6, y + h / 2); wave(S.outBins, css("--out"), y, h); y += h + 4;
+  // target probability
+  h = laneH(lanes[2][1]); c.fillStyle = css("--muted"); c.fillText("target", 6, y + h / 2);
+  if (S.tgt.dt) {
+    c.fillStyle = css("--tgt");
+    const dt = S.tgt.dt, i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.tgt.v.length, Math.ceil(t1 / dt));
+    for (let i = i0; i < i1; i++) { const p = S.tgt.v[i]; if (p == null) continue;
+      c.globalAlpha = 0.25 + 0.75 * (p > 0.5 ? 1 : 0); const hh = p * h;
+      c.fillRect(X(i * dt), y + h - hh, Math.max(1, X((i + 1) * dt) - X(i * dt)), hh); }
+    c.globalAlpha = 1;
+  } else if (S.segs) {
+    c.fillStyle = css("--tgt");
+    S.segs.forEach(([s, e]) => { if (e > t0 && s < t1) c.fillRect(X(Math.max(s, t0)), y, X(Math.min(e, t1)) - X(Math.max(s, t0)), h); });
+  }
+  y += h + 4;
+  // channels heat
+  if (nCh) {
+    const dt = S.tgt.dt || 0.08, i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.chans.length, Math.ceil(t1 / dt));
+    for (let k = 0; k < nCh; k++) {
+      c.fillStyle = css("--muted"); c.fillText(`ch${k}`, 6, y + chH * 0.75);
+      c.fillStyle = css("--ch");
+      for (let i = i0; i < i1; i++) { const row = S.chans[i]; if (!row || row[k] < 0.05) continue;
+        c.globalAlpha = Math.min(1, row[k]); c.fillRect(X(i * dt), y, Math.max(1, X((i + 1) * dt) - X(i * dt)), chH - 1); }
+      c.globalAlpha = 1; y += chH;
+    }
+  }
+  // time axis
+  c.strokeStyle = css("--line"); c.fillStyle = css("--muted");
+  const span = t1 - t0, step = span > 60 ? 10 : span > 20 ? 5 : span > 8 ? 2 : 1;
+  for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) {
+    c.beginPath(); c.moveTo(X(t), 0); c.lineTo(X(t), H - 16); c.stroke(); c.fillText(`${t}s`, X(t) - 8, H - 3);
+  }
+  // live metrics
+  $("mAudio").textContent = `${S.audioIn.toFixed(1)} s`;
+  if (S.running || S.lastOutT) $("mLag").textContent = S.audioIn ? `${Math.max(0, S.audioIn - S.lastOutT).toFixed(2)} s` : "–";
+  requestAnimationFrame(draw);
+}
+
+// ------------------------------------------------------------------ wiring
+$("filter").oninput = renderModels;
+function loadSelected() {
+  // the server keeps the model if it is already loaded with the same device and options
+  if (!S.sel || !S.ws || S.ws.readyState !== 1) return;
+  const dev = document.querySelector("input[name=dev]:checked").value;
+  S.loaded = null; updateButtons(); send({ op: "load", model: S.sel, device: dev, options: getOptions() });
+}
+$("load").onclick = loadSelected;
+$("enrollFile").onchange = (e) => e.target.files[0] && setEnroll(e.target.files[0]);
+$("recEnroll").onclick = async () => {
+  const chunks = []; $("recEnroll").disabled = true; $("enrollState").textContent = "recording… speak now";
+  try {
+    await startMic((f) => chunks.push(f));
+    setTimeout(async () => {
+      stopMic(); $("recEnroll").disabled = false;
+      const n = chunks.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0;
+      chunks.forEach((c) => { all.set(c, o); o += c.length; });
+      await setEnroll(new File([wavBlob(all, SR)], "enroll.wav"));
+    }, 6000);
+  } catch (e) { $("recEnroll").disabled = false; log("mic: " + e.message, "err"); }
+};
+$("micStart").onclick = async () => {
+  resetTimeline(); await ensureCtx(); send({ op: "start", push_ms: Number($("pushMs").value) });
+  let t = 0;
+  try {
+    await startMic((f) => {
+      if (!S.ws || S.ws.readyState !== 1) return;
+      setBins(S.inBins, t, f); t += f.length / SR; S.audioIn = t;
+      S.ws.send(f.buffer);
+    });
+  } catch (e) { log("mic: " + e.message, "err"); send({ op: "stop" }); }
+};
+$("stop").onclick = () => { stopMic(); if (simAudio) simAudio.pause(); send({ op: "stop" }); };
+$("mixFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = await upload(f); S.mixId = j.id; log(`input file uploaded (${j.duration} s)`); updateButtons(); }
+  catch (err) { log(err.message, "err"); }
+};
+let simAudio = null;
+$("playLive").onclick = async () => {
+  resetTimeline(); await ensureCtx();
+  const speed = Number($("speed").value);
+  if (simAudio) simAudio.pause();
+  if ($("hearInput").checked && speed > 0) {
+    simAudio = new Audio(`/api/audio/upload/${S.mixId}.wav`); simAudio.playbackRate = speed; simAudio.play().catch(() => {});
+  }
+  send({ op: "play_file", upload_id: S.mixId, speed, push_ms: Number($("pushMs").value) });
+};
+$("runFast").onclick = () => { resetTimeline(); send({ op: "play_file", upload_id: S.mixId, speed: 0, push_ms: Number($("pushMs").value) }); };
+
+connect(); loadModels(); requestAnimationFrame(draw);

@@ -1,0 +1,368 @@
+#!/usr/bin/env python
+"""Demo UI server: pick a model, give an enrollment, stream the mic (or a file) and watch the output live.
+
+Run:  CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<gpu> demo/run.sh   (see demo/README.md for HTTPS + token)
+"""
+from __future__ import annotations
+
+import ast
+import asyncio
+import base64
+import json
+import os
+import shutil
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from fastapi import FastAPI, File, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from workers import ROOT, Worker
+
+DEMO = ROOT / "demo"
+SR = 16000
+UPLOADS = DEMO / "sessions" / "uploads"
+OUTS = DEMO / "sessions" / "out"
+for d in (UPLOADS, OUTS, DEMO / "logs"):
+    d.mkdir(parents=True, exist_ok=True)
+
+app = FastAPI()
+TOKEN = os.environ.get("DEMO_TOKEN") or None
+
+
+@app.middleware("http")
+async def auth(request, call_next):
+    """Access token (required when the demo listens beyond localhost): open /?token=... once, a cookie keeps it."""
+    if TOKEN is None:
+        return await call_next(request)
+    if request.query_params.get("token") == TOKEN:
+        resp = await call_next(request)
+        resp.set_cookie("demo_token", TOKEN, httponly=True, secure=request.url.scheme == "https", samesite="strict")
+        return resp
+    if request.cookies.get("demo_token") != TOKEN:
+        return JSONResponse({"error": "open the page with ?token=<DEMO_TOKEN>"}, status_code=401)
+    return await call_next(request)
+
+
+# ---------------------------------------------------------------- model registry
+def _meta(path: Path) -> dict:
+    """Read the adapter's module-level META dict without importing it (adapters need the model's venv)."""
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "META" for t in node.targets):
+            return ast.literal_eval(node.value)
+    return {}
+
+
+def registry() -> list[dict]:
+    plan = {e["folder"]: e for e in json.loads((ROOT / "models" / "plan.json").read_text())["models"]}
+    out = []
+    for f in sorted((DEMO / "adapters").glob("*.py")):
+        if f.name.startswith("_"):
+            continue
+        slug = f.stem
+        m = _meta(f)
+        res = ROOT / "models" / slug / "results" / "results.json"
+        key = None
+        if res.exists():
+            q = json.loads(res.read_text()).get("quality") or {}
+            for k in ("wer_real_gated", "wer_real_processed", "wer_real_tsasr"):
+                if q.get(k) is not None:
+                    key = f"Krisp WER {q[k] * 100:.1f}%"
+                    break
+        out.append({"slug": slug, "row": plan.get(slug, {}).get("nn"), **m, "benchmark": key,
+                    "installed": (ROOT / "models" / slug / ".venv" / "bin" / "python").exists()})
+    return sorted(out, key=lambda r: (r.get("row") or "99", r["slug"]))
+
+
+def gpu_free_mb() -> int | None:
+    """Free memory of the first visible GPU (the shell's CUDA_VISIBLE_DEVICES decides which one)."""
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES", "")
+    try:
+        q = ["nvidia-smi", "--query-gpu=index,pci.bus_id,memory.free", "--format=csv,noheader,nounits"]
+        rows = [r.split(", ") for r in subprocess.check_output(q, text=True).strip().splitlines()]
+        if os.environ.get("CUDA_DEVICE_ORDER") == "PCI_BUS_ID":
+            rows.sort(key=lambda r: r[1])
+        if vis:
+            rows = [rows[int(vis.split(",")[0])]]
+        return int(rows[0][2])
+    except Exception:
+        return None
+
+
+@app.get("/api/models")
+def api_models():
+    return {"models": registry(), "gpu_free_mb": gpu_free_mb(),
+            "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")}
+
+
+# ---------------------------------------------------------------- uploads
+def decode_to_16k(src: Path, dst: Path):
+    subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1", "-ar", str(SR),
+                    "-c:a", "pcm_f32le", str(dst)], check=True)
+
+
+def peaks(x: np.ndarray, n: int = 2000) -> list:
+    if len(x) == 0:
+        return []
+    step = max(1, len(x) // n)
+    m = np.abs(x[: len(x) // step * step]).reshape(-1, step).max(axis=1)
+    return np.round(m, 3).tolist()
+
+
+@app.post("/api/upload")
+async def api_upload(file: UploadFile = File(...)):
+    uid = uuid.uuid4().hex[:12]
+    raw = UPLOADS / f"{uid}.src"
+    with open(raw, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    wav = UPLOADS / f"{uid}.wav"
+    try:
+        decode_to_16k(raw, wav)
+    except subprocess.CalledProcessError:
+        return JSONResponse({"error": "could not decode audio"}, status_code=400)
+    finally:
+        raw.unlink(missing_ok=True)
+    x, _ = sf.read(wav, dtype="float32")
+    return {"id": uid, "name": file.filename, "duration": round(len(x) / SR, 2), "peaks": peaks(x)}
+
+
+@app.get("/api/audio/{kind}/{uid}.wav")
+def api_audio(kind: str, uid: str):
+    base = {"upload": UPLOADS, "out": OUTS}.get(kind)
+    p = (base / f"{uid}.wav") if base else None
+    if p is None or not p.exists() or not uid.replace("_", "").isalnum():
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return FileResponse(p, media_type="audio/wav")
+
+
+def load_upload(uid: str) -> np.ndarray:
+    if not uid.isalnum():
+        raise ValueError("bad id")
+    x, _ = sf.read(UPLOADS / f"{uid}.wav", dtype="float32")
+    return x
+
+
+# ---------------------------------------------------------------- one active model
+class Active:
+    def __init__(self):
+        self.worker: Worker | None = None
+        self.slug = None
+        self.info = {}
+        self.options = {}
+        self.last_use = time.time()
+        self.lock = asyncio.Lock()
+
+    async def load(self, slug: str, device: str, options: dict | None = None):
+        options = options or {}
+        if self.worker and self.slug == slug and self.worker.device == device and self.options == options:
+            return self.info
+        await self.unload()
+        w = Worker(slug, device)
+        res, _ = await asyncio.to_thread(w.request, "load", None, options=options)
+        if not res.get("ok"):
+            w.close()
+            raise RuntimeError(res.get("error"))
+        self.worker, self.slug, self.info, self.options = w, slug, res.get("info", {}), options
+        self.last_use = time.time()
+        return self.info
+
+    async def unload(self):
+        if self.worker:
+            await asyncio.to_thread(self.worker.close)
+        self.worker, self.slug, self.info, self.options = None, None, {}, {}
+
+    async def call(self, op: str, pcm=None):
+        if not self.worker:
+            raise RuntimeError("no model loaded")
+        self.last_use = time.time()
+        res, audio = await asyncio.to_thread(self.worker.request, op, pcm)
+        if not res.get("ok"):
+            raise RuntimeError(res.get("error"))
+        return res, audio
+
+
+ACTIVE = Active()
+IDLE_MIN = float(os.environ.get("DEMO_IDLE_MIN", "15"))  # unload an unused model after this many minutes (0 = never)
+
+
+@app.on_event("startup")
+async def _idle_unloader():
+    async def loop():
+        while True:
+            await asyncio.sleep(30)
+            if IDLE_MIN > 0 and ACTIVE.worker and time.time() - ACTIVE.last_use > IDLE_MIN * 60:
+                await ACTIVE.unload()
+
+    asyncio.create_task(loop())
+
+
+@app.on_event("shutdown")
+async def _shutdown():
+    await ACTIVE.unload()
+
+
+@app.get("/api/active")
+def api_active():
+    return {"model": ACTIVE.slug, "options": ACTIVE.options, "info": ACTIVE.info,
+            "idle_s": round(time.time() - ACTIVE.last_use) if ACTIVE.worker else None, "idle_unload_min": IDLE_MIN}
+
+
+def b64(a: np.ndarray | None) -> str | None:
+    if a is None or len(a) == 0:
+        return None
+    return base64.b64encode((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes()).decode()
+
+
+class Session:
+    """One recording / playback run on the WebSocket."""
+
+    def __init__(self, ws: WebSocket):
+        self.ws = ws
+        self.running = False
+        self.inp: list[np.ndarray] = []
+        self.out = np.zeros(0, np.float32)
+        self.t_start = 0.0
+        self.pending = np.zeros(0, np.float32)
+        self.push_ms = 200
+
+    async def send(self, **ev):
+        await self.ws.send_text(json.dumps(ev))
+
+    def place_output(self, t0: float, a: np.ndarray):
+        i0 = int(round(t0 * SR))
+        need = i0 + len(a)
+        if len(self.out) < need:
+            self.out = np.pad(self.out, (0, need - len(self.out)))
+        self.out[i0:need] = a
+
+    async def handle_result(self, res: dict, audio, final=False):
+        ev = {k: v for k, v in res.items() if k not in ("ok", "op")}
+        if audio is not None and len(audio):
+            t0 = res.get("t0", 0.0)
+            self.place_output(t0, audio)
+            ev["audio_b64"] = b64(audio)
+        ev["wall_s"] = round(time.time() - self.t_start, 3)
+        await self.send(type="final" if final else "result", **ev)
+
+    async def start(self):
+        self.running, self.inp, self.out, self.pending = True, [], np.zeros(0, np.float32), np.zeros(0, np.float32)
+        self.t_start = time.time()
+        if ACTIVE.info.get("kind") == "stream":
+            res, audio = await ACTIVE.call("start")
+            await self.handle_result(res, audio)
+
+    async def feed(self, x: np.ndarray):
+        self.inp.append(x)
+        if ACTIVE.info.get("kind") != "stream":
+            return
+        self.pending = np.concatenate([self.pending, x])
+        step = int(SR * max(0.02, self.push_ms / 1000))
+        while len(self.pending) >= step:
+            chunk, self.pending = self.pending[:step], self.pending[step:]
+            res, audio = await ACTIVE.call("push", chunk)
+            await self.handle_result(res, audio)
+
+    async def stop(self):
+        if not self.running:
+            return
+        self.running = False
+        x = np.concatenate(self.inp) if self.inp else np.zeros(0, np.float32)
+        if ACTIVE.info.get("kind") == "stream":
+            if len(self.pending):
+                res, audio = await ACTIVE.call("push", self.pending)
+                await self.handle_result(res, audio)
+            res, audio = await ACTIVE.call("finish")
+        else:
+            await self.send(type="status", msg=f"running {ACTIVE.info.get('name', ACTIVE.slug)} on {len(x) / SR:.1f} s ...")
+            t = time.time()
+            res, audio = await ACTIVE.call("offline", x)
+            res["proc_s"] = round(time.time() - t, 2)
+            if audio is not None:
+                self.out = np.zeros(0, np.float32)
+                res["t0"] = 0.0
+        await self.handle_result(res, audio, final=True)
+        sid = uuid.uuid4().hex[:12]
+        sf.write(UPLOADS / f"{sid}_in.wav", x, SR)
+        if len(self.out):
+            y = self.out[: len(x)] if len(x) else self.out
+            sf.write(OUTS / f"{sid}.wav", np.pad(y, (0, max(0, len(x) - len(y)))), SR)
+        await self.send(type="saved", input_url=f"/api/audio/upload/{sid}_in.wav",
+                        output_url=f"/api/audio/out/{sid}.wav" if len(self.out) else None, duration=round(len(x) / SR, 2))
+
+
+@app.websocket("/ws")
+async def ws_endpoint(ws: WebSocket):
+    if TOKEN is not None and ws.cookies.get("demo_token") != TOKEN:
+        await ws.close(code=4401)
+        return
+    await ws.accept()
+    s = Session(ws)
+    play_task = None
+    try:
+        while True:
+            msg = await ws.receive()
+            if msg.get("bytes") is not None:  # live mic: float32 16 kHz little-endian
+                if s.running:
+                    await s.feed(np.frombuffer(msg["bytes"], dtype="<f4").astype(np.float32))
+                continue
+            if msg.get("text") is None:
+                if msg.get("type") == "websocket.disconnect":
+                    break
+                continue
+            m = json.loads(msg["text"])
+            op = m.get("op")
+            try:
+                if op == "load":
+                    await s.send(type="status", msg=f"loading {m['model']} on {m.get('device', 'cuda')} ...")
+                    info = await ACTIVE.load(m["model"], m.get("device", "cuda"), m.get("options"))
+                    await s.send(type="loaded", model=m["model"], info=info)
+                elif op == "enroll":
+                    x = load_upload(m["upload_id"])
+                    res, _ = await ACTIVE.call("enroll", x)
+                    await s.send(type="enrolled", **{k: v for k, v in res.items() if k not in ("ok", "op")})
+                elif op == "start":
+                    s.push_ms = float(m.get("push_ms", 200))
+                    await s.start()
+                    await s.send(type="started")
+                elif op == "stop":
+                    if play_task:
+                        play_task.cancel()
+                        play_task = None
+                    await s.stop()
+                elif op == "play_file":  # stream an uploaded file through the model in real time (or as fast as possible)
+                    x = load_upload(m["upload_id"])
+                    speed = float(m.get("speed", 1.0))  # 1 = real time, 2 = twice as fast, 0 = as fast as possible
+                    s.push_ms = float(m.get("push_ms", 200))
+
+                    async def play():
+                        await s.start()
+                        await s.send(type="started", source="file")
+                        n = int(0.04 * SR)
+                        t0 = time.time()
+                        for i in range(0, len(x), n):
+                            c = x[i:i + n]
+                            await s.feed(c)
+                            await s.send(type="input", t0=round(i / SR, 3), peak=round(float(np.abs(c).max()), 3))
+                            if speed > 0:
+                                await asyncio.sleep(max(0.0, t0 + (i + n) / SR / speed - time.time()))
+                        await s.stop()
+
+                    play_task = asyncio.create_task(play())
+                elif op == "unload":
+                    await ACTIVE.unload()
+                    await s.send(type="status", msg="model unloaded")
+            except Exception as e:
+                await s.send(type="error", msg=str(e))
+    except WebSocketDisconnect:
+        pass
+    finally:
+        if play_task:
+            play_task.cancel()
+
+
+app.mount("/", StaticFiles(directory=str(DEMO / "static"), html=True), name="static")
