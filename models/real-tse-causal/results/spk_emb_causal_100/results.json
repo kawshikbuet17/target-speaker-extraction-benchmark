@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "real-tse-causal",
+    "name": "REAL-TSE baseline spk_emb_causal_100 (WeSep BSRNN)",
+    "approach": "extract",
+    "variants_tested": [
+      "spk_emb_causal_100 (REAL-TSE Google Drive release; code REAL-TSE/wesep-real-tse @ d9ed77d)"
+    ],
+    "params": 25049608,
+    "params_source": "measured",
+    "disk_size_mb": 251.86,
+    "license": "Apache-2.0 (code and the authors' parameters; WeSpeaker ECAPA part: upstream license)",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.7.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      7.1251,
+      7.1784,
+      7.3611
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 7.1784,
+    "rtf": 0.03666,
+    "rtfx": 27.28,
+    "streaming": null,
+    "load_time_s": 11.02,
+    "algorithmic_latency_ms": 32.0,
+    "algorithmic_latency_note": "one 512-sample STFT window (causal BSRNN); not run as a stream here"
+  },
+  "memory": {
+    "peak_ram_mb": 1690.4,
+    "peak_gpu_mb": 9268.0,
+    "gpu_baseline_mb": 449.2,
+    "peak_gpu_torch_allocated_mb": 8225.8,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 960,
+      "max": 1575
+    },
+    "gpu_temp_max_c": 74,
+    "gpu_thermal_throttle_frac": 0.0
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 6.657,
+    "si_sdri_db": 2.73,
+    "si_sdri_db_by_sir": {
+      "0": 3.227,
+      "5": 5.209,
+      "10": -0.248
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_processed": 0.2864,
+    "wer_real_raw": 0.2649,
+    "wer_real_processed": 0.4863,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_processed_median_item": 0.0907,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_processed_median_item": 0.1923,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_processed": 17.787
+  },
+  "not_measured": {
+    "chunk_compute_ms": "causal model run whole-file (no streaming loop in the repo's extractor)"
+  },
+  "notes": [
+    "16 kHz BSRNN (win 512, hop 128), trained on clean LibriSpeech train-clean-100 mixtures (per config.yaml).",
+    "Repo extractor defaults: no VAD on the enrollment, output peak-normalised to 0.9.",
+    "Causal model run over the whole file in one call: same output as streaming, but per-chunk compute and real-time OK are not measured (VoxLock, row 31, is a streaming build on this baseline)."
+  ]
+}

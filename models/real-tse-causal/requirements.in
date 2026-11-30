@@ -1,0 +1,19 @@
+torch==2.7.1
+torchaudio==2.7.1
+wespeaker @ git+https://github.com/wenet-e2e/wespeaker.git@8f53b6485d9f88a207bd17e7f8dba899495ec794
+numpy<2
+scipy
+soundfile
+librosa==0.10.1
+PyYAML
+silero-vad==5.1.2
+fire
+kaldiio
+gdown
+huggingface_hub<1.0
+s3prl==0.4.18
+soxr
+nvidia-ml-py
+psutil
+whisper==1.1.10
+peft==0.15.2

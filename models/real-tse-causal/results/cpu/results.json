@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "real-tse-causal",
+    "name": "REAL-TSE baseline tfmap_context_causal_100 (WeSep BSRNN)",
+    "approach": "extract",
+    "variants_tested": [
+      "tfmap_context_causal_100 (REAL-TSE Google Drive release; code REAL-TSE/wesep-real-tse @ d9ed77d)"
+    ],
+    "params": 27242122,
+    "params_source": "measured",
+    "disk_size_mb": 278.27,
+    "license": "Apache-2.0 (code and the authors' parameters; WeSpeaker ECAPA part: upstream license)",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cpu",
+    "gpu_name": null,
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 1,
+    "cuda_visible_devices_set": false,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.7.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 1,
+    "timing_items": 1
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      43.8806,
+      43.5774,
+      44.242
+    ],
+    "total_audio_s": 22.49,
+    "total_proc_s": 43.8806,
+    "rtf": 1.95077,
+    "rtfx": 0.51,
+    "streaming": null,
+    "load_time_s": 9.317,
+    "algorithmic_latency_ms": 32.0,
+    "algorithmic_latency_note": "one 512-sample STFT window (causal BSRNN); not run as a stream here"
+  },
+  "memory": {
+    "peak_ram_mb": 1874.5,
+    "peak_gpu_mb": null,
+    "gpu_baseline_mb": null,
+    "peak_gpu_torch_allocated_mb": null
+  },
+  "quality": {},
+  "not_measured": {
+    "chunk_compute_ms": "causal model run whole-file (no streaming loop in the repo's extractor)"
+  },
+  "notes": [
+    "16 kHz BSRNN (win 512, hop 128), trained on clean LibriSpeech train-clean-100 mixtures (per config.yaml).",
+    "Repo extractor defaults: no VAD on the enrollment, output peak-normalised to 0.9.",
+    "Causal model run over the whole file in one call: same output as streaming, but per-chunk compute and real-time OK are not measured (VoxLock, row 31, is a streaming build on this baseline)."
+  ]
+}
