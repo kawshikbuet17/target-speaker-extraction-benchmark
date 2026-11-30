@@ -45,10 +45,25 @@ function wavBlob(f32, sr) {
   f32.forEach((x, i) => v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x)) * 32767, true));
   return new Blob([buf], { type: "audio/wav" });
 }
+function toast(msg, cls = "") {
+  const t = document.createElement("div"); t.className = "toast " + cls; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+function whyBlocked() {
+  if (!S.ws || S.ws.readyState !== 1) return ["Not connected to the server – reload the page.", ""];
+  if (S.running) return ["Running… press Stop to end.", "busy"];
+  if (S.loading) return [`Loading ${S.loading} – please wait (first load can take up to a minute).`, "busy"];
+  if (!S.sel) return ["Pick a model first (section 1).", ""];
+  if (!S.loaded) return ["Model not loaded – click it again or press Apply options.", ""];
+  if (S.info.needs_enroll !== false && !S.enrollId) return ["This model needs the user's voice: upload or record an enrollment (section 3).", ""];
+  return [`Ready: ${S.info.name || S.loaded}. Start the mic or play a file.`, "ok"];
+}
 function updateButtons() {
   const ready = S.loaded && S.ws && S.ws.readyState === 1;
   const needEnroll = S.info.needs_enroll !== false;
   const ok = ready && (!needEnroll || S.enrollId) && !S.running;
+  const [msg, cls] = whyBlocked(); const w = $("why"); w.textContent = msg; w.className = "why " + cls;
+  $("playLive").title = $("runFast").title = $("micStart").title = ok ? "" : msg;
   $("load").disabled = !S.sel || S.running;
   $("micStart").disabled = !ok;
   $("playLive").disabled = !ok || !S.mixId;
@@ -123,14 +138,15 @@ function send(obj) { S.ws.send(JSON.stringify(obj)); }
 function onEvent(ev) {
   switch (ev.type) {
     case "status": log(ev.msg); $("mState").textContent = "busy"; break;
-    case "error": log("ERROR: " + ev.msg, "err"); $("mState").textContent = "error"; S.running = false; stopMic(); updateButtons(); break;
+    case "error": log("ERROR: " + ev.msg, "err"); toast(ev.msg, "err"); $("mState").textContent = "error"; S.running = false; S.loading = null; stopMic(); updateButtons(); break;
     case "loaded":
-      S.loaded = ev.model; S.info = ev.info || {};
+      S.loaded = ev.model; S.info = ev.info || {}; S.loading = null;
       log(`loaded ${S.info.name || ev.model}`); $("mState").textContent = "ready";
+      toast(`Model ready: ${S.info.name || ev.model}` + (S.info.needs_enroll !== false && !S.enrollId ? " – now add an enrollment" : ""), "ok");
       $("mLat").textContent = S.info.latency_ms ? `${S.info.latency_ms >= 1000 ? (S.info.latency_ms / 1000).toFixed(2) + " s" : S.info.latency_ms + " ms"}` : "–";
       if (S.enrollId) send({ op: "enroll", upload_id: S.enrollId });
       updateButtons(); loadModels(); break;
-    case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); break;
+    case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); updateButtons(); break;
     case "started": S.running = true; $("mState").textContent = "running"; updateButtons(); break;
     case "input": setBins(S.inBins, ev.t0, [ev.peak]); S.audioIn = Math.max(S.audioIn, ev.t0 + 0.04); break;
     case "result": case "final": onResult(ev); break;
@@ -315,7 +331,9 @@ function loadSelected() {
   // the server keeps the model if it is already loaded with the same device and options
   if (!S.sel || !S.ws || S.ws.readyState !== 1) return;
   const dev = document.querySelector("input[name=dev]:checked").value;
-  S.loaded = null; updateButtons(); send({ op: "load", model: S.sel, device: dev, options: getOptions() });
+  const m = S.models.find((x) => x.slug === S.sel);
+  S.loaded = null; S.loading = (m && m.name) || S.sel; updateButtons();
+  send({ op: "load", model: S.sel, device: dev, options: getOptions() });
 }
 $("load").onclick = loadSelected;
 $("enrollFile").onchange = (e) => e.target.files[0] && setEnroll(e.target.files[0]);
