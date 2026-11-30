@@ -45,7 +45,7 @@ r = results.new_results("pyannote-segmentation-3", "pyannote segmentation-3.0 (a
 r["model"].update(variants_tested=["pyannote/segmentation-3.0 via pyannote.audio 3.3.2 VoiceActivityDetection "
                                    "(min_duration_on/off 0)"],
                   params=bench.count_params(model), params_source="measured",
-                  disk_size_mb=bench.disk_size_mb(repo_root() / "cache" / "hf" / "models--pyannote--segmentation-3.0"),
+                  disk_size_mb=bench.disk_size_mb(repo_root() / "cache" / "pyannote" / "models--pyannote--segmentation-3.0"),
                   license="MIT (gated: accept conditions on HF)", commercial="yes")
 r["env"] = env_info(dev, "fp32", threads, ["torch", "pyannote.audio", "numpy"])
 r["testset"] = {"name": ts.meta.get("name"), "manifest_sha256": results.manifest_sha256(a.testset),

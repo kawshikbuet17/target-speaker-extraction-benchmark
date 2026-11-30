@@ -7,7 +7,7 @@ Approach: gate (offline 2nd pass).
 - Params: 8,107,601 (measured: segmentation-3.0 + WeSpeaker ResNet34-LM)
 
 ## Requirements
-GPU (or CPU, slower). Python 3.10, pyannote.audio 3.3.2, `huggingface_hub<1.0`. Weights 27 MB.
+GPU (or CPU, slower). Python 3.10, pyannote.audio 3.3.2, `huggingface_hub<1.0`. Weights 33 MB (in `../../cache/pyannote`).
 ```bash
 export HF_TOKEN=<your read token>
 ```

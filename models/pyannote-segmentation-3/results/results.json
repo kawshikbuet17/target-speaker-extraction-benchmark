@@ -9,7 +9,7 @@
     ],
     "params": 1473265,
     "params_source": "measured",
-    "disk_size_mb": null,
+    "disk_size_mb": 5.91,
     "license": "MIT (gated: accept conditions on HF)",
     "commercial": "yes"
   },

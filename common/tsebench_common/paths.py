@@ -28,4 +28,5 @@ def setup_caches(root: str | Path | None = None) -> Path:
     os.environ.setdefault("TORCH_HOME", str(cache / "torch"))
     os.environ.setdefault("MODELSCOPE_CACHE", str(cache / "modelscope"))
     os.environ.setdefault("NEMO_CACHE_DIR", str(cache / "nemo"))
+    os.environ.setdefault("PYANNOTE_CACHE", str(cache / "pyannote"))  # pyannote.audio 3.x ignores HF_HUB_CACHE
     return cache

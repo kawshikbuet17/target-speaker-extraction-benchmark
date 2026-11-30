@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp32, CPU threads 20
 - Test set: tsebench-v1 (34 items, manifest 0e02e295d6076576)
 - Variants tested: pyannote/segmentation-3.0 via pyannote.audio 3.3.2 VoiceActivityDetection (min_duration_on/off 0)
-- Params: 1473265 (measured)  Disk: not measured MB
+- Params: 1473265 (measured)  Disk: 5.91 MB
 
 ## Speed and memory
 

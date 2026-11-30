@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp32, CPU threads 20
 - Test set: tsebench-v1 (34 items, manifest 0e02e295d6076576)
 - Variants tested: pyannote/speaker-diarization-community-1 via pyannote.audio 4.1.1 (segmentation-3.0 + WeSpeaker ResNet34-LM + agglomerative clustering), default hyper-parameters
-- Params: 8107601 (measured)  Disk: 26.65 MB
+- Params: 8107601 (measured)  Disk: 32.82 MB
 
 ## Speed and memory
 

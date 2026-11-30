@@ -7,7 +7,7 @@ Approach: gate (streaming). The xlsx row says "diart + speaker verification". He
 - Params: 8,107,601 (measured: segmentation-3.0 + WeSpeaker ResNet34-LM)
 
 ## Requirements
-GPU or CPU. Python 3.10. Needs NumPy < 2, pyannote.audio 3.3.2 and `huggingface_hub<1.0`. Weights 27 MB.
+GPU or CPU. Python 3.10. Needs NumPy < 2, pyannote.audio 3.3.2 and `huggingface_hub<1.0`. Weights 33 MB (in `../../cache/pyannote`).
 ```bash
 export HF_TOKEN=<your read token>     # after accepting https://huggingface.co/pyannote/segmentation-3.0
 ```

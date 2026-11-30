@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp32, CPU threads 20
 - Test set: tsebench-v1 (34 items, manifest 0e02e295d6076576)
 - Variants tested: diart 0.9.2: pyannote/segmentation-3.0 + pyannote/wespeaker-voxceleb-resnet34-LM, duration 5 s, step 0.5 s, latency 0.5 s, default tau/rho/delta
-- Params: 8107601 (measured)  Disk: 26.65 MB
+- Params: 8107601 (measured)  Disk: 32.55 MB
 
 ## Speed and memory
 

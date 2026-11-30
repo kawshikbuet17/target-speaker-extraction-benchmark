@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp16 (ASR), fp32 (alignment, diarization), CPU threads 20
 - Test set: tsebench-v1 (34 items, manifest 0e02e295d6076576)
 - Variants tested: whisperx 3.8.6: faster-whisper large-v3-turbo fp16 (batch 16) + wav2vec2 alignment + pyannote speaker-diarization-community-1; target = speaker closest to the enrollment
-- Params: 8107601 (measured)  Disk: 26.65 MB
+- Params: 8107601 (measured)  Disk: 32.82 MB
 
 ## Speed and memory
 

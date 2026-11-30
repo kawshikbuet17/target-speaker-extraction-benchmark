@@ -7,7 +7,7 @@ Approach: TS-ASR (word-to-speaker assignment). It replaces Whisper rather than g
 - Params: 8,107,601 for diarization (measured), plus Whisper large-v3-turbo (~809M, card) and the wav2vec2 aligner (94,393,245, measured). Only the diarization part is counted in the table.
 
 ## Requirements
-GPU. Python 3.11, torch 2.8.0. Peak GPU memory 5.6 GB. Downloads: Whisper large-v3-turbo (~1.6 GB), wav2vec2 aligner (~360 MB), pyannote models (27 MB).
+GPU. Python 3.11, torch 2.8.0. Peak GPU memory 5.6 GB. Downloads: Whisper large-v3-turbo (~1.6 GB), wav2vec2 aligner (~360 MB), pyannote community-1 (33 MB).
 ```bash
 export HF_TOKEN=<your read token>     # accept https://huggingface.co/pyannote/speaker-diarization-community-1 first
 ```

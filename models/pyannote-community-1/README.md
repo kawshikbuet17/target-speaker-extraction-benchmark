@@ -7,7 +7,7 @@ Approach: gate (offline 2nd pass).
 - Params: 8,107,601 (measured: segmentation-3.0 + WeSpeaker ResNet34-LM)
 
 ## Requirements
-GPU (or CPU, slower). Python 3.11, pyannote.audio 4.1.1 with torch 2.8.0 (CUDA 12.8 build; works on driver 560). Weights 27 MB. The venv is 6.9 GB.
+GPU (or CPU, slower). Python 3.11, pyannote.audio 4.1.1 with torch 2.8.0 (CUDA 12.8 build; works on driver 560). Weights 33 MB. The venv is 6.9 GB.
 ```bash
 export HF_TOKEN=<your read token>
 ```

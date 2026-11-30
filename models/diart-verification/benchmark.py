@@ -48,12 +48,12 @@ timing["load_time_s"] = round(load_s, 3)
 mem = mon.stop()
 
 hf = repo_root() / "cache" / "hf"
+pc = repo_root() / "cache" / "pyannote"  # pyannote.audio 3.x cache
 r = results.new_results("diart-verification", "diart + enrollment prefeed (seg-3.0 + WeSpeaker R34-LM)", "gate")
 r["model"].update(variants_tested=["diart 0.9.2: pyannote/segmentation-3.0 + pyannote/wespeaker-voxceleb-resnet34-LM, "
                                    "duration 5 s, step 0.5 s, latency 0.5 s, default tau/rho/delta"],
                   params=n_params, params_source="measured",
-                  disk_size_mb=bench.disk_size_mb([hf / "models--pyannote--segmentation-3.0",
-                                                   hf / "models--pyannote--wespeaker-voxceleb-resnet34-LM"]),
+                  disk_size_mb=bench.disk_size_mb([pc / "models--pyannote--segmentation-3.0", pc / "models--pyannote--wespeaker-voxceleb-resnet34-LM"]),
                   license="MIT (diart, segmentation-3.0 gated) + CC-BY-4.0 (WeSpeaker)", commercial="yes")
 r["env"] = env_info(dev, "fp32", threads, ["torch", "diart", "pyannote.audio", "numpy"])
 r["testset"] = {"name": ts.meta.get("name"), "manifest_sha256": results.manifest_sha256(a.testset),

@@ -72,7 +72,8 @@ timing["algorithmic_latency_note"] = "whole file (offline clustering)"
 mem = mon.stop()
 
 hf = repo_root() / "cache" / "hf"
-disk = [hf / "models--pyannote--segmentation-3.0", hf / "models--pyannote--wespeaker-voxceleb-resnet34-LM"]
+pc = repo_root() / "cache" / "pyannote"  # pyannote.audio 3.x cache
+disk = [pc / "models--pyannote--segmentation-3.0", pc / "models--pyannote--wespeaker-voxceleb-resnet34-LM"]
 for sub, name, pick_note in [("", "pyannote speaker-diarization-3.1 + enrollment pick (best speaker)", "best speaker only"),
                               ("thr", "pyannote speaker-diarization-3.1 + enrollment pick (cos >= tau)",
                                f"every speaker with cosine >= tau = {tau} (EER point on clean trials)")]:

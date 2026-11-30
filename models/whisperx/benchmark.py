@@ -51,8 +51,7 @@ r = results.new_results("whisperx", "WhisperX (large-v3-turbo + community-1) tar
 r["model"].update(variants_tested=["whisperx 3.8.6: faster-whisper large-v3-turbo fp16 (batch 16) + wav2vec2 alignment + "
                                    "pyannote speaker-diarization-community-1; target = speaker closest to the enrollment"],
                   params=diar_params, params_source="measured",
-                  disk_size_mb=bench.disk_size_mb([repo_root() / "cache" / "hf" / "models--pyannote--segmentation-3.0",
-                                                   repo_root() / "cache" / "hf" / "models--pyannote--wespeaker-voxceleb-resnet34-LM"]),
+                  disk_size_mb=bench.disk_size_mb([repo_root() / "cache" / "hf" / "models--pyannote--speaker-diarization-community-1"]),
                   license="BSD-2-Clause (WhisperX); community-1 CC-BY-4.0 (gated); Whisper MIT", commercial="yes")
 r["env"] = env_info(dev, "fp16 (ASR), fp32 (alignment, diarization)", threads,
                     ["torch", "whisperx", "faster-whisper", "ctranslate2", "pyannote.audio", "numpy"])

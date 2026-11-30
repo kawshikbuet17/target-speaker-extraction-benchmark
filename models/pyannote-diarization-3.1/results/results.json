@@ -9,7 +9,7 @@
     ],
     "params": 8107601,
     "params_source": "measured",
-    "disk_size_mb": 26.65,
+    "disk_size_mb": 32.55,
     "license": "MIT (gated pipeline and segmentation); WeSpeaker CC-BY-4.0",
     "commercial": "yes"
   },
