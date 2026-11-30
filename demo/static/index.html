@@ -70,6 +70,22 @@
       <div class="opt"><label>pause length (s)</label><input id="pauseS" type="number" min="0.3" max="5" step="0.1" value="1.5"></div>
       <div class="opt"><label>silence below (dBFS)</label><input id="silenceDb" type="number" min="-70" max="-20" step="1" value="-45">
         <div class="help">When the input stays below this level for the pause length, the speech so far is processed.</div></div>
+      <h2 style="margin-top:10px">live transcript (Whisper)</h2>
+      <label class="row"><input type="checkbox" id="asrOn" checked> show a live transcript</label>
+      <div class="opt"><label>transcribe</label>
+        <select id="asrSource"><option value="input" selected>the input (raw)</option><option value="output">the model output</option></select></div>
+      <div class="opt"><label>update every</label>
+        <select id="asrEvery"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option></select></div>
+      <div class="opt"><label>words final after</label>
+        <select id="asrHold"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option></select>
+        <div class="help">Newer words are provisional (lighter) and may still change, like Soniox's non-final tokens.</div></div>
+      <div class="opt"><label>Whisper model</label>
+        <select id="asrModel"><option selected>large-v3-turbo</option><option>small</option><option>base</option></select></div>
+      <div class="opt"><label>language</label>
+        <select id="asrLang"><option value="en" selected>English</option><option value="auto">auto-detect</option><option value="bn">Bangla</option></select></div>
+      <div class="opt"><label>beam</label>
+        <select id="asrBeam"><option value="1" selected>1 (fastest)</option><option value="5">5 (best)</option></select></div>
+      <h2 style="margin-top:10px">listening</h2>
       <label class="row"><input type="checkbox" id="hearInput" checked> hear the input during simulation</label>
       <label class="row"><input type="checkbox" id="monitor"> hear the model output live</label>
       <label class="row"><input type="checkbox" id="echo"> mic: browser echo cancel / noise suppression</label>
@@ -84,6 +100,11 @@
       <div class="metric"><b id="mStep">–</b><span>compute per step</span></div>
       <div class="metric"><b id="mLat">–</b><span>model latency</span></div>
       <div class="metric"><b id="mTarget">–</b><span>speaking now</span></div>
+    </div>
+
+    <div class="card transcript-card">
+      <h3>Live transcript <span class="muted small" id="trInfo"></span></h3>
+      <div id="transcript" class="transcript muted">Turn on "live transcript" in Settings and start the mic. Words appear as you speak; each speaker gets a colour.</div>
     </div>
 
     <div class="legend">

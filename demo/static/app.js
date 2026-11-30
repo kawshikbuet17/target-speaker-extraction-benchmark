@@ -6,6 +6,8 @@ const SR = 16000, BIN = 0.02; // waveform bins of 20 ms
 const PALETTE = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#46c8c8", "#f032e6", "#9a6324"];
 const labelIdx = new Map();
 function spkColor(k) {
+  if (k === "user") return "#2563eb";
+  if (k === "other") return "#9ca3af";
   if (typeof k !== "number") { if (!labelIdx.has(k)) labelIdx.set(k, labelIdx.size); k = labelIdx.get(k); }
   return PALETTE[k % PALETTE.length];
 }
@@ -159,6 +161,10 @@ function onEvent(ev) {
     case "result": case "final": onResult(ev); break;
     case "saved": onSaved(ev); break;
     case "processing": S.proc.push([ev.s, ev.e]); log(ev.msg); break;
+    case "transcript":
+      S.words = (S.words || []).concat(ev.final); S.partial = ev.partial;
+      $("trInfo").textContent = `(${S.words.length} final words, up to ${ev.t.toFixed(1)} s)`;
+      renderTranscript(); break;
   }
 }
 
@@ -246,6 +252,7 @@ function playChunk(f32) {
 
 function resetTimeline() {
   labelIdx.clear();
+  S.words = []; S.partial = []; $("transcript").innerHTML = ""; $("trInfo").textContent = "";
   Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
@@ -418,7 +425,50 @@ $("playLive").onclick = async () => {
 $("runFast").onclick = () => { resetTimeline(); send({ op: "play_file", upload_id: S.mixId, speed: 0, ...runSettings() }); };
 function runSettings() {
   return { push_ms: Number($("pushMs").value), process_on: $("processOn").value,
-           pause_s: Number($("pauseS").value), silence_db: Number($("silenceDb").value) };
+           pause_s: Number($("pauseS").value), silence_db: Number($("silenceDb").value),
+           asr: { on: $("asrOn").checked, source: $("asrSource").value, every: Number($("asrEvery").value),
+                  hold: Number($("asrHold").value), model: $("asrModel").value, language: $("asrLang").value,
+                  beam: Number($("asrBeam").value) } };
 }
+
+// ------------------------------------------------------------------ live transcript (Soniox-style)
+function speakerAt(t) {
+  // diarizer frames (all channels): the most active channel above the threshold
+  if (S.tgt.dt && S.chans.length) {
+    const row = S.chans[Math.floor(t / S.tgt.dt)];
+    if (row) { let best = -1, bp = S.thr; row.forEach((p, k) => { if (p > bp) { bp = p; best = k; } }); return best >= 0 ? best : null; }
+    return undefined; // diarization not there yet
+  }
+  // target-only models: user vs other
+  if (S.tgt.dt && S.tgt.v.length) {
+    const p = S.tgt.v[Math.floor(t / S.tgt.dt)];
+    return p == null ? undefined : (p > (S.thr || 0.5) ? "user" : "other");
+  }
+  if (S.spkSegs) { const hit = S.spkSegs.find(([s0, e0]) => t >= s0 && t <= e0); return hit ? hit[2] : null; }
+  if (S.segs) return S.segs.some(([s0, e0]) => t >= s0 && t <= e0) ? "user" : "other";
+  return null;
+}
+function spkName(k) { return typeof k === "number" ? `spk ${k}` : k; }
+function renderTranscript() {
+  const all = (S.words || []).map((w) => [w, false]).concat((S.partial || []).map((w) => [w, true]));
+  if (!all.length) return;
+  let html = "", cur = Symbol("none"), open = false;
+  for (const [[word, s0, e0], partial] of all) {
+    const k = speakerAt((s0 + e0) / 2);
+    const key = k === undefined ? "?" : k;
+    if (key !== cur) {
+      if (open) html += "</div>";
+      const col = k == null || k === undefined ? "var(--muted)" : spkColor(k);
+      html += `<div class="turn"><span class="spk" style="background:${col}">${k === undefined ? "…" : k == null ? "–" : spkName(k)}</span>`;
+      cur = key; open = true;
+    }
+    const col = k == null || k === undefined ? "" : `style="color:${spkColor(k)}"`;
+    html += `<span class="w${partial ? " partial" : ""}" ${col}>${word.replace(/</g, "&lt;")}</span>`;
+  }
+  if (open) html += "</div>";
+  const box = $("transcript"); const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+  box.innerHTML = html; box.classList.remove("muted"); if (atEnd) box.scrollTop = box.scrollHeight;
+}
+setInterval(() => { if (S.running && (S.words || []).length + (S.partial || []).length) renderTranscript(); }, 400);
 
 connect(); loadModels(); requestAnimationFrame(draw);

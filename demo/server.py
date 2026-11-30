@@ -200,6 +200,44 @@ class Active:
 ACTIVE = Active()
 
 
+class Asr:
+    """Shared Whisper worker for the live transcript (eval/.venv); loaded on first use, unloaded when idle."""
+
+    def __init__(self):
+        self.worker, self.options, self.last_use = None, None, time.time()
+        self.lock = asyncio.Lock()
+
+    async def ensure(self, options: dict, device: str = "cuda"):
+        async with self.lock:
+            if self.worker and self.options == options:
+                return False
+            if self.worker:
+                await asyncio.to_thread(self.worker.close)
+            w = Worker("whisper", device, python=ROOT / "eval" / ".venv" / "bin" / "python", cwd=ROOT / "eval",
+                       adapter=DEMO / "asr" / "whisper_asr.py")
+            res, _ = await asyncio.to_thread(w.request, "load", None, options=options)
+            if not res.get("ok"):
+                w.close()
+                raise RuntimeError("whisper: " + str(res.get("error")))
+            self.worker, self.options = w, options
+            return True
+
+    async def transcribe(self, x: np.ndarray) -> dict:
+        self.last_use = time.time()
+        res, _ = await asyncio.to_thread(self.worker.request, "offline", x)
+        if not res.get("ok"):
+            raise RuntimeError("whisper: " + str(res.get("error")))
+        return res
+
+    async def unload(self):
+        if self.worker:
+            await asyncio.to_thread(self.worker.close)
+        self.worker, self.options = None, None
+
+
+ASR = Asr()
+
+
 def shift_times(res: dict, t0: float) -> dict:
     """Move a span's result to absolute time (the span started at t0 s)."""
     if not t0:
@@ -226,6 +264,8 @@ async def _idle_unloader():
             await asyncio.sleep(30)
             if IDLE_MIN > 0 and ACTIVE.worker and time.time() - ACTIVE.last_use > IDLE_MIN * 60:
                 await ACTIVE.unload()
+            if IDLE_MIN > 0 and ASR.worker and time.time() - ASR.last_use > IDLE_MIN * 60:
+                await ASR.unload()
 
     asyncio.create_task(loop())
 
@@ -233,6 +273,7 @@ async def _idle_unloader():
 @app.on_event("shutdown")
 async def _shutdown():
     await ACTIVE.unload()
+    await ASR.unload()
 
 
 @app.get("/api/active")
@@ -268,12 +309,23 @@ class Session:
         self.silent = 0.0            # current silence run (s)
         self.tasks: list[asyncio.Task] = []
         self.acc = {"segments": [], "speakers": [], "words": [], "transcript": []}
+        # live transcript
+        self.asr = {"on": False}
+        self.n_total = 0
+        self.asr_committed = 0
+        self.asr_last = 0
+        self.asr_task: asyncio.Task | None = None
 
     def configure(self, m: dict):
         self.push_ms = float(m.get("push_ms", self.push_ms))
         self.mode = m.get("process_on", self.mode)
         self.pause_s = float(m.get("pause_s", self.pause_s))
         self.silence_db = float(m.get("silence_db", self.silence_db))
+        a = m.get("asr") or {}
+        self.asr = {"on": bool(a.get("on", False)), "every": float(a.get("every", 1.0)), "hold": float(a.get("hold", 2.0)),
+                    "source": a.get("source", "input"),
+                    "options": {"model": a.get("model", "large-v3-turbo"), "language": a.get("language", "en"),
+                                "beam": int(a.get("beam", 1))}}
 
     async def send(self, **ev):
         await self.ws.send_text(json.dumps(ev))
@@ -298,6 +350,11 @@ class Session:
         self.running, self.inp, self.out, self.pending = True, [], np.zeros(0, np.float32), np.zeros(0, np.float32)
         self.t_start = time.time()
         self.n_in, self.seg_start, self.had_speech, self.silent, self.tasks = 0, 0, False, 0.0, []
+        self.n_total, self.asr_committed, self.asr_last, self.asr_task = 0, 0, 0, None
+        if self.asr["on"]:
+            if not ASR.worker or ASR.options != self.asr["options"]:
+                await self.send(type="status", msg=f"loading Whisper {self.asr['options']['model']} for the live transcript ...")
+            await ASR.ensure(self.asr["options"])
         self.acc = {"segments": [], "speakers": [], "words": [], "transcript": []}
         if ACTIVE.info.get("kind") == "stream":
             res, audio = await ACTIVE.call("start")
@@ -305,6 +362,8 @@ class Session:
 
     async def feed(self, x: np.ndarray):
         self.inp.append(x)
+        self.n_total += len(x)
+        self._maybe_asr()
         if ACTIVE.info.get("kind") != "stream":
             self.n_in += len(x)
             if self.mode == "pause":
@@ -316,6 +375,44 @@ class Session:
             chunk, self.pending = self.pending[:step], self.pending[step:]
             res, audio = await ACTIVE.call("push", chunk)
             await self.handle_result(res, audio)
+
+    # ------------------------------------------------------------ live transcript
+    def _asr_audio(self) -> np.ndarray:
+        if self.asr["source"] == "output" and len(self.out):
+            return self.out
+        return np.concatenate(self.inp) if self.inp else np.zeros(0, np.float32)
+
+    def _maybe_asr(self):
+        if not self.asr["on"] or not ASR.worker or (self.asr_task and not self.asr_task.done()):
+            return
+        if self.n_total - self.asr_last >= self.asr["every"] * SR:
+            self.asr_last = self.n_total
+            self.asr_task = asyncio.create_task(self._asr_tick(final=False))
+
+    async def _asr_tick(self, final: bool):
+        """Transcribe the open (not yet final) part; words older than `hold` s become final, the rest stay partial."""
+        try:
+            buf = self._asr_audio()
+            end = len(buf)
+            start = min(self.asr_committed, end)
+            force = (end - start) > 25 * SR  # keep the window short: finalize everything in a long window
+            if end - start < SR // 5:
+                if final:
+                    await self.send(type="transcript", final=[], partial=[], t=round(end / SR, 2), is_final=True)
+                return
+            r = await ASR.transcribe(buf[start:end])
+            t0 = start / SR
+            words = [[w[0], round(w[1] + t0, 3), round(w[2] + t0, 3), w[3]] for w in r.get("words", [])]
+            limit = end / SR if (final or force) else end / SR - self.asr["hold"]
+            fin = [w for w in words if w[2] <= limit]
+            part = [w for w in words if w[2] > limit]
+            if fin:
+                self.asr_committed = int(fin[-1][2] * SR)
+            elif not words and (end - start) > self.asr["hold"] * SR:  # long stretch without words: skip it
+                self.asr_committed = int(end - self.asr["hold"] * SR)
+            await self.send(type="transcript", final=fin, partial=part, t=round(end / SR, 2), is_final=final)
+        except Exception as e:
+            await self.send(type="error", msg=f"live transcript: {e}")
 
     def _track_pause(self, x: np.ndarray):
         """Energy-based end-of-speech detection in 20 ms frames; on a long enough pause, process the speech so far."""
@@ -354,6 +451,8 @@ class Session:
             return
         self.running = False
         x = np.concatenate(self.inp) if self.inp else np.zeros(0, np.float32)
+        if self.asr_task and not self.asr_task.done():
+            await self.asr_task
         if ACTIVE.info.get("kind") != "stream" and self.mode == "pause":
             if self.seg_start < len(x):
                 self.tasks.append(asyncio.create_task(self._process_span(self.seg_start, len(x))))
@@ -381,6 +480,8 @@ class Session:
         await self._save(x)
 
     async def _save(self, x: np.ndarray):
+        if self.asr["on"] and ASR.worker:  # final transcript pass, after the model's result (so "output" is complete)
+            await self._asr_tick(final=True)
         sid = uuid.uuid4().hex[:12]
         sf.write(UPLOADS / f"{sid}_in.wav", x, SR)
         if len(self.out):

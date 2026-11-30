@@ -14,11 +14,13 @@ DEMO = ROOT / "demo"
 
 
 class Worker:
-    def __init__(self, slug: str, device: str, log_path: Path | None = None):
+    def __init__(self, slug: str, device: str, log_path: Path | None = None, python: Path | None = None,
+                 cwd: Path | None = None, adapter: Path | None = None):
+        """slug = models/<slug> folder; python/cwd/adapter override it (the Whisper worker runs in eval/.venv)."""
         self.slug, self.device = slug, device
-        mdir = ROOT / "models" / slug
-        py = mdir / ".venv" / "bin" / "python"
-        adapter = DEMO / "adapters" / f"{slug}.py"
+        mdir = cwd or (ROOT / "models" / slug)
+        py = python or (mdir / ".venv" / "bin" / "python")
+        adapter = adapter or (DEMO / "adapters" / f"{slug}.py")
         if not py.exists():
             raise FileNotFoundError(f"{slug}: no .venv (run models/{slug}/setup.sh)")
         if not adapter.exists():
