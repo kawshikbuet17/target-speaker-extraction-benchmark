@@ -1,0 +1,430 @@
+aiohappyeyeballs==2.7.1
+    # via aiohttp
+aiohttp==3.14.5
+    # via fsspec
+aiosignal==1.4.0
+    # via aiohttp
+alembic==1.20.1
+    # via optuna
+annotated-doc==0.0.6
+    # via typer
+annotated-types==0.8.0
+    # via pydantic
+asteroid==0.7.0
+    # via
+    #   -r requirements.in
+    #   pyannote-audio
+asteroid-filterbanks==0.4.0
+    # via
+    #   asteroid
+    #   pyannote-audio
+async-timeout==5.0.1
+    # via aiohttp
+attrs==26.1.0
+    # via aiohttp
+cached-property==2.0.1
+    # via pb-bss-eval
+certifi==2026.11.20
+    # via requests
+cffi==2.1.1
+    # via soundfile
+charset-normalizer==3.5.3
+    # via requests
+cloudpickle==3.1.3
+    # via joblib
+colorlog==6.12.0
+    # via optuna
+contourpy==1.3.2
+    # via matplotlib
+cycler==0.12.1
+    # via matplotlib
+decorator==5.3.2
+    # via mir-eval
+docopt==0.6.2
+    # via
+    #   pyannote-metrics
+    #   pyannote-pipeline
+einops==0.8.2
+    # via
+    #   pb-bss-eval
+    #   pyannote-audio
+filelock==4.1.0
+    # via
+    #   huggingface-hub
+    #   pyannote-pipeline
+    #   torch
+    #   transformers
+    #   triton
+fonttools==4.65.0
+    # via matplotlib
+frozenlist==1.8.0
+    # via
+    #   aiohttp
+    #   aiosignal
+fsspec==2026.9.0
+    # via
+    #   huggingface-hub
+    #   lightning
+    #   pytorch-lightning
+    #   torch
+greenlet==3.5.6
+    # via sqlalchemy
+hf-xet==1.8.0
+    # via huggingface-hub
+huggingface-hub==0.36.2
+    # via
+    #   -r requirements.in
+    #   asteroid
+    #   pyannote-audio
+    #   speechbrain
+    #   tokenizers
+    #   transformers
+hyperpyyaml==1.2.3
+    # via speechbrain
+idna==3.20
+    # via
+    #   requests
+    #   yarl
+jinja2==3.1.6
+    # via torch
+joblib==1.6.0
+    # via
+    #   scikit-learn
+    #   speechbrain
+julius==0.2.8
+    # via
+    #   asteroid
+    #   torch-audiomentations
+kiwisolver==1.5.1
+    # via matplotlib
+lightning==2.6.6
+    # via pyannote-audio
+lightning-utilities==0.15.3
+    # via
+    #   lightning
+    #   pytorch-lightning
+mako==1.4.3
+    # via alembic
+markdown-it-py==4.3.0
+    # via rich
+markupsafe==3.0.4
+    # via
+    #   jinja2
+    #   mako
+matplotlib==3.10.9
+    # via pyannote-metrics
+mdurl==0.1.2
+    # via markdown-it-py
+mir-eval==0.8.2
+    # via pb-bss-eval
+mpmath==1.3.0
+    # via sympy
+multidict==7.1.0
+    # via
+    #   aiohttp
+    #   yarl
+networkx==3.4.2
+    # via torch
+numpy==1.26.4
+    # via
+    #   -r requirements.in
+    #   asteroid
+    #   asteroid-filterbanks
+    #   contourpy
+    #   matplotlib
+    #   mir-eval
+    #   optuna
+    #   pandas
+    #   pyannote-core
+    #   pyannote-metrics
+    #   pystoi
+    #   pytorch-metric-learning
+    #   scikit-learn
+    #   scipy
+    #   soundfile
+    #   speechbrain
+    #   tensorboardx
+    #   torch-stoi
+    #   torchmetrics
+    #   transformers
+nvidia-cublas-cu12==12.4.5.8
+    # via
+    #   nvidia-cudnn-cu12
+    #   nvidia-cusolver-cu12
+    #   torch
+nvidia-cuda-cupti-cu12==12.4.127
+    # via torch
+nvidia-cuda-nvrtc-cu12==12.4.127
+    # via torch
+nvidia-cuda-runtime-cu12==12.4.127
+    # via torch
+nvidia-cudnn-cu12==9.1.0.70
+    # via torch
+nvidia-cufft-cu12==11.2.1.3
+    # via torch
+nvidia-curand-cu12==10.3.5.147
+    # via torch
+nvidia-cusolver-cu12==11.6.1.9
+    # via torch
+nvidia-cusparse-cu12==12.3.1.170
+    # via
+    #   nvidia-cusolver-cu12
+    #   torch
+nvidia-nccl-cu12==2.21.5
+    # via torch
+nvidia-nvjitlink-cu12==12.4.127
+    # via
+    #   nvidia-cusolver-cu12
+    #   nvidia-cusparse-cu12
+    #   torch
+nvidia-nvtx-cu12==12.4.127
+    # via torch
+omegaconf==2.4.0
+    # via pyannote-audio
+optuna==5.1.0
+    # via pyannote-pipeline
+packaging==26.4
+    # via
+    #   huggingface-hub
+    #   lightning
+    #   lightning-utilities
+    #   matplotlib
+    #   optuna
+    #   pytorch-lightning
+    #   speechbrain
+    #   tensorboardx
+    #   torch-pitch-shift
+    #   torchmetrics
+    #   transformers
+pandas==2.3.3
+    # via
+    #   asteroid
+    #   pyannote-database
+    #   pyannote-metrics
+pb-bss-eval==0.0.2
+    # via asteroid
+pesq==0.0.4
+    # via pb-bss-eval
+pillow==12.3.0
+    # via matplotlib
+primepy==1.3
+    # via torch-pitch-shift
+propcache==0.5.4
+    # via
+    #   aiohttp
+    #   yarl
+protobuf==7.36.2
+    # via tensorboardx
+pyannote-audio==3.3.2
+    # via -r requirements.in
+pyannote-core==5.0.0
+    # via
+    #   pyannote-audio
+    #   pyannote-database
+    #   pyannote-metrics
+    #   pyannote-pipeline
+pyannote-database==5.1.3
+    # via
+    #   pyannote-audio
+    #   pyannote-metrics
+    #   pyannote-pipeline
+pyannote-metrics==3.2.1
+    # via pyannote-audio
+pyannote-pipeline==3.0.1
+    # via pyannote-audio
+pycparser==3.11
+    # via cffi
+pydantic==2.14.4
+    # via typer
+pydantic-core==2.50.5
+    # via pydantic
+pygments==2.21.0
+    # via rich
+pyparsing==3.3.3
+    # via matplotlib
+pystoi==0.4.1
+    # via
+    #   pb-bss-eval
+    #   torch-stoi
+python-dateutil==3.0.0
+    # via
+    #   matplotlib
+    #   pandas
+pytorch-lightning==2.6.6
+    # via
+    #   asteroid
+    #   lightning
+pytorch-metric-learning==2.9.0
+    # via pyannote-audio
+pytorch-ranger==0.1.1
+    # via torch-optimizer
+pytz==2026.6
+    # via pandas
+pyyaml==6.0.4
+    # via
+    #   asteroid
+    #   huggingface-hub
+    #   hyperpyyaml
+    #   lightning
+    #   omegaconf
+    #   optuna
+    #   pyannote-database
+    #   pyannote-pipeline
+    #   pytorch-lightning
+    #   transformers
+regex==2026.9.29
+    # via transformers
+requests==2.34.2
+    # via
+    #   huggingface-hub
+    #   transformers
+rich==15.0.0
+    # via
+    #   pyannote-audio
+    #   typer
+ruamel-yaml==0.18.17
+    # via hyperpyyaml
+ruamel-yaml-clib==0.2.15
+    # via ruamel-yaml
+safetensors==0.8.0
+    # via transformers
+scikit-learn==1.7.2
+    # via
+    #   pyannote-metrics
+    #   pyannote-pipeline
+    #   pytorch-metric-learning
+scipy==1.15.3
+    # via
+    #   asteroid
+    #   mir-eval
+    #   pyannote-core
+    #   pyannote-metrics
+    #   pystoi
+    #   scikit-learn
+    #   speechbrain
+semver==3.2.0
+    # via pyannote-audio
+sentencepiece==0.2.3
+    # via speechbrain
+setuptools==69.5.1
+    # via -r requirements.in
+shellingham==1.5.4
+    # via typer
+six==1.17.0
+    # via python-dateutil
+sortedcontainers==2.4.0
+    # via pyannote-core
+soundfile==0.14.0
+    # via
+    #   -r requirements.in
+    #   asteroid
+    #   pyannote-audio
+speechbrain==1.0.3
+    # via
+    #   -r requirements.in
+    #   pyannote-audio
+sqlalchemy==2.0.58
+    # via
+    #   alembic
+    #   optuna
+sympy==1.13.1
+    # via
+    #   pyannote-metrics
+    #   torch
+tabulate==0.10.0
+    # via pyannote-metrics
+tensorboardx==2.6.5
+    # via pyannote-audio
+threadpoolctl==3.8.0
+    # via scikit-learn
+tokenizers==0.21.4
+    # via transformers
+tomli==2.5.0
+    # via alembic
+torch==2.5.1
+    # via
+    #   -r requirements.in
+    #   asteroid
+    #   asteroid-filterbanks
+    #   julius
+    #   lightning
+    #   pyannote-audio
+    #   pytorch-lightning
+    #   pytorch-metric-learning
+    #   pytorch-ranger
+    #   speechbrain
+    #   torch-audiomentations
+    #   torch-optimizer
+    #   torch-pitch-shift
+    #   torch-stoi
+    #   torchaudio
+    #   torchmetrics
+torch-audiomentations==0.12.0
+    # via pyannote-audio
+torch-optimizer==0.1.0
+    # via asteroid
+torch-pitch-shift==1.2.5
+    # via torch-audiomentations
+torch-stoi==0.2.3
+    # via asteroid
+torchaudio==2.5.1
+    # via
+    #   -r requirements.in
+    #   asteroid
+    #   pyannote-audio
+    #   speechbrain
+    #   torch-audiomentations
+    #   torch-pitch-shift
+    #   torch-stoi
+torchmetrics==0.11.4
+    # via
+    #   asteroid
+    #   lightning
+    #   pyannote-audio
+    #   pytorch-lightning
+tqdm==4.70.1
+    # via
+    #   huggingface-hub
+    #   lightning
+    #   optuna
+    #   pyannote-pipeline
+    #   pytorch-lightning
+    #   pytorch-metric-learning
+    #   speechbrain
+    #   transformers
+transformers==4.49.0
+    # via
+    #   -r requirements.in
+    #   pyannote-audio
+triton==3.1.0
+    # via torch
+typer==0.29.1
+    # via pyannote-database
+typing-extensions==4.16.0
+    # via
+    #   aiohttp
+    #   aiosignal
+    #   alembic
+    #   asteroid-filterbanks
+    #   huggingface-hub
+    #   lightning
+    #   lightning-utilities
+    #   multidict
+    #   pyannote-core
+    #   pydantic
+    #   pydantic-core
+    #   pytorch-lightning
+    #   soundfile
+    #   sqlalchemy
+    #   torch
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
+urllib3==2.8.0
+    # via requests
+yarl==1.25.1
+    # via aiohttp

@@ -154,7 +154,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 32 | ECAPA2 | Speaker embedding | 27.11M | — | CC-BY-NC-4.0 (no) | Jenthe Thienpondt (Ghent Univ.) | [link](https://huggingface.co/Jenthe/ECAPA2) | [models/ecapa2/](models/ecapa2/) | done |
 | 33 | NeMo cascaded diarizer (TitaNet + MSDD) | Gate (offline 2nd pass) | 28.84M | No | Apache-2.0 code; TitaNet CC-BY-4.0 (yes) | NVIDIA | [link](https://docs.nvidia.com/nemo/speech/latest/asr/speaker_diarization/models.html) | [models/nemo-cascaded-diarizer/](models/nemo-cascaded-diarizer/) | done |
 | 34 | ClearerVoice-Studio TSE | Extract | 11.14M | No | Apache-2.0 (verify per model) (unclear) | Alibaba (Tongyi) | [link](https://github.com/modelscope/ClearerVoice-Studio) | [models/clearervoice-tse/](models/clearervoice-tse/) | done |
-| 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | Not stated (WavLM-based) (sheet) | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | [models/pyannote-separation-ami/](models/pyannote-separation-ami/) | blocked (gated HF repos: access not granted to the token (403)) |
+| 35 | pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet) | Separate + pick | 341.42M | No (5 s chunks) | MIT (gated) (yes) | Joonas Kalda / pyannote | [link](https://huggingface.co/pyannote/speech-separation-ami-1.0) | [models/pyannote-separation-ami/](models/pyannote-separation-ami/) | done |
 | 36 | Nemotron 3 Diarization + enrollment prefeed | Gate | 99.23M | Yes | OpenMDW-1.1 (commercial OK) (yes) | NVIDIA | [link](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [models/nemotron3-diarization/](models/nemotron3-diarization/) | done |
 | 37 | Streaming Sortformer 4spk v2.1 + enrollment prefeed | Gate | 117.69M | Yes | NVIDIA Open Model License (yes) | NVIDIA | [link](https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1) | [models/sortformer-4spk-v2.1/](models/sortformer-4spk-v2.1/) | done |
 | 38 | Audar-Diarization-V1 | Gate | 117.70M | Yes | AudarAI Community License v1.0 (limited commercial; enterprise license for large-scale / MaaS) (unclear) | Audar AI (community fine-tune) | [link](https://huggingface.co/audarai/Audar-Diarization-V1) | [models/audar-diarization-v1/](models/audar-diarization-v1/) | done |
@@ -219,6 +219,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 32 | ECAPA2 | cuda | fp32 | 0.2967 | segment length, 3-8 s here | n/a | 2098 MB | 1150 MB | EER clean 0.0%, hard 10.2% (minDCF 0.358) |
 | 33 | NeMo cascaded diarizer (TitaNet + MSDD) + enrollment pick (best speaker) | cuda | fp32 | 0.0504 | whole file (offline clustering) | n/a | 1912 MB | 2541 MB | target F1 syn 0.852 / real 0.963; WER syn 31.3%→27.4%, real 26.5%→6.1% |
 | 34 | ClearerVoice-Studio SpEx+ (WSJ0-2mix, 8 kHz) | cuda | fp32 | 0.0165 | whole file (non-causal model, gLN over the file) | n/a | 2486 MB | 894 MB | WER syn 31.3%→39.8%, real 26.5%→88.1%; SI-SDRi -4.0 dB; leak 42.0→54.9 w/min |
+| 35 | pyannote speech-separation-ami-1.0 (separate + ECAPA pick) | cuda | fp32 | 0.5036 | whole file (5 s sliding windows + global clustering) | n/a | 3660 MB | 5750 MB | WER syn 31.3%→137.5%, real 26.5%→26.0%; SI-SDRi -11.2 dB; leak 42.0→10.1 w/min |
 | 36 | Nemotron 3 Diarization + enrollment prefeed (low) | cuda | fp32 | 0.2354 | 1.04 s | 264.757 ms (RT OK) | 816 MB | 2143 MB | target F1 syn 0.971 / real 0.949; WER syn 31.3%→10.7%, real 26.5%→5.6%; ch0 drift 0.0% |
 | 37 | Streaming Sortformer 4spk v2.1 + enrollment prefeed (low) | cuda | fp32 | 0.401 | 1.04 s | 255.039 ms (RT OK) | 1346 MB | 2172 MB | target F1 syn 0.961 / real 0.94; WER syn 31.3%→7.3%, real 26.5%→10.1%; ch0 drift 2.9% |
 | 38 | Audar-Diarization-V1 + enrollment prefeed (low) | cuda | fp32 | 0.4037 | 1.04 s | 255.4 ms (RT OK) | 904 MB | 2218 MB | target F1 syn 0.941 / real 0.913; WER syn 31.3%→17.6%, real 26.5%→15.3%; ch0 drift 0.0% |
@@ -239,7 +240,6 @@ These need something only the repo owner can provide (token, license acceptance,
 <!-- BLOCKERS:BEGIN -->
 - 06 tse-conv-tasnet-48k: weights not public (HF repo gone)
 - 24 voiceprint-focus x16: license forbids for-profit evaluation (owner decision)
-- 35 pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet): gated HF repos: access not granted to the token (403)
 - 46 AuK: needs ~17 GiB VRAM even with CPU offload (T4 has 15 GB); its TSE is text-prompted (by what the speaker says), not enrollment-based
 - 47 SAM-Audio: gated HF repo with manual approval: 403 with the provided token
 <!-- BLOCKERS:END -->

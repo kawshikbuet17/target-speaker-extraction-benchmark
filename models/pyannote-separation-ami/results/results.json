@@ -2,25 +2,113 @@
   "schema_version": 1,
   "model": {
     "folder": "pyannote-separation-ami",
-    "name": "pyannote speech-separation-ami-1.0 (PixIT / ToTaToNet)",
+    "name": "pyannote speech-separation-ami-1.0 (separate + ECAPA pick)",
     "approach": "separate",
-    "variants_tested": [],
-    "params": null,
-    "params_source": null,
-    "disk_size_mb": null,
-    "license": "MIT (gated: auto-approved after accepting the conditions)",
+    "variants_tested": [
+      "pyannote/speech-separation-ami-1.0 via pyannote.audio 3.3.2 (ToTaToNet / PixIT + SpeechBrain ECAPA clustering), default parameters (leakage_removal on)"
+    ],
+    "params": 341416962,
+    "params_source": "measured",
+    "disk_size_mb": 3890.14,
+    "license": "MIT (gated)",
     "commercial": "yes"
   },
-  "status": "blocked",
-  "status_reason": "gated HF repos: access not granted to the token (403)",
-  "date": "2026-11-29",
-  "env": {},
-  "testset": {},
-  "timing": {},
-  "memory": {},
-  "quality": {},
-  "not_measured": {
-    "all": "HF returns 403 for pyannote/speech-separation-ami-1.0 and pyannote/separation-ami-1.0 with the provided token; the conditions on both pages must be accepted first"
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "pyannote.audio": "3.3.2",
+      "transformers": "4.49.0",
+      "speechbrain": "1.0.3",
+      "numpy": "1.26.4"
+    }
   },
-  "notes": []
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      97.1154,
+      98.6008,
+      107.3205
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 98.6008,
+    "rtf": 0.50356,
+    "rtfx": 1.99,
+    "streaming": null,
+    "load_time_s": 6.799,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "whole file (5 s sliding windows + global clustering)"
+  },
+  "memory": {
+    "peak_ram_mb": 5750.3,
+    "peak_gpu_mb": 3660.0,
+    "gpu_baseline_mb": 449.2,
+    "peak_gpu_torch_allocated_mb": 3032.8,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 480,
+      "max": 1590
+    },
+    "gpu_temp_max_c": 85,
+    "gpu_thermal_throttle_frac": 0.745
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": -7.253,
+    "si_sdri_db": -11.18,
+    "si_sdri_db_by_sir": {
+      "0": -6.714,
+      "5": -10.656,
+      "10": -16.169
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_processed": 1.3745,
+    "wer_real_raw": 0.2649,
+    "wer_real_processed": 0.26,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_processed_median_item": 0.8614,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_processed_median_item": 0.1914,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_processed": 10.053,
+    "pick_agrees_with_oracle": 0.8333,
+    "pick_embedding": "speechbrain/spkrec-ecapa-voxceleb (cosine)"
+  },
+  "not_measured": {
+    "chunk_compute_ms": "offline (whole file)"
+  },
+  "notes": [
+    "Params: ToTaToNet 319,266,050 (WavLM-based) + SpeechBrain ECAPA 22,150,912.",
+    "Separate + pick: score.py picks the source with the shared ECAPA (same embedding family as the pipeline)."
+  ]
 }
