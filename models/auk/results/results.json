@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "auk",
+    "name": "AuK (Tencent Hunyuan)",
+    "approach": "extract",
+    "variants_tested": [],
+    "params": null,
+    "params_source": null,
+    "disk_size_mb": null,
+    "license": "MIT",
+    "commercial": "yes"
+  },
+  "status": "blocked",
+  "status_reason": "needs ~17 GiB VRAM even with CPU offload (T4 has 15 GB); its TSE is text-prompted (by what the speaker says), not enrollment-based",
+  "date": "2026-11-30",
+  "env": {},
+  "testset": {},
+  "timing": {},
+  "memory": {},
+  "quality": {},
+  "not_measured": {
+    "all": "not run: card reports 16.75-16.98 GiB peak VRAM with CPU offload (bf16, A800); the T4 has 15 GB and no bf16"
+  },
+  "notes": []
+}

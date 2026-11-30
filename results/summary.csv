@@ -44,8 +44,8 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 43,DiCoW v3.3,dicow-v3.3,TS-ASR,done,891.99M,CC-BY-4.0 weights; Apache-2.0 code,yes,cuda,fp32,Tesla T4,0.54007,1.85,3.076,,,,4446.0,4430.0,"WER syn 31.3%→34.0%, real 26.5%→9.7%; leak 42.0→4.4 w/min"
 44,SE-DiCoW,se-dicow,TS-ASR,done,1.10B,CC-BY-4.0 (verify),unclear,cuda,fp32,Tesla T4,0.65204,1.53,3.46,,,,5626.0,4981.2,"WER syn 31.3%→29.4%, real 26.5%→11.8%; leak 42.0→5.4 w/min"
 45,SoloSpeech,solospeech,Extract,skipped (too slow for this GPU: RTF ~29 on the T4 (full test set would need ~5-6 h); skipped by owner decision),596.33M,Check repo,unclear,,,,,,,,,,,,
-46,AuK,auk,Extract (generative foundation model),ask first,Not stated (sheet),Check repo,unclear,,,,,,,,,,,,
-47,SAM-Audio,sam-audio,Separate (text/visual/span prompts),ask first,1.93B (base-tv) / 3.72B (large-tv) (sheet),"SAM License (commercial OK, use restrictions)",yes,,,,,,,,,,,,
+46,AuK,auk,Extract (generative foundation model),"blocked (needs ~17 GiB VRAM even with CPU offload (T4 has 15 GB); its TSE is text-prompted (by what the speaker says), not enrollment-based)",Not stated (sheet),Check repo,unclear,,,,,,,,,,,,
+47,SAM-Audio,sam-audio,Separate (text/visual/span prompts),blocked (gated HF repo with manual approval: 403 with the provided token),1.93B (card),"SAM License (commercial OK, use restrictions)",yes,,,,,,,,,,,,
 48,"REAL-TSE causal baselines (spk_emb_causal_100, tfmap_context_causal_100)",real-tse-causal,Extract,docs-only,~27M (BSRNN) (sheet),WeSep code Apache-2.0; checkpoint license unclear,unclear,,,,,,,,,,,,
 49,WeSep toolkit,wesep-toolkit,Extract (toolkit),docs-only,BSRNN / SpEx+ / others (sheet),Apache-2.0,yes,,,,,,,,,,,,
 50,"SpeakerBeam (BUT, Asteroid)",speakerbeam-but,Extract (train yourself),docs-only,— (sheet),Check repo,unclear,,,,,,,,,,,,
