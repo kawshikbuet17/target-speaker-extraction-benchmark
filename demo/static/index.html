@@ -29,20 +29,7 @@
     </section>
 
     <section>
-      <h2>2 · Enrollment (the user's voice)</h2>
-      <div class="row">
-        <input type="file" id="enrollFile" accept="audio/*">
-      </div>
-      <div class="row">
-        <button id="recEnroll">● Record 6 s</button>
-        <span id="enrollState" class="muted">none</span>
-      </div>
-      <canvas id="enrollWave" height="40"></canvas>
-      <audio id="enrollPlayer" controls></audio>
-    </section>
-
-    <section>
-      <h2>3 · Input</h2>
+      <h2>2 · Input</h2>
       <div class="row">
         <button id="micStart" class="primary" disabled>🎙 Start mic</button>
         <button id="stop" disabled>■ Stop</button>
@@ -57,6 +44,19 @@
     </section>
 
     <section>
+      <h2>3 · Enrollment (the user's voice)</h2>
+      <div class="row">
+        <input type="file" id="enrollFile" accept="audio/*">
+      </div>
+      <div class="row">
+        <button id="recEnroll">● Record 6 s</button>
+        <span id="enrollState" class="muted">none</span>
+      </div>
+      <canvas id="enrollWave" height="40"></canvas>
+      <audio id="enrollPlayer" controls></audio>
+    </section>
+
+    <section>
       <h2>4 · Settings</h2>
       <div class="opt"><label>simulation speed</label>
         <select id="speed"><option value="1" selected>1× (real time)</option><option value="2">2×</option><option value="4">4×</option><option value="0">as fast as possible</option></select></div>
@@ -64,6 +64,11 @@
         <select id="pushMs"><option value="40">40 ms</option><option value="100">100 ms</option><option value="200" selected>200 ms</option><option value="400">400 ms</option><option value="1000">1 s</option></select></div>
       <div class="opt"><label>follow window</label>
         <select id="window"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+      <div class="opt"><label>offline models run</label>
+        <select id="processOn"><option value="pause" selected>after each pause</option><option value="stop">only at Stop</option></select></div>
+      <div class="opt"><label>pause length (s)</label><input id="pauseS" type="number" min="0.3" max="5" step="0.1" value="1.5"></div>
+      <div class="opt"><label>silence below (dBFS)</label><input id="silenceDb" type="number" min="-70" max="-20" step="1" value="-45">
+        <div class="help">When the input stays below this level for the pause length, the speech so far is processed.</div></div>
       <label class="row"><input type="checkbox" id="hearInput" checked> hear the input during simulation</label>
       <label class="row"><input type="checkbox" id="monitor"> hear the model output live</label>
       <label class="row"><input type="checkbox" id="echo"> mic: browser echo cancel / noise suppression</label>
@@ -85,6 +90,7 @@
       <span><i class="sw out"></i>model output</span>
       <span><i class="sw tgt"></i>target speaker active</span>
       <span><i class="sw ch"></i>other speaker channels</span>
+      <span><i class="sw proc"></i>processed span (offline models)</span>
       <label><input type="checkbox" id="follow" checked> follow live</label>
     </div>
     <canvas id="timeline"></canvas>

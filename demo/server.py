@@ -50,11 +50,22 @@ async def auth(request, call_next):
 
 
 # ---------------------------------------------------------------- model registry
+def _shared_options() -> dict:
+    """Option sets defined as plain dict literals in adapters/_generic.py (GATE_OPTIONS, EMBED_OPTIONS, ...)."""
+    out = {}
+    for node in ast.parse((DEMO / "adapters" / "_generic.py").read_text()).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", "").endswith("_OPTIONS"):
+            out[node.targets[0].id] = ast.literal_eval(node.value)
+    return out
+
+
 def _meta(path: Path) -> dict:
-    """Read the adapter's module-level META dict without importing it (adapters need the model's venv)."""
+    """Read the adapter's module-level META dict without importing it (adapters need the model's venv).
+    META may only use literals and the shared *_OPTIONS dicts."""
     for node in ast.parse(path.read_text()).body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "META" for t in node.targets):
-            return ast.literal_eval(node.value)
+            code = compile(ast.Expression(node.value), str(path), "eval")
+            return eval(code, {"__builtins__": {}}, _shared_options())
     return {}
 
 
@@ -187,6 +198,24 @@ class Active:
 
 
 ACTIVE = Active()
+
+
+def shift_times(res: dict, t0: float) -> dict:
+    """Move a span's result to absolute time (the span started at t0 s)."""
+    if not t0:
+        return res
+    r = dict(res)
+    if r.get("segments"):
+        r["segments"] = [[round(s + t0, 3), round(e + t0, 3)] for s, e in r["segments"]]
+    if r.get("speakers"):
+        r["speakers"] = [[round(s + t0, 3), round(e + t0, 3), k] for s, e, k in r["speakers"]]
+    if r.get("words"):
+        r["words"] = [[w[0], w[1], None if w[2] is None else round(w[2] + t0, 3), None if w[3] is None else round(w[3] + t0, 3)]
+                      for w in r["words"]]
+    for k in ("frames", "sim"):
+        if r.get(k):
+            r[k] = {**r[k], "t0": round(r[k].get("t0", 0) + t0, 3)}
+    return r
 IDLE_MIN = float(os.environ.get("DEMO_IDLE_MIN", "15"))  # unload an unused model after this many minutes (0 = never)
 
 
@@ -229,6 +258,22 @@ class Session:
         self.t_start = 0.0
         self.pending = np.zeros(0, np.float32)
         self.push_ms = 200
+        # pause-triggered processing for offline models
+        self.mode = "pause"          # "pause": run the model after each pause; "stop": run once at Stop
+        self.pause_s = 1.5
+        self.silence_db = -45.0
+        self.n_in = 0                # samples received
+        self.seg_start = 0           # first sample not yet processed
+        self.had_speech = False
+        self.silent = 0.0            # current silence run (s)
+        self.tasks: list[asyncio.Task] = []
+        self.acc = {"segments": [], "speakers": [], "words": [], "transcript": []}
+
+    def configure(self, m: dict):
+        self.push_ms = float(m.get("push_ms", self.push_ms))
+        self.mode = m.get("process_on", self.mode)
+        self.pause_s = float(m.get("pause_s", self.pause_s))
+        self.silence_db = float(m.get("silence_db", self.silence_db))
 
     async def send(self, **ev):
         await self.ws.send_text(json.dumps(ev))
@@ -252,6 +297,8 @@ class Session:
     async def start(self):
         self.running, self.inp, self.out, self.pending = True, [], np.zeros(0, np.float32), np.zeros(0, np.float32)
         self.t_start = time.time()
+        self.n_in, self.seg_start, self.had_speech, self.silent, self.tasks = 0, 0, False, 0.0, []
+        self.acc = {"segments": [], "speakers": [], "words": [], "transcript": []}
         if ACTIVE.info.get("kind") == "stream":
             res, audio = await ACTIVE.call("start")
             await self.handle_result(res, audio)
@@ -259,6 +306,9 @@ class Session:
     async def feed(self, x: np.ndarray):
         self.inp.append(x)
         if ACTIVE.info.get("kind") != "stream":
+            self.n_in += len(x)
+            if self.mode == "pause":
+                self._track_pause(x)
             return
         self.pending = np.concatenate([self.pending, x])
         step = int(SR * max(0.02, self.push_ms / 1000))
@@ -267,11 +317,53 @@ class Session:
             res, audio = await ACTIVE.call("push", chunk)
             await self.handle_result(res, audio)
 
+    def _track_pause(self, x: np.ndarray):
+        """Energy-based end-of-speech detection in 20 ms frames; on a long enough pause, process the speech so far."""
+        fr = int(0.02 * SR)
+        for i in range(0, len(x) - fr + 1, fr):
+            rms = float(np.sqrt(np.mean(x[i:i + fr] ** 2)) + 1e-9)
+            if 20 * np.log10(rms) > self.silence_db:
+                self.had_speech, self.silent = True, 0.0
+            else:
+                self.silent += 0.02
+        if self.had_speech and self.silent >= self.pause_s:
+            a, b = self.seg_start, self.n_in
+            self.seg_start, self.had_speech, self.silent = b, False, 0.0
+            self.tasks.append(asyncio.create_task(self._process_span(a, b)))
+
+    async def _process_span(self, a: int, b: int, final: bool = False):
+        x = np.concatenate(self.inp)[a:b] if self.inp else np.zeros(0, np.float32)
+        if len(x) < SR // 4:
+            return
+        t0 = a / SR
+        await self.send(type="processing", s=round(t0, 2), e=round(b / SR, 2),
+                        msg=f"pause found: running the model on {t0:.1f}-{b / SR:.1f} s")
+        async with ACTIVE.lock:
+            res, audio = await ACTIVE.call("offline", x)
+        res = shift_times(res, t0)
+        res["t0"] = round(t0, 3)
+        for k in ("segments", "speakers", "words"):
+            self.acc[k] += res.get(k) or []
+        if res.get("transcript"):
+            self.acc["transcript"].append(res["transcript"])
+        res.pop("sources", None)
+        await self.handle_result(res, audio)
+
     async def stop(self):
         if not self.running:
             return
         self.running = False
         x = np.concatenate(self.inp) if self.inp else np.zeros(0, np.float32)
+        if ACTIVE.info.get("kind") != "stream" and self.mode == "pause":
+            if self.seg_start < len(x):
+                self.tasks.append(asyncio.create_task(self._process_span(self.seg_start, len(x))))
+            for t in self.tasks:
+                await t
+            res = {"segments": self.acc["segments"], "speakers": self.acc["speakers"], "words": self.acc["words"],
+                   "transcript": " ".join(self.acc["transcript"]) or None, "mode": "pause"}
+            await self.handle_result({k: v for k, v in res.items() if v}, None, final=True)
+            await self._save(x)
+            return
         if ACTIVE.info.get("kind") == "stream":
             if len(self.pending):
                 res, audio = await ACTIVE.call("push", self.pending)
@@ -286,6 +378,9 @@ class Session:
                 self.out = np.zeros(0, np.float32)
                 res["t0"] = 0.0
         await self.handle_result(res, audio, final=True)
+        await self._save(x)
+
+    async def _save(self, x: np.ndarray):
         sid = uuid.uuid4().hex[:12]
         sf.write(UPLOADS / f"{sid}_in.wav", x, SR)
         if len(self.out):
@@ -326,7 +421,7 @@ async def ws_endpoint(ws: WebSocket):
                     res, _ = await ACTIVE.call("enroll", x)
                     await s.send(type="enrolled", **{k: v for k, v in res.items() if k not in ("ok", "op")})
                 elif op == "start":
-                    s.push_ms = float(m.get("push_ms", 200))
+                    s.configure(m)
                     await s.start()
                     await s.send(type="started")
                 elif op == "stop":
@@ -337,7 +432,7 @@ async def ws_endpoint(ws: WebSocket):
                 elif op == "play_file":  # stream an uploaded file through the model in real time (or as fast as possible)
                     x = load_upload(m["upload_id"])
                     speed = float(m.get("speed", 1.0))  # 1 = real time, 2 = twice as fast, 0 = as fast as possible
-                    s.push_ms = float(m.get("push_ms", 200))
+                    s.configure(m)
 
                     async def play():
                         await s.start()

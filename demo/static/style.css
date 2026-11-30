@@ -57,3 +57,4 @@ td, th { padding: 2px 8px; border-bottom: 1px solid var(--line); text-align: lef
 .opt .help { grid-column: 1 / -1; font-size: 11px; color: var(--muted); margin-top: -4px; }
 .small { font-size: 12px; }
 #options { margin-top: 8px; }
+.sw.proc { background: var(--accent); opacity: .25; }

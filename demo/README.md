@@ -15,27 +15,29 @@ browser ── HTTPS + WebSocket ──► demo/server.py (FastAPI, demo/.venv)
 # local only, then open through an SSH tunnel: ssh -L 8076:127.0.0.1:8076 <server>  ->  http://localhost:8076
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<gpu> demo/run.sh
 
-# HTTPS on the network (the browser mic needs HTTPS or localhost); a token is required
+# HTTPS on the network (the browser mic needs HTTPS or localhost); DEMO_TOKEN is optional
 CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<gpu> \
-DEMO_HOST=0.0.0.0 DEMO_SSL_DIR=/path/with/fullchain.pem+privkey.pem DEMO_TOKEN=<secret> demo/run.sh
-# open https://<host>:8076/?token=<secret> once; a cookie keeps you signed in
+DEMO_HOST=0.0.0.0 DEMO_SSL_DIR=/path/with/fullchain.pem+privkey.pem demo/run.sh
+# with DEMO_TOKEN set, open https://<host>:8076/?token=<secret> once; a cookie keeps you signed in
 ```
 
 | Setting | Default | What it does |
 |---|---|---|
-| `DEMO_HOST` | `127.0.0.1` | listen address (anything else needs `DEMO_TOKEN`) |
+| `DEMO_HOST` | `127.0.0.1` | listen address |
 | `DEMO_PORT` | `8076` | port |
 | `DEMO_SSL_DIR` | – | folder with `fullchain.pem` and `privkey.pem` (read in place) |
-| `DEMO_TOKEN` | – | access token (query `?token=` once, then a cookie) |
+| `DEMO_TOKEN` | – (off) | optional access token (query `?token=` once, then a cookie) |
 | `DEMO_IDLE_MIN` | `15` | unload an unused model after this many minutes (0 = never) |
 
 Each model needs its own `models/<slug>/.venv` (run its `setup.sh`) and an adapter in `demo/adapters/`.
 
 ## Use
-1. **Model**: click a model to load it (GPU or CPU). Its options (latency mode, threshold, precision, …) appear below; change them and press *Apply options* to reload.
-2. **Enrollment**: upload a clip of the user, or record 6 s with the mic.
-3. **Input**: *Start mic* for live audio, or upload a file and press *Live simulation* (fed at 1×/2×/4× speed, as if from a mic) or *Run fast*.
-4. **Settings**: simulation speed, push size, follow window, hear the input and/or the model output live.
+1. **Model**: click a model to load it (GPU or CPU); nothing is loaded before that, and only one model is in memory. Its options (latency mode, threshold, precision, …) appear below; change them and press *Apply options* to reload.
+2. **Input**: *Start mic* for live audio, or upload a file and press *Live simulation* (fed at 1×/2×/4× speed, as if from a mic) or *Run fast*.
+3. **Enrollment**: upload a clip of the user, or record 6 s with the mic (models that need no enrollment, like VADs and enhancers, skip this).
+4. **Settings**: simulation speed, push size, follow window, when offline models run, pause length and silence level, what to hear.
+
+**Pause trigger (offline models).** Offline models can't process audio chunk by chunk. With *offline models run: after each pause*, the server watches the input level in 20 ms frames. When speech is followed by a quiet stretch longer than *pause length* (default 1.5 s; quiet = below *silence* dBFS, default −45), it runs the model on the speech since the last cut, in the background, while audio keeps coming in. Each processed span is shaded on the timeline, and its result appears at the right time. *Stop* processes the last span. With *only at Stop*, the model runs once on the whole recording.
 
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
 

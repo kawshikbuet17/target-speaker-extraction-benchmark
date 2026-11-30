@@ -1,4 +1,5 @@
 "use strict";
+let simAudio = null;
 const $ = (id) => document.getElementById(id);
 const SR = 16000, BIN = 0.02; // waveform bins of 20 ms
 
@@ -6,7 +7,7 @@ const S = {
   models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null,
   ws: null, running: false, mic: null,
   // timeline data
-  inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null,
+  inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [],
   audioIn: 0, lastOutT: 0, startWall: 0, monitorT: 0, actx: null,
 };
 
@@ -134,6 +135,7 @@ function onEvent(ev) {
     case "input": setBins(S.inBins, ev.t0, [ev.peak]); S.audioIn = Math.max(S.audioIn, ev.t0 + 0.04); break;
     case "result": case "final": onResult(ev); break;
     case "saved": onSaved(ev); break;
+    case "processing": S.proc.push([ev.s, ev.e]); log(ev.msg); break;
   }
 }
 
@@ -153,9 +155,12 @@ function onResult(ev) {
   }
   if (ev.step_ms != null) $("mStep").textContent = `${ev.step_ms.toFixed ? ev.step_ms.toFixed(0) : ev.step_ms} ms`;
   if (ev.target_channel != null) $("mTarget").textContent = `ch${ev.target_channel}${ev.drift ? " (not 0)" : ""}`;
+  if (ev.type === "result" && ev.segments) S.segs = (S.segs || []).concat(ev.segments);
+  if (ev.type === "result" && ev.transcript) log(`transcript: ${ev.transcript}`);
   if (ev.type === "final") {
     S.running = false; stopMic(); updateButtons(); $("mState").textContent = "done";
-    S.segs = ev.segments || null;
+    if (simAudio) simAudio.pause();
+    S.segs = ev.segments || S.segs;
     showDetails(ev);
     log(`done${ev.proc_s != null ? ` in ${ev.proc_s} s` : ""}`);
   }
@@ -211,7 +216,7 @@ function playChunk(f32) {
 }
 
 function resetTimeline() {
-  Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
+  Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
 }
@@ -288,6 +293,10 @@ function draw() {
       c.globalAlpha = 1; y += chH;
     }
   }
+  // processed spans (offline models, pause-triggered)
+  c.fillStyle = css("--accent"); c.globalAlpha = 0.10;
+  S.proc.forEach(([s, e]) => { if (e > t0 && s < t1) c.fillRect(X(Math.max(s, t0)), 0, X(Math.min(e, t1)) - X(Math.max(s, t0)), H - 16); });
+  c.globalAlpha = 1;
   // time axis
   c.strokeStyle = css("--line"); c.fillStyle = css("--muted");
   const span = t1 - t0, step = span > 60 ? 10 : span > 20 ? 5 : span > 8 ? 2 : 1;
@@ -323,7 +332,7 @@ $("recEnroll").onclick = async () => {
   } catch (e) { $("recEnroll").disabled = false; log("mic: " + e.message, "err"); }
 };
 $("micStart").onclick = async () => {
-  resetTimeline(); await ensureCtx(); send({ op: "start", push_ms: Number($("pushMs").value) });
+  resetTimeline(); await ensureCtx(); send({ op: "start", ...runSettings() });
   let t = 0;
   try {
     await startMic((f) => {
@@ -339,7 +348,6 @@ $("mixFile").onchange = async (e) => {
   try { const j = await upload(f); S.mixId = j.id; log(`input file uploaded (${j.duration} s)`); updateButtons(); }
   catch (err) { log(err.message, "err"); }
 };
-let simAudio = null;
 $("playLive").onclick = async () => {
   resetTimeline(); await ensureCtx();
   const speed = Number($("speed").value);
@@ -347,8 +355,12 @@ $("playLive").onclick = async () => {
   if ($("hearInput").checked && speed > 0) {
     simAudio = new Audio(`/api/audio/upload/${S.mixId}.wav`); simAudio.playbackRate = speed; simAudio.play().catch(() => {});
   }
-  send({ op: "play_file", upload_id: S.mixId, speed, push_ms: Number($("pushMs").value) });
+  send({ op: "play_file", upload_id: S.mixId, speed, ...runSettings() });
 };
-$("runFast").onclick = () => { resetTimeline(); send({ op: "play_file", upload_id: S.mixId, speed: 0, push_ms: Number($("pushMs").value) }); };
+$("runFast").onclick = () => { resetTimeline(); send({ op: "play_file", upload_id: S.mixId, speed: 0, ...runSettings() }); };
+function runSettings() {
+  return { push_ms: Number($("pushMs").value), process_on: $("processOn").value,
+           pause_s: Number($("pauseS").value), silence_db: Number($("silenceDb").value) };
+}
 
 connect(); loadModels(); requestAnimationFrame(draw);
