@@ -1,278 +1,320 @@
-# Speech basics for this project
+# Speech basics for a customer care voice agent
 
-A guide for engineers who are new to speech processing. It explains the words used in this repo (VAD, embedding, diarization, gate, target speaker extraction, …), how the models work inside, how we measure them, and how to choose one. Each idea links back to models and numbers in this benchmark.
+This guide is for engineers new to speech processing who build or run a **customer care voice agent**: a bot that answers phone calls, listens to the caller, and replies with a synthetic voice. It explains, from the bot's point of view, why the bot sometimes "hears" people who are not the caller, and what the building blocks in this repo (VAD, speaker embedding, diarization, gate, target speaker extraction, TS-ASR) do about it. It also covers how the models work inside, how we measure them, and how to choose one.
 
 You need: basic signals (sampling), basic ML (encoder, loss, softmax), basic linear algebra (vectors, cosine). Nothing else.
 
 ---
 
-## 1. The problem we are solving
+## 1. The voice agent and the "second voice" problem
 
-A voice bot listens to a caller and sends the audio to Whisper (speech-to-text, ASR). In real calls the mic also hears other people: a colleague, a TV, a second caller. Whisper writes down **everything it hears**, so the bot answers words the user never said.
+A typical customer care voice agent:
 
 ```
-          user  ─┐
- colleague      ─┼─► mic ─► [ ??? ] ─► Whisper ─► text ─► bot
-       TV       ─┘
-                       keep only the user's voice
+ caller's phone ──► telephony (SIP / WebRTC, often 8 kHz) ──► voice agent server
+                                                                 │
+   ┌─────────────────────────────────────────────────────────────┘
+   ▼
+ audio in ─► [ VAD / turn detection ] ─► STT (Whisper) ─► LLM (intent, answer) ─► TTS ─► audio out ─► caller
+                 "is the caller done?"     "what did they say?"   "what do we reply?"   "say it"
 ```
 
-The `???` box is what this repo benchmarks. It must:
-1. know **who the user is** (usually from a few seconds of their voice, the *enrollment*),
-2. keep the user's speech and drop the rest,
-3. do it **fast** (live calls) and without breaking the user's words.
+The bot works well in a quiet room. Real callers are rarely in one:
 
-Raw Whisper on our test mixtures: 31.3% word error rate (synthetic) and 26.5% (real Krisp calls); on clean single-speaker audio it is 2.2%. The best boxes bring that back to 5–10%.
-
----
-
-## 2. Audio basics in 5 minutes
-
-| Term | Meaning | In this repo |
+| Situation at the caller's side | What the bot hears | What goes wrong |
 |---|---|---|
-| **Sample rate** | Samples per second. 16 kHz = 16,000 numbers per second of audio. | Everything runs at 16 kHz. Some models are trained at 8 kHz (phone band) and lose everything above 4 kHz. |
-| **Frame** | A short slice of audio, usually 10–40 ms, the unit a model looks at. | VADs work on 16–32 ms frames. |
-| **STFT / spectrogram** | Cut audio into overlapping frames and take an FFT of each: a picture of *frequency over time*. | Most separation models work on it. |
-| **Mel features / fbank** | A spectrogram squashed to ~80 bands spaced like human hearing. Cheaper, standard input for speaker and ASR models. | Embedding models, Sortformer, Whisper. |
-| **Mask** | A 0–1 weight per time-frequency cell: "keep this much of this cell". Multiply the mixture's spectrogram by the mask, then invert it back to audio. | How most extractors produce output. |
-| **dBFS** | Loudness relative to the maximum (0 dBFS = full scale). Speech is around −20 to −30, silence below −50. | The demo's pause trigger uses −45 dBFS as "silent". |
+| Family member talking nearby ("ask them about the refund!") | Two voices | STT writes both; the LLM answers a question the caller never asked |
+| TV / radio in the background | Speech that isn't a person in the room | Random words in the transcript; the bot thinks the caller is still talking |
+| Call from an open office or a shop | Colleagues, customers | The bot never sees "end of turn" and doesn't reply |
+| Speakerphone with two people (e.g. a husband and wife on one account) | Two real participants | You may *want* both, but need to know who said what |
+| Caller in a car / street | Noise, other voices | Wrong words, false barge-in |
+| The bot's own TTS voice leaking back (echo) | The bot's own words | The bot interrupts itself or transcribes its own speech |
+
+The fix is a box in front of STT that **keeps the caller and drops other voices**:
 
 ```
-waveform ─► frames (25 ms, step 10 ms) ─► FFT per frame ─► spectrogram ─► mel bands ─► model
+ audio in ─► [ keep only the caller ] ─► VAD / turn detection ─► STT ─► LLM ─► TTS
+```
+
+What a second voice costs, measured in this repo (Whisper large-v3-turbo on our test set):
+- Clean single-speaker audio: **2.2%** word error rate (WER).
+- Mixtures with 1–2 other voices: **31.3%** WER; real Krisp calls (work, call center, phone): **26.5%**, with **42 background words per minute** leaking into the transcript.
+- With the best boxes in front: **5–10%** WER and under 1 leaked word per minute.
+
+---
+
+## 2. Audio basics for phone calls
+
+| Term | Meaning | Voice agent note |
+|---|---|---|
+| **Sample rate** | Samples per second. 16 kHz = 16,000 numbers per second. | Phone lines (PSTN, Twilio media streams) are usually **8 kHz** and only carry up to 4 kHz. WebRTC / app calls are 16–48 kHz. Most models here expect 16 kHz; upsampling 8 kHz phone audio to 16 kHz works but doesn't add back the missing band. Not tested on real 8 kHz calls in this repo. |
+| **Codec** | How audio is compressed on the line (G.711, Opus, …). | Lossy codecs and packet loss blur voices; test with real call audio. |
+| **Frame** | A short slice of audio, 10–40 ms, the unit a model looks at. | Telephony sends audio in 20 ms packets, so 20–40 ms models fit naturally. |
+| **Spectrogram / mel features** | Audio as frequency over time; mel = ~80 bands spaced like human hearing. | The standard input for STT, VAD and speaker models. |
+| **Mask** | A 0–1 weight per time-frequency cell: how much to keep. | How most voice-isolation models produce clean audio. |
+| **dBFS** | Loudness relative to full scale; speech about −20 to −30, silence below −50. | The demo's pause trigger uses −45 dBFS as "quiet". |
+| **AEC** (acoustic echo cancellation) | Removes the bot's own TTS voice from the incoming audio. | Needed for **barge-in** (the caller interrupting the bot). Usually done by the phone or the media server, not by the models here. |
+
+```
+caller audio (8/16 kHz) ─► frames (20 ms) ─► FFT ─► spectrogram ─► mel bands ─► model
 ```
 
 ---
 
-## 3. The building blocks
+## 3. The building blocks, from the bot's point of view
 
-### 3.1 VAD: Voice Activity Detection
-**Question:** "Is anyone speaking in this frame?" Output: a probability per frame (0…1), then a threshold (e.g. 0.5) turns it into speech/no-speech segments.
+### 3.1 VAD and turn detection: "is the caller speaking? are they done?"
+A **VAD** (voice activity detector) gives a speech probability per frame (0…1); a threshold turns it into speech / silence. The voice agent uses it for:
+- **End of turn:** after the caller stops for ~0.5–1 s, send the turn to STT/LLM.
+- **Barge-in:** the caller starts speaking while the bot talks, so stop the TTS.
 
-- Tiny and fast (TEN-VAD 75K params, Silero 0.25M; both run on CPU at <1 ms per frame).
-- **Does not know who is speaking.** A VAD alone can't remove a second speaker.
-- Use: cut silence before ASR, start/stop recording, find pauses.
+A VAD **doesn't know who is speaking**. A TV or a colleague also counts as speech, so the bot never sees end-of-turn, or barges in on itself. VADs are tiny (TEN-VAD 75K params, Silero 0.25M) and run on CPU in under 1 ms per frame.
 
-Rows: Silero VAD, TEN-VAD, FireRedVAD, pyannote segmentation-3.0 (as VAD).
+Rows: Silero VAD, TEN-VAD, FireRedVAD, pyannote segmentation-3.0.
 
-### 3.2 Speaker embedding (voiceprint)
-**Question:** "What does this voice sound like?" A network turns a speech segment (1–10 s) into a fixed vector (192–512 numbers) called an **embedding** (older names: *x-vector*, *d-vector*). The same person gives nearby vectors; different people give distant ones.
-
-```
-segment ─► fbank ─► CNN/TDNN encoder ─► pooling over time ─► 192-d vector  e
-enrollment ──────────────────────────────────────────────►            e_ref
-similarity = cosine(e, e_ref)   (1.0 = same direction, 0 = unrelated)
-```
-
-- **Training:** classify thousands of speakers (VoxCeleb has ~7,000) with a margin loss (AAM-softmax). After training, drop the classifier and keep the vector before it.
-- **Verification:** "same speaker?" = cosine above a threshold.
-- **EER** (equal error rate): the threshold where false accepts = false rejects. Lower is better. **minDCF**: cost when false accepts are much worse than misses.
-- Weak spots: very short segments (<1 s), overlap (two voices in one segment), and a different mic or channel than the enrollment.
-
-Rows: CAM++, ERes2Net, WeSpeaker ResNet34 / SimAM, ECAPA-TDNN, TitaNet-L (best hard-set EER here: 2.3%), ReDimNet2, ECAPA2.
-
-### 3.3 Speaker verification gate (VAD + embedding)
-The simplest target-speaker system: a VAD finds speech, each speech block is embedded and compared with the enrollment, and blocks above the threshold pass to ASR.
+### 3.2 Speaker embedding (voiceprint): "does this sound like the caller?"
+A network turns 1–10 s of speech into a fixed vector of 192–512 numbers, the **embedding** (also called a voiceprint, x-vector or d-vector). The same person gives nearby vectors.
 
 ```
-mic ─► VAD ─► speech blocks ─► embed ─► cosine vs enrollment ≥ τ ? ─► pass / drop ─► Whisper
+segment ─► fbank ─► CNN/TDNN encoder ─► pooling over time ─► 192-d vector e
+caller enrollment ────────────────────────────────────────► e_ref
+similarity = cosine(e, e_ref)      1.0 = same voice direction, ~0 = unrelated
 ```
 
-- Cheap and easy to understand.
-- Fails on **overlap**: a block containing both people gets one score for both.
-- Needs blocks of ~1 s, so it adds about 1 s of delay.
+- **Training:** classify thousands of speakers (VoxCeleb) with a margin loss (AAM-softmax). Afterwards drop the classifier and keep the vector before it.
+- **Verification:** "is this the caller?" = cosine above a threshold. **EER** = error rate at the threshold where false accepts equal false rejects (lower is better).
+- **In customer care** the same tech also does **voice biometrics**, i.e. "verify the caller is the account owner". That is a different (and regulated) use; here we only need "same person as earlier in this call".
+- Weak spots: very short segments (<1 s), two voices in one segment, different mic/line than the enrollment.
+
+Rows: TitaNet-L (best hard-set EER here: 2.3%), CAM++, ERes2Net, WeSpeaker ResNet34 / SimAM, ECAPA-TDNN, ReDimNet2, ECAPA2.
+
+### 3.3 Where does the caller's enrollment come from?
+Target-speaker methods need a few seconds of the **caller's** voice. A customer care bot usually has no voice profile in advance, so:
+
+| Option | How | Trade-off |
+|---|---|---|
+| **Self-enrollment from the call** | Use the caller's first answer after the greeting ("Hi, I'm calling about my bill…"), 3–6 s. | Easy, no setup. Fails if someone else speaks first or talks over that answer. |
+| **Rolling enrollment** | Keep updating the voiceprint from confident caller segments. | Robust to voice/mic changes; risk of slowly drifting to the wrong voice. |
+| **Stored profile** | A voiceprint from earlier calls or an app, like Teams voice profiles (§8). | Best quality; needs consent and storage of biometric data. |
+| **No enrollment** | "Dominant / nearest voice" isolation, or diarize everyone and pick the main speaker. | Works from the first word, but may pick the wrong person when the background voice is louder. |
+
+Privacy note: a stored voiceprint is biometric data in many jurisdictions (e.g. a special category under GDPR, and the Illinois BIPA law in the US). An in-call enrollment that's thrown away after the call is much easier to justify than a stored profile. Check with your legal team.
+
+### 3.4 Verification gate (VAD + embedding): the simplest fix
+```
+audio ─► VAD ─► speech blocks (~1 s) ─► embed ─► cosine vs caller ≥ τ ? ─► pass to STT / drop
+```
+- Cheap, easy to explain, runs on CPU.
+- Fails on **overlap**: when the caller and a background voice talk at the same time, one block gets one score.
+- Adds about 1 s of delay (it needs a block to score).
 
 Row: "VAD + speaker-verification gate (DIY)". In the demo, any embedding model shows this as a live "similarity to enrollment" curve.
 
-### 3.4 Speaker diarization: "who spoke when"
-**Question:** "Split the recording into speakers: A from 0–3 s, B from 2.5–6 s, …" Diarization doesn't know *names*; it only says speaker 1, speaker 2.
+### 3.5 Speaker diarization: "who spoke when"
+Diarization splits audio into anonymous speakers: spk0 from 0–3 s, spk1 from 2.5–6 s. For a voice agent it answers "which parts are the caller?" and, on speakerphone calls, "who asked what?".
 
-**Classic pipeline (clustering):**
+**Classic (clustering) pipeline:**
 ```
-audio ─► segmentation (who-is-active per frame, short windows)
-      ─► embeddings for each local speaker
-      ─► clustering (group embeddings of the same voice: AHC / spectral / VBx)
-      ─► timeline: [(0.0, 3.1, spk0), (2.5, 6.0, spk1), ...]
+audio ─► segmentation (who is active per frame, short windows)
+      ─► embedding per local speaker ─► clustering (AHC / spectral / VBx) ─► timeline
 ```
-Examples: pyannote 3.1 / community-1, NeMo cascaded (TitaNet + MSDD), 3D-Speaker, sherpa-onnx, Senko, DiariZen. Clustering needs the whole file (or a long buffer), so these are **offline**.
+Needs the whole recording or a long buffer, so it's **offline**: good for post-call analytics, QA and call summaries, too slow for live turns. Examples: pyannote 3.1 / community-1, NeMo cascaded (TitaNet + MSDD), DiariZen, 3D-Speaker, sherpa-onnx, Senko.
 
-**End-to-end neural diarization (EEND):** one network outputs, per frame, a probability for each of N speaker slots, including overlap. The hard part is the **permutation problem**: which slot is which speaker? EEND models solve it with special training (permutation-invariant loss).
+**End-to-end streaming diarization (EEND / Sortformer):** one network outputs, per frame, a probability for each speaker slot, including overlap. **Sortformer** (NVIDIA; Nemotron 3 Diarization, Streaming Sortformer v2.1) orders slots by **arrival time**: the first voice heard goes to slot 0. A **speaker cache** keeps identities stable over a long call.
 
-**Sortformer** (NVIDIA; Nemotron 3 Diarization, Streaming Sortformer v2.1 and the 8-speaker fine-tunes) orders slots by **arrival time**: the first person to speak goes to slot 0. In streaming mode it keeps a **speaker cache** (summary of each speaker so far) plus a **FIFO** of recent frames, so identities stay stable over a long call.
-
-**Turning diarization into a target-speaker gate (this repo's trick):**
-- **Enrollment pick** (offline diarizers): diarize, embed each speaker, keep the one closest to the enrollment.
-- **Enrollment prefeed** (streaming diarizers): play the enrollment clip *first*, then the live audio. Thanks to arrival order, the user lands on slot 0; that slot's activity is the gate. We measured that the user stayed on slot 0 in 34/34 files with Nemotron 3.
-
+**The trick that makes it a caller gate: enrollment prefeed.** Play the caller's enrollment into the diarizer first, then the live call. The caller arrives first, so the caller is slot 0, and slot 0's activity is the gate:
 ```
-[ enrollment 4 s ][ 0.3 s silence ][ live call ... ] ─► Sortformer ─► slot 0 = user ─► gate
+[ caller's first answer 4 s ][ 0.3 s silence ][ live call ... ] ─► Sortformer ─► slot 0 = caller ─► gate ─► STT
 ```
+Measured here: with Nemotron 3 the caller stayed on slot 0 in 34/34 test files, and WER dropped to 5.6% on real Krisp calls.
 
-### 3.5 Gate vs extraction: two ways to "keep the user"
+**Speakerphone with two real participants:** use "diarize all speakers" (no enrollment) and tag each transcript word with a speaker, like Soniox does (§8). The demo shows this live.
+
+### 3.6 Gate vs extraction: two ways to keep the caller
 | | **Gate** | **Extraction** |
 |---|---|---|
-| What it does | Decides *when* the user is talking; passes the original audio in those moments, silence otherwise. | Rebuilds the user's voice *at every moment*, even under another voice. |
-| Overlap (both talk at once) | Passes both voices (can't separate). | Can keep only the user's voice. |
-| Risk | Cuts the user's words at the edges or in overlap. | Distorts the voice, removes words, or (generative models) invents sounds. |
-| Typical models | VAD + verification, diarizers (Nemotron 3, pyannote, DiariZen) | VoxLock, REAL-TSE, WeSep, USEF, SpeakerBeam |
+| Idea | Pass the original audio only *while the caller talks*. | Rebuild the caller's voice *at every moment*, even under another voice. |
+| Background voice while the caller is silent | Removed | Removed |
+| Background voice **while the caller talks** (overlap) | Passes through | Removed (if the model is good) |
+| Risk | Clips the first/last word of a turn. | Distorts the voice or deletes words; generative models can invent words. |
+| Latency | Streaming diarizer: 0.3–1 s | Causal extractor: 30–70 ms |
+| Examples here | Nemotron 3, Sortformer, VAD + verification, pyannote | VoxLock, REAL-TSE, WeSep, USEF |
 
-Whisper is robust to small gaps but sensitive to a second voice, so both styles help. The benchmark shows which one wins on which data.
+For a customer care bot most background speech happens *between* the caller's sentences (a family member reacting, a TV), so a good gate already removes most of it. Extraction wins when people talk over the caller.
 
-### 3.6 Speech separation (and "separate + pick")
-**Question:** "Split a mixture into N clean tracks, one per speaker." No enrollment: the model doesn't know which track is the user, so you **pick** the track closest to the enrollment with an embedding model. The permutation problem appears again: the training loss tries every track-to-speaker assignment and keeps the best (PIT, permutation-invariant training).
-
-Rows: TIGER, pyannote speech-separation-ami (joint diarization + separation).
-
-### 3.7 Target speaker extraction (TSE)
-**Question:** "Given the enrollment, output only that person's voice." It's separation *conditioned* on who you want, so there's no picking step.
-
+### 3.7 Target speaker extraction (TSE): "the caller's voice only"
+Separation conditioned on the caller's enrollment:
 ```
-mixture ─► encoder ──────────────┐
-                                  ├─► fuse (multiply / concat / attention) ─► separator blocks ─► mask ─► decoder ─► user's voice
-enrollment ─► speaker encoder ─► cue ┘
+call audio ─► encoder ──────────────────┐
+                                         ├─► fuse ─► separator blocks ─► mask ─► decoder ─► caller-only audio ─► STT
+caller enrollment ─► speaker encoder ─► cue ┘
 ```
-
-- **Speaker cue:** an embedding (SpeakerBeam, WeSep spk_emb), a time-frequency map of the enrollment (REAL-TSE *tfmap*), or attention between enrollment and mixture frames (USEF).
+- **Speaker cue:** an embedding (SpeakerBeam, WeSep), a time-frequency map of the enrollment (REAL-TSE *tfmap*), or attention between the enrollment and the call (USEF).
 - **Separator:** Conv-TasNet / SpEx+ (time-domain convolutions), BSRNN (band-split RNN), TF-GridNet (time-frequency attention).
-- **Causal vs non-causal:** a *causal* model only looks at the past (plus a tiny lookahead), so it can stream. Non-causal models see the whole file and are usually better but offline.
-- **Training data matters most:** models trained only on clean read speech (WSJ0-2mix) failed on our real calls (ClearerVoice SpEx+, Krisp WER 88%; TD-SpeakerBeam). Models trained on varied data held up (REAL-TSE tfmap: Krisp 7.7%; VoxLock: 9.6%).
-- **Generative TSE** (SoloSpeech, SAM-Audio, AuK) synthesizes a new waveform. It can sound clean but may *hallucinate* sounds that Whisper then transcribes, and it is slow.
+- **Causal** (only past audio plus a tiny lookahead) means it can stream at 20–40 ms per chunk, which suits a live bot. Non-causal models are often better but need the whole utterance.
+- **Training data decides everything.** Models trained only on clean read speech (WSJ0-2mix) collapsed on our real calls (ClearerVoice SpEx+: Krisp WER 88%). Models trained on varied, real-like data held up (REAL-TSE tfmap: 7.7%; VoxLock: 9.6%).
+- **Generative TSE** (SoloSpeech, SAM-Audio, AuK) synthesizes new audio. It can **invent words**, which is dangerous in customer care (account numbers, amounts), and it is slow.
 
 Rows: VoxLock, REAL-TSE causal, WeSep, USEF-TSE, TD-SpeakerBeam, ClearerVoice, SoloSpeech, SAM-Audio.
 
-### 3.8 Speech enhancement / noise suppression
-Removes **noise** (fans, traffic, keyboard), not other people. Some "voice isolation" products also suppress background voices without any enrollment, by keeping the dominant near-field voice. Rows: DeepFilterNet3 (noise only), Hush (no enrollment; Krisp leakage 1.5 words/min, but it hurt the synthetic set).
+### 3.8 Noise suppression vs voice isolation
+- **Noise suppression** removes non-speech noise (traffic, fans, keyboards). Example: DeepFilterNet3. It does **not** remove other voices.
+- **Voice isolation without enrollment** keeps the dominant near-field voice and also suppresses background voices. Example: Hush (Krisp leakage 1.5 words/min, but it hurt our overlap set). It's useful from the first word, before an enrollment exists.
 
 ### 3.9 Target-speaker ASR (TS-ASR)
-Skip the audio step: an ASR model takes the mixture plus a hint about the target speaker and writes only their words.
-- **DiCoW / SE-DiCoW:** Whisper with extra layers that read a per-frame mask (silence / target / non-target / overlap) from a diarizer.
-- **Multitalker Parakeet:** one ASR instance per speaker, guided by Sortformer's speaker activity.
-- **WhisperX:** transcribe first, diarize, then assign each word to a speaker.
+Instead of cleaning audio, the STT model itself takes the call plus a hint about the caller and writes only the caller's words.
+- **DiCoW / SE-DiCoW:** Whisper conditioned on per-frame "silence / caller / other / overlap" masks from a diarizer.
+- **Multitalker Parakeet:** one ASR instance per speaker, driven by Sortformer, giving speaker-tagged streaming text.
+- **WhisperX:** transcribe, diarize, then assign each word to a speaker.
 
-These replace Whisper rather than sitting in front of it, which matters if Whisper is already fixed in production.
-
----
-
-## 4. Streaming words: latency and real time
-
-| Term | Meaning |
-|---|---|
-| **Chunk** | How much new audio the model processes per step (e.g. 40 ms for VoxLock, 720 ms for Nemotron "low"). |
-| **Lookahead / right context** | Future audio the model waits for before deciding about a frame. |
-| **Algorithmic latency** | Delay built into the design = chunk + lookahead (VoxLock 64 ms; Nemotron low 1.04 s, ultra_low 0.32 s). It doesn't depend on hardware. |
-| **Compute per chunk** | Time to process one chunk on a given machine. **Real time** means it is shorter than the chunk itself. |
-| **First-output latency** | From the first audio to the first output = algorithmic latency + compute. |
-| **RTF** (real-time factor) | Processing time ÷ audio length. 0.1 = 10× faster than real time. **RTFx** = 1/RTF. |
-| **Offline** | Needs the whole recording (clustering diarizers, non-causal extractors). Usable as a second pass, or on pauses (the demo's pause trigger). |
-
-Rule of thumb for a voice bot: front ends under ~100 ms feel instant. 0.3–1 s is fine if the bot waits for the user to finish anyway (end-of-turn detection usually waits ~0.5–1 s).
+These **replace** your STT. Choose them only if you're free to change it; otherwise put a gate or extractor in front of the STT you have.
 
 ---
 
-## 5. How we measure (and what the numbers mean)
+## 4. Latency: the voice agent's budget
 
-| Metric | Used for | Meaning |
+A caller expects a reply within about a second of finishing a sentence. Every box adds to that:
+
+```
+caller stops ─► end-of-turn wait (VAD) ─► STT final ─► LLM first token ─► TTS first audio ─► caller hears reply
+                ~0.5–0.8 s                 ~0.1–0.3 s    ~0.2–0.5 s           ~0.1–0.2 s
+                (typical ranges, depend on your stack; not measured here)
+```
+
+The "keep the caller" box adds its **algorithmic latency** to the STT input:
+
+| Term | Meaning | Examples |
 |---|---|---|
-| **WER** (word error rate) | everything | (substitutions + deletions + insertions) ÷ reference words, after the same Whisper (large-v3-turbo, fixed settings) reads the processed audio. Lower is better. We also report the **median per file**, because one bad file can dominate the total. |
-| **Leaked words / min** | Krisp calls | Words Whisper writes while *only the background person* is talking. Measures how much of the other voice gets through. |
-| **SI-SDR / SI-SDRi** | extractors | Scale-invariant signal-to-distortion ratio of the output against the clean target, in dB. *i* = improvement over the mixture. +8 dB is a big gain; negative means worse than doing nothing. |
-| **Frame F1** | gates | Precision / recall of "user active" frames against the truth. |
-| **EER / minDCF** | embeddings | See §3.2. |
-| **Channel-0 drift** | streaming diarizers with prefeed | How often the user did *not* land on slot 0. |
+| **Chunk** | New audio processed per step | VoxLock 40 ms; Nemotron "low" 720 ms |
+| **Lookahead** | Future audio waited for | Nemotron low 320 ms |
+| **Algorithmic latency** | Chunk + lookahead (fixed by design) | VoxLock 64 ms; REAL-TSE 32 ms; Nemotron low 1.04 s, ultra_low 0.32 s |
+| **Compute per chunk** | Processing time per chunk on your machine; **real time** = less than the chunk length | Nemotron low: ~150 ms per 720 ms on our (throttled) T4 |
+| **RTF / RTFx** | Processing time ÷ audio time / its inverse | RTF 0.05 = 20× faster than real time |
+| **Offline** | Needs the whole recording | Clustering diarizers: post-call analytics only, or run on each pause |
 
-Test data: 24 synthetic LibriSpeech mixtures (clean read speech, 1–2 interferers, controlled loudness) and 10 real Krisp calls (work, call center, phone). Synthetic data tells you about overlap; Krisp tells you about real life. A model must do well on **both**.
-
----
-
-## 6. Common failure modes (seen in this benchmark)
-
-- **Domain mismatch:** a model trained on one kind of data (clean, 8 kHz, Mandarin, Korean, meetings) breaks on another. Always test on audio like yours.
-- **Overlap:** gates pass both voices; extractors may drop the user's words.
-- **Short or mismatched enrollment:** 2 s from another mic is much worse than 6 s from the call itself.
-- **Slot or identity drift:** a streaming diarizer moves the user to another slot mid-call (we saw this with two 8-speaker fine-tunes).
-- **Too-similar voices:** two speakers with nearly equal similarity to the enrollment, so the pick goes wrong.
-- **Hallucination:** Whisper writes text on silence or noise; generative extractors make it worse.
-- **Speed on the real machine:** our T4 throttles itself when hot (300 MHz instead of 1,590 MHz). Always time on the deployment hardware.
+Practical reading:
+- **Under ~100 ms** (VoxLock, REAL-TSE): invisible to the caller and safe for barge-in.
+- **0.3–1 s** (streaming diarizers): fine if it overlaps with the end-of-turn wait, which the bot spends waiting anyway. Tune the end-of-turn timer together with it.
+- **Offline**: use for call summaries, QA scoring and agent coaching, not live turns.
 
 ---
 
-## 7. How to choose a model
+## 5. How we measure (what the numbers mean for a bot)
 
-### Step 1: answer five questions
+| Metric | Meaning | Why the bot cares |
+|---|---|---|
+| **WER** | Wrong, missing and extra words ÷ reference words, after the same Whisper reads the audio. Also reported per file (median). | Directly drives intent and slot errors (wrong order number, wrong product). |
+| **Leaked words / min** | Words written while **only the background person** talks (Krisp calls). | The "answering the TV" problem: lower is better, close to 0 is the goal. |
+| **SI-SDR / SI-SDRi** | Separation quality in dB vs the clean caller (improvement over the raw call). | Higher means cleaner audio; negative means the model made it worse. |
+| **Frame F1** | Precision / recall of "caller active" frames. | Low recall = clipped words; low precision = background passes. |
+| **EER / minDCF** | Voiceprint error rates. | Quality of the "is this the caller?" decision. |
+| **Channel-0 drift** | How often the caller did *not* land on slot 0 (prefeed). | Drift means the bot follows the wrong person. |
+
+Test data: 24 synthetic LibriSpeech mixtures (controlled overlap) and 10 real **Krisp** calls (work, call center, phone scenarios). For a voice agent, **Krisp numbers matter most**; the synthetic set shows overlap behavior.
+
+---
+
+## 6. Failure modes to expect in production
+
+- **Domain mismatch:** clean-speech, 8 kHz-WSJ, Mandarin- or Korean-trained models broke on our calls. Test on your own call recordings, in your callers' languages and accents.
+- **Bad self-enrollment:** someone else answered the greeting, or 2 s of noisy speech. Use a confidence check, or fall back to "no enrollment" mode.
+- **Overlap:** gates pass the background voice during the caller's speech; extractors may drop the caller's words.
+- **Similar voices** (family members): the pick between two speakers can be close; prefer models with good EER and longer enrollments.
+- **Identity drift on long calls:** two 8-speaker Sortformer fine-tunes moved the caller to another slot mid-call. Check the caller's slot during the call, not only at the start.
+- **Hallucination:** Whisper writes text on silence or noise; generative extractors make it worse. Risky for numbers and names.
+- **Echo of the bot's own voice:** without AEC, the bot's TTS becomes a "background speaker".
+- **Speed on the real hardware:** our T4 throttles itself when hot. Time on your deployment machines, with your number of concurrent calls.
+
+---
+
+## 7. How to choose for a customer care voice agent
+
+### Step 1: answer six questions
 ```
-1. Do you have an enrollment (a few seconds of the user's voice)?
-      no  ─► enhancement / "dominant voice" isolation, or diarize-all + pick the main speaker
-      yes ─► gate, extractor or TS-ASR
-2. Latency budget?        < 100 ms ─► causal extractor (VoxLock, REAL-TSE causal)
-                          ~1 s     ─► streaming diarizer gate (Nemotron 3, Sortformer)
-                          offline  ─► clustering diarizer / non-causal extractor / TS-ASR
-3. Hardware?              CPU only ─► VoxLock int8, sherpa-onnx, small VADs/embeddings
-                          GPU      ─► everything else
-4. Can you replace the ASR?  no  ─► front end (gate / extractor) in front of Whisper
-                              yes ─► TS-ASR (DiCoW, multitalker Parakeet) is an option
-5. License?               check commercial use: CC BY-NC (DiariZen, USEF, ECAPA2, SoloSpeech) = not for products
+1. Do you get the caller's voice before you need it?
+     yes (first answer / stored profile) ─► target-speaker gate or extractor
+     no                                  ─► voice isolation without enrollment first, then switch on enrollment
+2. Live turns or post-call?   live ─► streaming gate or causal extractor;   post-call ─► offline diarizer / TS-ASR
+3. Latency you can add?       < 100 ms ─► causal extractor (VoxLock, REAL-TSE)
+                              0.3–1 s  ─► streaming diarizer gate (Nemotron 3)
+4. Hardware per call?         CPU ─► VoxLock int8, sherpa-onnx, VAD + verification;   GPU ─► everything else
+5. Can you change the STT?    no ─► gate / extractor in front;   yes ─► TS-ASR is an option
+6. License for a commercial product?  avoid CC BY-NC weights (DiariZen, USEF, ECAPA2, SoloSpeech)
 ```
 
-### Step 2: shortlist from this benchmark (Krisp = real calls)
-| Need | First pick | Why | Watch out |
+### Step 2: shortlist from this benchmark
+| Voice agent need | First pick | Result here | Watch out |
 |---|---|---|---|
-| Live gate in front of Whisper, GPU | **Nemotron 3 Diarization** + enrollment prefeed | Best streaming result: synthetic 10.7%, Krisp 5.6%, user on slot 0 in 34/34 files | 1.04 s latency (0.32 s mode exists); needs a GPU |
-| Lowest latency, keep only the user's voice | **REAL-TSE tfmap_context_causal_100** | Krisp 7.7%, causal, 32 ms; Apache-2.0 | No streaming loop in the repo yet (VoxLock is one) |
-| CPU-only product | **VoxLock int8** | Krisp 9.6%, 64 ms, ONNX on CPU | Needs ~4 threads on our old Xeon to keep up |
-| Best accuracy, offline second pass | **DiariZen-Large** gate | Krisp 5.7% | Non-commercial weights; 13.5 GB GPU |
-| Heavy overlap | **Sortformer v2.1** gate | Best synthetic WER of all (7.3%) | Weaker on Krisp (10.1%) |
-| Building your own gate | **TitaNet-L** embeddings + a VAD | Best hard-set EER (2.3%), CC-BY-4.0 | Gate can't handle overlap |
+| Live gate in front of Whisper (GPU) | **Nemotron 3 Diarization** + prefeed of the caller's first answer | Krisp WER 5.6%, synthetic 10.7%, caller on slot 0 in 34/34 | 1.04 s latency (0.32 s mode); GPU per stream |
+| Lowest added latency, caller-only audio | **REAL-TSE tfmap_context_causal_100** | Krisp 7.7%, 32 ms, Apache-2.0 | Needs a streaming loop for production |
+| CPU-only deployment | **VoxLock int8** | Krisp 9.6%, 64 ms; ships Pipecat / LiveKit plugins and an 8 kHz path (per its card) | ~4 CPU threads per call on our old Xeon |
+| Speakerphone with 2+ participants | **Nemotron 3** in "diarize all" mode + transcript word tagging | Same model, no enrollment | Speaker labels are anonymous (spk0, spk1) |
+| Post-call transcripts and QA | **DiariZen-Large** or **NeMo cascaded** gate | Krisp 5.7% / 6.1% | DiariZen is non-commercial; both offline |
+| DIY gate with a voiceprint | **TitaNet-L** + a VAD | Best hard EER (2.3%) | Can't separate overlap |
+| No enrollment yet (start of call) | **Hush** voice isolation | 1.5 leaked words/min on Krisp | Hurt overlap audio in our tests |
 
-### Step 3: verify on your own audio
-Use the demo (`demo/README.md`): record an enrollment, talk with a colleague, and compare the top 3 with the live transcript on. Then run the benchmark on 20–50 of your own calls.
+A common pattern that combines them:
+```
+call start ─► no-enrollment isolation (first 1–2 turns)
+           ─► caller's first answer becomes the enrollment
+           ─► target-speaker gate / extractor for the rest of the call
+post-call  ─► offline diarization + full transcript for QA and summaries
+```
+
+### Step 3: prove it on your calls
+1. Collect 20–50 real calls (with consent), each with a few seconds of the caller alone and a reference transcript.
+2. Try the top 3 in the demo (`demo/README.md`): record an enrollment, talk with a colleague, and watch the live transcript.
+3. Run this benchmark on your calls and compare WER, leaked words and latency against no box at all.
 
 ---
 
 ## 8. How companies use these ideas
 
-Public examples of the same building blocks in products (from vendor docs and papers; implementation details are not public and not verified here):
+Public examples of the same building blocks (from vendor docs and papers; internal details are not public and not verified here):
 
-| Company / product | What it does | Building block | Source |
-|---|---|---|---|
-| **Microsoft Teams: voice isolation** | Keeps your voice and removes other voices and noise in calls. You record a short voice profile (≈30 s, stored on your device). | Personalized speech enhancement = target speaker extraction with an enrollment | [Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/voice-isolation), [Teams blog](https://techcommunity.microsoft.com/blog/microsoftteamssupport/teams-meetings-voice-isolation-help-your-voice-stand-out/4524496) |
-| **Google: VoiceFilter-Lite** | On-device model that keeps only the enrolled user's speech before streaming speech recognition; 2.2 MB, 25% WER gain on overlapping speech (paper). | Speaker-conditioned separation on ASR features, using a d-vector | [Google Research blog](https://research.google/blog/improving-on-device-speech-recognition-with-voicefilter-lite/), [arXiv 2009.04323](https://arxiv.org/pdf/2009.04323) |
-| **Krisp: background voice cancellation / Voice Isolation** | Removes voices of other people in the room on calls; a Voice Isolation API sits in front of speech-to-text for voice agents. | Voice isolation (dominant / target voice); Krisp also published the benchmark set we use | [Krisp (archived product page)](https://webcf.waybackmachine.org/web/20230323214851/https://krisp.ai), [third-party review](https://apidog.com/blog/krisp-voice-isolation-review-fixing-the-second-voice-problem-in-voice-ai-agents/) |
-| **Amazon Alexa: Voice ID / voice profiles** | Recognises household members after reading ~10 phrases; personalises answers and limits purchases. | Speaker verification / identification with embeddings | [Alexa developer blog](https://developer.amazon.com/en-US/blogs/alexa/alexa-skills-kit/2019/10/recognize-voices-and-personalize-your-skills), [TechRadar](https://techradar.com/news/amazons-alexa-can-now-recognize-individual-voices-and-users) |
-| **Soniox: speech-to-text with diarization** | Real-time transcription where every token carries a speaker label (the style the demo copies). | Streaming ASR + streaming diarization | [Soniox docs](https://soniox.com/docs/stt/concepts/speaker-diarization) |
-| **pyannoteAI** | Hosted diarization API (Precision-2), built by the authors of the open-source pyannote models we benchmark. | Clustering diarization | [pyannoteAI models](https://www.pyannote.ai/md/models) |
-| **NVIDIA: NeMo** | Open-source toolkit with Sortformer, TitaNet and MSDD, the models behind several rows here. | Diarization, embeddings, TS-ASR | [Nemotron 3 Diarization card](https://huggingface.co/nvidia/Nemotron-3-Diarization) |
+| Company / product | What it does | Building block | Relevance to a customer care bot | Source |
+|---|---|---|---|---|
+| **Krisp: background voice cancellation / Voice Isolation** | Removes other people's voices around the speaker on calls; its Voice Isolation API sits in front of speech-to-text for voice agents. | Voice isolation (target / dominant voice) | Exactly our problem; Krisp also published the call benchmark used here | [Krisp (archived product page)](https://webcf.waybackmachine.org/web/20230323214851/https://krisp.ai), [third-party review](https://apidog.com/blog/krisp-voice-isolation-review-fixing-the-second-voice-problem-in-voice-ai-agents/) |
+| **Microsoft Teams: voice isolation** | Keeps the user's voice, removes other voices and noise, using a ~30 s voice profile stored on the device. | Personalized speech enhancement = TSE with enrollment | Shows the stored-profile option and its privacy design | [Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/voice-isolation), [Teams blog](https://techcommunity.microsoft.com/blog/microsoftteamssupport/teams-meetings-voice-isolation-help-your-voice-stand-out/4524496) |
+| **Google: VoiceFilter-Lite** | On-device model keeping only the enrolled user's speech before streaming speech recognition; 2.2 MB, 25% WER gain on overlapping speech (paper). | Speaker-conditioned separation on STT features | Proves the "filter in front of STT" design at small size | [Google Research blog](https://research.google/blog/improving-on-device-speech-recognition-with-voicefilter-lite/), [arXiv 2009.04323](https://arxiv.org/pdf/2009.04323) |
+| **Amazon Alexa: Voice ID / voice profiles** | Recognises household members after reading ~10 phrases; personalises answers and limits purchases. | Speaker verification with embeddings | The voice biometrics side: "who is this caller?" | [Alexa developer blog](https://developer.amazon.com/en-US/blogs/alexa/alexa-skills-kit/2019/10/recognize-voices-and-personalize-your-skills), [TechRadar](https://techradar.com/news/amazons-alexa-can-now-recognize-individual-voices-and-users) |
+| **Soniox: speech-to-text with diarization** | Real-time transcription where every token carries a speaker label; its docs note real-time labels can flip briefly before settling. | Streaming STT + streaming diarization | The speakerphone case; the demo's transcript copies this style | [Soniox docs](https://soniox.com/docs/stt/concepts/speaker-diarization) |
+| **pyannoteAI** | Hosted diarization API (Precision-2) from the authors of the open pyannote models benchmarked here. | Clustering diarization | Post-call transcripts, QA, analytics | [pyannoteAI models](https://www.pyannote.ai/md/models) |
+| **NVIDIA: NeMo** | Open-source toolkit with Sortformer, TitaNet and MSDD, behind several rows here. | Diarization, embeddings, TS-ASR | Self-hosted streaming diarization for live calls | [Nemotron 3 Diarization card](https://huggingface.co/nvidia/Nemotron-3-Diarization) |
 
-What this tells us: products that need **one known user** (Teams, VoiceFilter-Lite, Alexa) use an **enrollment** + embedding. Products that must handle **anyone** (Soniox, pyannoteAI) use **diarization**. Call products (Krisp) remove **background voices** in front of ASR, which is exactly our use case.
+The pattern: tools for **one known user** (Teams, VoiceFilter-Lite, Alexa) use an **enrollment** and embeddings. Tools that must handle **anyone** (Soniox, pyannoteAI) use **diarization**. Tools built **for calls and voice agents** (Krisp, VoxLock) put **voice isolation in front of STT**, which is the position this benchmark tests.
 
 ---
 
 ## 9. Glossary
 
-| Word | Short meaning |
+| Word | Short meaning (voice agent view) |
 |---|---|
-| ASR / STT | Speech-to-text (Whisper here) |
-| Enrollment | A few seconds of the target user's voice |
-| Target speaker | The user we want to keep |
-| Interferer | Any other voice |
-| VAD | Is anyone speaking? (per frame) |
-| Embedding / voiceprint / x-vector / d-vector | A vector describing a voice |
-| Cosine similarity | How close two embeddings are (−1…1) |
-| Verification | Is this the enrolled person? |
+| Voice agent / voicebot | Bot that talks on calls: STT → LLM → TTS |
+| STT / ASR | Speech-to-text (Whisper here) |
+| TTS | Text-to-speech: the bot's voice |
+| Turn / end-of-turn | One caller utterance; detecting that the caller has finished |
+| Barge-in | Caller interrupts the bot while it speaks |
+| AEC | Acoustic echo cancellation: removes the bot's own voice from the input |
+| Caller / target speaker | The person the bot must listen to |
+| Interferer / background voice | Anyone else the mic hears |
+| Enrollment | A few seconds of the caller's voice (first answer or stored profile) |
+| VAD | Is anyone speaking? (per frame; doesn't know who) |
+| Embedding / voiceprint | A vector describing a voice |
+| Cosine similarity | How close two voiceprints are |
+| Verification | Is this the caller? |
 | Diarization | Who spoke when (anonymous speakers) |
-| Clustering | Grouping embeddings by voice (AHC, spectral, VBx) |
-| EEND | End-to-end neural diarization (one network, per-frame speaker probabilities) |
-| Sortformer | NVIDIA EEND variant that orders speakers by arrival time |
-| Speaker cache / FIFO | Streaming memory that keeps speaker identities stable |
-| Gate | Pass audio only when the user speaks |
-| Separation | Split a mixture into one track per speaker |
-| PIT | Permutation-invariant training (solves "which output is which speaker") |
-| TSE | Target speaker extraction (separation conditioned on an enrollment) |
-| Mask | Per time-frequency weight that keeps or removes energy |
-| Causal | Uses only past (+ tiny lookahead) audio; can stream |
-| TS-ASR | ASR that transcribes only the target speaker |
+| Clustering | Grouping voiceprints by speaker (offline) |
+| EEND / Sortformer | One network that outputs per-frame speaker activity; Sortformer orders speakers by arrival |
+| Enrollment prefeed | Play the caller's voice first so the caller becomes slot 0 |
+| Gate | Pass audio only while the caller speaks |
+| TSE / voice isolation | Keep only the caller's voice, even during overlap |
+| Causal | Uses only past audio (+ tiny lookahead): can stream |
+| TS-ASR | STT that transcribes only the caller |
 | WER | Word error rate |
-| SI-SDR(i) | Separation quality in dB (improvement over the mixture) |
-| EER / minDCF | Speaker verification error measures |
-| RTF / RTFx | Speed relative to real time |
+| Leaked words / min | Background words that reach the transcript |
+| SI-SDR(i) | Separation quality in dB (improvement) |
+| RTF / RTFx | Speed vs real time |
 | Algorithmic latency | Delay built into the design (chunk + lookahead) |
 
 ---
@@ -280,9 +322,8 @@ What this tells us: products that need **one known user** (Teams, VoiceFilter-Li
 ## 10. Where to go next in this repo
 
 - `README.md`: overview table, all results, blockers.
-- `models/<name>/README.md`: how each model was set up, its numbers, and its quirks.
-- `demo/README.md`: the live demo (pick a model, talk, watch the diarization and transcript).
-- Good first reads per topic: Nemotron 3 (`models/nemotron3-diarization`), REAL-TSE (`models/real-tse-causal`), VoxLock (`models/voxlock`), TitaNet (`models/titanet-large`), pyannote 3.1 (`models/pyannote-diarization-3.1`).
+- `demo/README.md`: the live demo. Pick a model, record an enrollment, talk with a colleague, and watch the diarization and live transcript.
+- Model folders worth reading first: `models/nemotron3-diarization` (live gate), `models/real-tse-causal` (low-latency extractor), `models/voxlock` (CPU extractor for voice agents), `models/titanet-large` (voiceprints), `models/pyannote-diarization-3.1` (classic diarization).
 
 ## Prepared By
 Kawshik Kumar Paul  

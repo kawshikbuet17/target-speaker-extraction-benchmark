@@ -5,14 +5,14 @@ This repo runs every open-source candidate from `target_user_extraction_models.x
 Each model is timed the same way and scored the same way, so the numbers can be compared.
 Each model has its own folder, its own environment, and a README.
 
-**New to speech?** Start with [docs/BASICS.md](docs/BASICS.md). It explains VAD, speaker embeddings, diarization, gates, target speaker extraction and TS-ASR, how the models work inside, what the metrics mean, how to choose a model, and how companies (Microsoft Teams, Google, Krisp, Amazon, Soniox, …) use the same ideas.
+**New to speech?** Start with [docs/BASICS.md](docs/BASICS.md), written from a customer care voice agent's point of view. It explains why the bot hears background voices, and what VAD, voiceprints, diarization, gates, target speaker extraction and TS-ASR do about it. It also covers caller enrollment during a call, the latency budget per turn, the metrics, how to choose a model, and how companies (Krisp, Microsoft Teams, Google, Amazon, Soniox, …) use the same ideas.
 **Want to try the models live?** See [demo/README.md](demo/README.md): pick a model, talk into the mic, and watch the diarization and a live transcript.
 
 ## Layout
 
 ```
 README.md                    this file: overview, results, blockers
-docs/BASICS.md               speech basics for newcomers: concepts, how models work, how to choose
+docs/BASICS.md               speech basics for voice agents: concepts, how models work, how to choose
 demo/                        live demo UI (mic / file simulation, live diarization + transcript)
 CLAUDE.md                    working rules for this repo
 target_user_extraction_models.xlsx   input list (read-only)
