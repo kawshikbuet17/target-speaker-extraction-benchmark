@@ -42,7 +42,7 @@ nn,model,folder,approach_sheet,status,params,license,commercial,device,precision
 41,WhisperLiveKit,whisperlivekit,Gate (framework),done,Diarizer: Sortformer ~117M or diart (Whisper not counted) (sheet),MIT (WLK code); SimulStreaming backend dual-licensed,yes,cuda,auto (CTranslate2 compute_type=auto) / fp32 (Sortformer),Tesla T4,,,19.787,,,,2178.0,2921.8,"WER syn 31.3%→48.0%, real 26.5%→25.8%; leak 42.0→7.7 w/min"
 42,multitalker-parakeet-streaming-0.6b-v1,multitalker-parakeet-0.6b,TS-ASR,done,739.98M,Check card,unclear,cuda,"amp (autocast, card default)",Tesla T4,0.46382,2.16,44.626,1120.0,517.527,True,5918.0,4063.4,"WER syn 31.3%→12.2%, real 26.5%→18.5%; leak 42.0→1.0 w/min"
 43,DiCoW v3.3,dicow-v3.3,TS-ASR,done,891.99M,CC-BY-4.0 weights; Apache-2.0 code,yes,cuda,fp32,Tesla T4,0.54007,1.85,3.076,,,,4446.0,4430.0,"WER syn 31.3%→34.0%, real 26.5%→9.7%; leak 42.0→4.4 w/min"
-44,SE-DiCoW,se-dicow,TS-ASR,ask first,~1B (sheet),CC-BY-4.0 (verify),unclear,,,,,,,,,,,,
+44,SE-DiCoW,se-dicow,TS-ASR,done,1.10B,CC-BY-4.0 (verify),unclear,cuda,fp32,Tesla T4,0.65204,1.53,3.46,,,,5626.0,4981.2,"WER syn 31.3%→29.4%, real 26.5%→11.8%; leak 42.0→5.4 w/min"
 45,SoloSpeech,solospeech,Extract,ask first,Not stated (sheet),Check repo,unclear,,,,,,,,,,,,
 46,AuK,auk,Extract (generative foundation model),ask first,Not stated (sheet),Check repo,unclear,,,,,,,,,,,,
 47,SAM-Audio,sam-audio,Separate (text/visual/span prompts),ask first,1.93B (base-tv) / 3.72B (large-tv) (sheet),"SAM License (commercial OK, use restrictions)",yes,,,,,,,,,,,,

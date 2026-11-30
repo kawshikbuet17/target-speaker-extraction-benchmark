@@ -1,0 +1,10 @@
+torch==2.5.1
+torchaudio==2.5.1
+transformers==4.55.0
+huggingface_hub<1.0
+librosa==0.10.2.post1
+soundfile
+numpy<2
+safetensors
+accelerate
+pandas
