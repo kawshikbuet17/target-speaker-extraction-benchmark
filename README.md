@@ -168,16 +168,16 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 46 | AuK | Extract (generative foundation model) | Not stated (sheet) | No | Check repo (unclear) | Tencent Hunyuan | [link](https://github.com/Tencent-Hunyuan/AuK) | [models/auk/](models/auk/) | blocked (needs ~17 GiB VRAM even with CPU offload (T4 has 15 GB); its TSE is text-prompted (by what the speaker says), not enrollment-based) |
 | 47 | SAM-Audio | Separate (text/visual/span prompts) | 1.93B (card) | No | SAM License (commercial OK, use restrictions) (yes) | Meta FAIR | [link](https://huggingface.co/facebook/sam-audio-large-tv) | [models/sam-audio/](models/sam-audio/) | blocked (gated HF repo with manual approval: 403 with the provided token) |
 | 48 | REAL-TSE causal baselines (spk_emb_causal_100, tfmap_context_causal_100) | Extract | 27.24M | Yes (≤100 ms rule) | WeSep code Apache-2.0; checkpoint license unclear (unclear) | REAL-TSE / WeSep authors | [link](https://github.com/REAL-TSE/wesep-real-tse) | [models/real-tse-causal/](models/real-tse-causal/) | done |
-| 49 | WeSep toolkit | Extract (toolkit) | BSRNN / SpEx+ / others (sheet) | Causal recipes | Apache-2.0 (yes) | WeNet community | [link](https://github.com/wenet-e2e/WeSep) | [models/wesep-toolkit/](models/wesep-toolkit/) | docs-only |
-| 50 | SpeakerBeam (BUT, Asteroid) | Extract (train yourself) | — (sheet) | Causal possible | Check repo (unclear) | BUT / NTT authors | [link](https://github.com/butspeechfit/speakerbeam) | models/speakerbeam-but/ | docs-only |
-| 51 | TS-SUPERB | Toolkit | — (sheet) | — | Check repo (unclear) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/TS_SUPERB) | models/ts-superb/ | docs-only |
-| 52 | Legacy TSE research code (SpEx+, WASE, LiMuSE, speaker_extraction, UniversalSpeakerExtraction) | Extract (research) | — (sheet) | No | Check each repo (unclear) | Various | [link](https://github.com/gemengtju/SpEx_Plus) | models/legacy-tse-code/ | docs-only |
-| 53 | Personal VAD / HyWA PVAD | Gate (frame-level) | ~130K (PVAD paper) (sheet) | Yes (paper) | Paper only; Google holds a patent on PVAD 2.0 (no) | Google; HyWA authors | [link](https://arxiv.org/abs/1908.04284) | models/personal-vad/ | docs-only |
-| 54 | Asymmetric CFG TS-ASR (enrollment-conditioned Whisper) | TS-ASR (paper) | — (sheet) | — | Paper (unclear) | — | [link](https://arxiv.org/abs/2609.30476) | models/asymmetric-cfg-ts-asr/ | docs-only |
-| 55 | FluidAudio | Gate | Sortformer 117M / LS-EEND ~10M (sheet) | Yes | Apache-2.0 (SDK) (yes) | FluidInference | [link](https://github.com/FluidInference/FluidAudio) | models/fluidaudio/ | docs-only |
-| 56 | Falcon | Extract (audio + video) | Not stated (sheet) | Yes (causal) | Check repo (unclear) | Kai Li et al. (NeurIPS 2026) | [link](https://github.com/JusperLee/Falcon) | models/falcon/ | docs-only |
-| 57 | DAVE | Extract (audio + video) | TIGER-M backbone 2.56M (sheet) | No | Check repo (unclear) | TaurenMountain | [link](https://huggingface.co/TaurenMountain/DAVE) | models/dave/ | docs-only |
-| 58 | Tap2Listen | Extract (audio + video) | Not stated (sheet) | Yes (paper) | Paper (unclear) | Hansol Park et al. | [link](https://arxiv.org/abs/2610.36643) | models/tap2listen/ | docs-only |
+| 49 | WeSep toolkit | Extract (toolkit) | 27.62M | Causal recipes | Apache-2.0 (yes) | WeNet community | [link](https://github.com/wenet-e2e/WeSep) | [models/wesep-toolkit/](models/wesep-toolkit/) | done |
+| 50 | SpeakerBeam (BUT, Asteroid) | Extract (train yourself) | — (sheet) | Causal possible | Check repo (unclear) | BUT / NTT authors | [link](https://github.com/butspeechfit/speakerbeam) | [models/speakerbeam-but/](models/speakerbeam-but/) | docs-only |
+| 51 | TS-SUPERB | Toolkit | — (sheet) | — | Check repo (unclear) | BUT Speech@FIT | [link](https://github.com/BUTSpeechFIT/TS_SUPERB) | [models/ts-superb/](models/ts-superb/) | docs-only |
+| 52 | Legacy TSE research code (SpEx+, WASE, LiMuSE, speaker_extraction, UniversalSpeakerExtraction) | Extract (research) | — (sheet) | No | Check each repo (unclear) | Various | [link](https://github.com/gemengtju/SpEx_Plus) | [models/legacy-tse-code/](models/legacy-tse-code/) | docs-only |
+| 53 | Personal VAD / HyWA PVAD | Gate (frame-level) | ~130K (PVAD paper) (sheet) | Yes (paper) | Paper only; Google holds a patent on PVAD 2.0 (no) | Google; HyWA authors | [link](https://arxiv.org/abs/1908.04284) | [models/personal-vad/](models/personal-vad/) | docs-only |
+| 54 | Asymmetric CFG TS-ASR (enrollment-conditioned Whisper) | TS-ASR (paper) | — (sheet) | — | Paper (unclear) | — | [link](https://arxiv.org/abs/2609.30476) | [models/asymmetric-cfg-ts-asr/](models/asymmetric-cfg-ts-asr/) | docs-only |
+| 55 | FluidAudio | Gate | Sortformer 117M / LS-EEND ~10M (sheet) | Yes | Apache-2.0 (SDK) (yes) | FluidInference | [link](https://github.com/FluidInference/FluidAudio) | [models/fluidaudio/](models/fluidaudio/) | docs-only |
+| 56 | Falcon | Extract (audio + video) | Not stated (sheet) | Yes (causal) | Check repo (unclear) | Kai Li et al. (NeurIPS 2026) | [link](https://github.com/JusperLee/Falcon) | [models/falcon/](models/falcon/) | docs-only |
+| 57 | DAVE | Extract (audio + video) | TIGER-M backbone 2.56M (sheet) | No | Check repo (unclear) | TaurenMountain | [link](https://huggingface.co/TaurenMountain/DAVE) | [models/dave/](models/dave/) | docs-only |
+| 58 | Tap2Listen | Extract (audio + video) | Not stated (sheet) | Yes (paper) | Paper (unclear) | Hansol Park et al. | [link](https://arxiv.org/abs/2610.36643) | [models/tap2listen/](models/tap2listen/) | docs-only |
 <!-- OVERVIEW:END -->
 
 ## Benchmark results
@@ -229,6 +229,7 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 43 | DiCoW v3.3 on DiariZen-Large (enrollment pick) | cuda | fp32 | 0.5401 | whole file (offline: needs the full diarization; decodes 30 s windows) | n/a | 4446 MB | 4430 MB | WER syn 31.3%→34.0%, real 26.5%→9.7%; leak 42.0→4.4 w/min |
 | 44 | SE-DiCoW on DiariZen-Large (enrollment pick) | cuda | fp32 | 0.652 | whole file (offline: needs the full diarization; decodes 30 s windows) | n/a | 5626 MB | 4981 MB | WER syn 31.3%→29.4%, real 26.5%→11.8%; leak 42.0→5.4 w/min |
 | 48 | REAL-TSE baseline tfmap_context_causal_100 (WeSep BSRNN) | cuda | fp32 | 0.0423 | 32 ms (one 512-sample STFT window (causal BSRNN); not run as a stream here) | n/a | 9566 MB | 1666 MB | WER syn 31.3%→13.8%, real 26.5%→7.7%; SI-SDRi 8.8 dB; leak 42.0→3.9 w/min |
+| 49 | WeSep pretrained BSRNN + ECAPA (VoxCeleb1) | cuda | fp32 | 0.0538 | whole file (non-causal BSRNN) | n/a | 14236 MB | 1383 MB | WER syn 31.3%→10.8%, real 26.5%→13.1%; SI-SDRi 10.7 dB; leak 42.0→15.0 w/min |
 <!-- RESULTS:END -->
 
 ## Blockers

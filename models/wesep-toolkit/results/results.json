@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "wesep-toolkit",
+    "name": "WeSep pretrained BSRNN + ECAPA (VoxCeleb1)",
+    "approach": "extract",
+    "variants_tested": [
+      "bsrnn_ecapa_vox1.tar.gz (WeSep model hub; code wenet-e2e/wesep wesep_2024 @ 4c899c4)"
+    ],
+    "params": 27617800,
+    "params_source": "measured",
+    "disk_size_mb": 282.63,
+    "license": "Apache-2.0 (WeSep code); weights license not stated",
+    "commercial": "unclear"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-11-30",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      10.5043,
+      10.5278,
+      10.7891
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 10.5278,
+    "rtf": 0.05377,
+    "rtfx": 18.6,
+    "streaming": null,
+    "load_time_s": 4.722,
+    "algorithmic_latency_ms": null,
+    "algorithmic_latency_note": "whole file (non-causal BSRNN)"
+  },
+  "memory": {
+    "peak_ram_mb": 1383.4,
+    "peak_gpu_mb": 14236.0,
+    "gpu_baseline_mb": 449.2,
+    "peak_gpu_torch_allocated_mb": 8236.8,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 960,
+      "max": 1575
+    },
+    "gpu_temp_max_c": 84,
+    "gpu_thermal_throttle_frac": 0.0
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 14.667,
+    "si_sdri_db": 10.74,
+    "si_sdri_db_by_sir": {
+      "0": 10.971,
+      "5": 11.051,
+      "10": 10.197
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_processed": 0.1077,
+    "wer_real_raw": 0.2649,
+    "wer_real_processed": 0.1306,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_processed_median_item": 0.0303,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_processed_median_item": 0.0527,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_processed": 14.951
+  },
+  "not_measured": {},
+  "notes": [
+    "16 kHz BSRNN, trained with online 2-speaker mixing on VoxCeleb1 (per config.yaml), ECAPA speaker encoder frozen.",
+    "Repo extractor defaults: no VAD on the enrollment, output peak-normalised to 0.9.",
+    "Non-causal: whole file in one call."
+  ]
+}
