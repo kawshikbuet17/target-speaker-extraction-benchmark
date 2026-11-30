@@ -2,17 +2,19 @@
   "schema_version": 1,
   "model": {
     "folder": "sam-audio",
-    "name": "SAM-Audio (Meta FAIR)",
+    "name": "SAM-Audio base-tv (enrollment span prompt, fp16)",
     "approach": "separate",
-    "variants_tested": [],
-    "params": 1930000000,
-    "params_source": "card",
-    "disk_size_mb": null,
-    "license": "SAM License (commercial OK, use restrictions)",
+    "variants_tested": [
+      "facebook/sam-audio-base-tv @ ab0acdd, sam-audio @ bb4c699, fp16, 1 candidate"
+    ],
+    "params": 3571245384,
+    "params_source": "measured",
+    "disk_size_mb": 14742.99,
+    "license": "SAM License (commercial OK, with use restrictions)",
     "commercial": "yes"
   },
-  "status": "blocked",
-  "status_reason": "gated HF repo with manual approval: 403 with the provided token",
+  "status": "skipped",
+  "status_reason": "full run not done: the shared T4 was in use by another session (OOM); one-file tests show it extracts the wrong speaker",
   "date": "2026-11-30",
   "env": {},
   "testset": {},
@@ -20,7 +22,11 @@
   "memory": {},
   "quality": {},
   "not_measured": {
-    "all": "facebook/sam-audio-base-tv returns 403 for checkpoint.pt and config.json (checked 2026-11-30)"
+    "all": "full test set not run (owner decision after OOM caused by another session's jobs on the T4)"
   },
-  "notes": []
+  "notes": [
+    "One-file tests on syn_009 (T4, fp16): fits at 9.9 GB peak; 4.3-12.7 s for 11.2 s of audio.",
+    "Enrollment span ('+' anchor) + text 'a person speaking': output vs user -41.2 dB (other runs -24.7, -36.2), vs the interfering speaker +7.1 dB -> it extracts the wrong speaker.",
+    "Text 'speech' only: output vs mixture +12.7 dB, vs user 4.5 dB (mixture 5.0) -> keeps everyone."
+  ]
 }

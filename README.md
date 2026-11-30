@@ -166,7 +166,7 @@ Params marked "(sheet)" come from the xlsx and are replaced by measured values a
 | 44 | SE-DiCoW | TS-ASR | 1.10B | No | CC-BY-4.0 (verify) (unclear) | BUT Speech@FIT | [link](https://huggingface.co/BUT-FIT/SE-DiCoW) | [models/se-dicow/](models/se-dicow/) | done |
 | 45 | SoloSpeech | Extract | 596.33M | No | Check repo (unclear) | Helin Wang et al. | [link](https://github.com/WangHelin1997/SoloSpeech) | [models/solospeech/](models/solospeech/) | skipped (too slow for this GPU: RTF ~29 on the T4 (full test set would need ~5-6 h); skipped by owner decision) |
 | 46 | AuK | Extract (generative foundation model) | Not stated (sheet) | No | Check repo (unclear) | Tencent Hunyuan | [link](https://github.com/Tencent-Hunyuan/AuK) | [models/auk/](models/auk/) | blocked (needs ~17 GiB VRAM even with CPU offload (T4 has 15 GB); its TSE is text-prompted (by what the speaker says), not enrollment-based) |
-| 47 | SAM-Audio | Separate (text/visual/span prompts) | 1.93B (card) | No | SAM License (commercial OK, use restrictions) (yes) | Meta FAIR | [link](https://huggingface.co/facebook/sam-audio-large-tv) | [models/sam-audio/](models/sam-audio/) | blocked (gated HF repo with manual approval: 403 with the provided token) |
+| 47 | SAM-Audio | Separate (text/visual/span prompts) | 3.57B | No | SAM License (commercial OK, use restrictions) (yes) | Meta FAIR | [link](https://huggingface.co/facebook/sam-audio-large-tv) | [models/sam-audio/](models/sam-audio/) | skipped (full run not done: the shared T4 was in use by another session (OOM); one-file tests show it extracts the wrong speaker) |
 | 48 | REAL-TSE causal baselines (spk_emb_causal_100, tfmap_context_causal_100) | Extract | 27.24M | Yes (≤100 ms rule) | WeSep code Apache-2.0; checkpoint license unclear (unclear) | REAL-TSE / WeSep authors | [link](https://github.com/REAL-TSE/wesep-real-tse) | [models/real-tse-causal/](models/real-tse-causal/) | done |
 | 49 | WeSep toolkit | Extract (toolkit) | 27.62M | Causal recipes | Apache-2.0 (yes) | WeNet community | [link](https://github.com/wenet-e2e/WeSep) | [models/wesep-toolkit/](models/wesep-toolkit/) | done |
 | 50 | SpeakerBeam (BUT, Asteroid) | Extract (train yourself) | — (sheet) | Causal possible | Check repo (unclear) | BUT / NTT authors | [link](https://github.com/butspeechfit/speakerbeam) | [models/speakerbeam-but/](models/speakerbeam-but/) | docs-only |
@@ -241,7 +241,6 @@ These need something only the repo owner can provide (token, license acceptance,
 - 06 tse-conv-tasnet-48k: weights not public (HF repo gone)
 - 24 voiceprint-focus x16: license forbids for-profit evaluation (owner decision)
 - 46 AuK: needs ~17 GiB VRAM even with CPU offload (T4 has 15 GB); its TSE is text-prompted (by what the speaker says), not enrollment-based
-- 47 SAM-Audio: gated HF repo with manual approval: 403 with the provided token
 <!-- BLOCKERS:END -->
 
 ## How to add a model
