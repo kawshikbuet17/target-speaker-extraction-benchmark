@@ -435,6 +435,15 @@ async def ws_endpoint(ws: WebSocket):
                     s.configure(m)
 
                     async def play():
+                        try:
+                            await _play()
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as e:  # report instead of leaving the browser waiting
+                            s.running = False
+                            await s.send(type="error", msg=str(e))
+
+                    async def _play():
                         await s.start()
                         await s.send(type="started", source="file")
                         n = int(0.04 * SR)

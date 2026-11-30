@@ -77,6 +77,8 @@ class SortformerStream(Base):
 
     @torch.no_grad()
     def _advance(self, final: bool):
+        if len(self.sig) < int(0.1 * SR):  # nothing to process yet (e.g. "diarize all" has no prefeed)
+            return {}
         m, dev = self.sf.m, self.sf.dev
         sig = torch.from_numpy(self.sig)[None].to(dev)
         feat, flen = m.process_signal(audio_signal=sig, audio_signal_length=torch.tensor([sig.shape[1]], device=dev))
