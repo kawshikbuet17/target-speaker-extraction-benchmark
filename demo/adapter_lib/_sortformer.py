@@ -31,8 +31,10 @@ class SortformerStream(Base):
     FMT = "nemo"
     NAME = ""
 
-    def __init__(self, device: str, config: str | None = None, threshold: float = 0.5, gap_s: float = 0.3):
+    def __init__(self, device: str, config: str | None = None, threshold: float = 0.5, gap_s: float = 0.3,
+                 mode: str = "target"):
         super().__init__(device)
+        self.diarize_all = mode.startswith("diarize")
         import sortformer_lib as S
 
         self.S = S
@@ -46,23 +48,26 @@ class SortformerStream(Base):
         sm = m.sortformer_modules
         self.chunk, self.rc, self.lc = sm.chunk_len, sm.chunk_right_context, sm.chunk_left_context
         chunk_ms, look_ms, alg_ms = self.sf.latency_ms()
-        self.info = {"name": f"{self.NAME} [{self.config}]", "kind": "stream", "approach": "gate", "needs_enroll": True,
+        self.info = {"name": f"{self.NAME} [{self.config}{', all speakers' if self.diarize_all else ''}]", "kind": "stream",
+                     "approach": "diarize" if self.diarize_all else "gate", "needs_enroll": not self.diarize_all,
                      "chunk_ms": chunk_ms, "latency_ms": alg_ms, "frame_ms": self.frame_s * 1000,
                      "n_spk": self.sf.n_spk, "attention": self.sf.eager_flex}
 
     def start(self):
-        if self.enroll_x is None:
+        if self.enroll_x is None and not self.diarize_all:
             raise ValueError("record or upload an enrollment first")
         m = self.sf.m
         self.state = m.sortformer_modules.init_streaming_state(batch_size=1, async_streaming=m.async_streaming,
                                                                 device=self.sf.dev)
         self.total = torch.zeros((1, 0, self.sf.n_spk), device=self.sf.dev)
-        gap = np.zeros(int(self.gap_s * SR), np.float32)
-        self.pre = np.concatenate([self.enroll_x, gap])
+        if self.diarize_all:  # no prefeed: diarize the input as it is
+            self.pre = np.zeros(0, np.float32)
+        else:
+            self.pre = np.concatenate([self.enroll_x, np.zeros(int(self.gap_s * SR), np.float32)])
         self.sig = self.pre.copy()
         self.mix = np.zeros(0, np.float32)
         self.off_frames = int(round(len(self.pre) / SR / self.frame_s))
-        self.enr_frames = int(round(len(self.enroll_x) / SR / self.frame_s))
+        self.enr_frames = 0 if self.diarize_all else int(round(len(self.enroll_x) / SR / self.frame_s))
         self.stt = 0  # next feature frame to process
         self.sent = 0  # output frames already returned (absolute, including the prefeed)
         self.ch = None
@@ -100,7 +105,7 @@ class SortformerStream(Base):
         probs = self.total[0, :n_out].float().cpu().numpy()
         if self.ch is None and probs.shape[0] >= self.enr_frames and self.enr_frames > 0:
             self.ch = int(np.argmax(probs[:self.enr_frames].mean(axis=0)))
-        if self.ch is None:  # target not known yet: hold the output back
+        if self.ch is None and not self.diarize_all:  # target not known yet: hold the output back
             return {"step_ms": self.step_ms[-1] if self.step_ms else None}
         start = max(self.sent, self.off_frames)
         new = probs[start:n_out]
@@ -110,11 +115,17 @@ class SortformerStream(Base):
         t0 = (start - self.off_frames) * self.frame_s
         a0, a1 = int(round(t0 * SR)), int(round((t0 + len(new) * self.frame_s) * SR))
         xs = self.mix[a0:a1]
+        active = [int(c) for c in np.where(new[-1] > self.thr)[0]]
+        if self.diarize_all:  # audio passes through; "target" = any speaker active
+            return {"t0": round(t0, 3), "audio": xs,
+                    "frames": {"dt": self.frame_s, "t0": round(t0, 3), "target": new.max(axis=1).round(3), "chans": new.round(3)},
+                    "active": active, "thr": self.thr,
+                    "step_ms": round(float(np.mean(self.step_ms[-5:])), 1) if self.step_ms else None}
         mask = np.repeat((new[:, self.ch] > self.thr).astype(np.float32), int(round(self.frame_s * SR)))[: len(xs)]
         return {"t0": round(t0, 3), "audio": xs * np.pad(mask, (0, len(xs) - len(mask))),
                 "frames": {"dt": self.frame_s, "t0": round(t0, 3), "target": new[:, self.ch].round(3),
                            "chans": new.round(3)},
-                "target_channel": self.ch, "drift": int(self.ch != 0),
+                "target_channel": self.ch, "drift": int(self.ch != 0), "active": active, "thr": self.thr,
                 "step_ms": round(float(np.mean(self.step_ms[-5:])), 1) if self.step_ms else None}
 
     def push(self, x: np.ndarray):
@@ -127,12 +138,12 @@ class SortformerStream(Base):
         out = self._advance(final=True)
         probs = self.total[0].float().cpu().numpy()[self.off_frames:]
         ch = self.ch if self.ch is not None else 0
-        segs = segments_from(probs[:, ch] > self.thr, self.frame_s)
+        segs = [] if self.diarize_all else segments_from(probs[:, ch] > self.thr, self.frame_s)
         spk = []
         for c in range(probs.shape[1]):
             spk += [[s, e, f"ch{c}"] for s, e in segments_from(probs[:, c] > self.thr, self.frame_s)]
         st = np.array(self.step_ms) if self.step_ms else np.zeros(1)
-        return {**out, "segments": segs, "speakers": spk, "target": f"ch{ch}",
+        return {**out, "segments": segs, "speakers": spk, "target": None if self.diarize_all else f"ch{ch}",
                 "stats": {"steps": len(self.step_ms), "step_ms_mean": round(float(st.mean()), 1),
                           "step_ms_p95": round(float(np.percentile(st, 95)), 1)}}
 

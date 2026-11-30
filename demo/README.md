@@ -57,7 +57,7 @@ class Adapter(Base):
     def offline(self, x): return {"audio": y}                 # offline models
     # streaming models: start(), push(x) -> {"t0", "audio", "frames"}, finish() -> {"segments", ...}
 ```
-The result fields are listed in `demo/adapters/_base.py`. The adapter runs in the model's own venv with that folder as the working directory, so it can import the model's `*_lib.py`.
+The result fields are listed in `demo/adapter_lib/_base.py` (shared helpers: `_generic.py` for common shapes, `_sortformer.py` for live Sortformer streaming). The adapter runs in the model's own venv with that folder as the working directory, so it can import the model's `*_lib.py`.
 
 ## Prepared By
 Kawshik Kumar Paul  

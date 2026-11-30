@@ -9,7 +9,7 @@ class Adapter(Base):
         super().__init__(device)
         import seg_lib as L
         self.L = L
-        self.v = L.load(device)
+        self.v, _ = L.load(device)  # (pipeline, model)
         self.info = {"name": META["name"], "kind": "offline", "approach": "vad", "needs_enroll": False}
 
     def offline(self, x):

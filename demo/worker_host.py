@@ -67,7 +67,9 @@ def load_adapter(path: str):
 def main():
     adapter_path, device = sys.argv[1], sys.argv[2]
     sys.path.insert(0, os.getcwd())  # the model folder: its *_lib.py files
-    sys.path.append(os.path.dirname(os.path.abspath(adapter_path)))  # shared helpers (_base.py, ...); appended so real packages (e.g. voxlock) win
+    # shared helpers (_base.py, _generic.py, _sortformer.py) live in their own folder, so no adapter file name
+    # (e.g. adapters/voxlock.py) can shadow the model's own package
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "adapter_lib"))
     from tsebench_common.paths import setup_caches
 
     setup_caches()

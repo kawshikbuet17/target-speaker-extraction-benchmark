@@ -2,6 +2,13 @@
 let simAudio = null;
 const $ = (id) => document.getElementById(id);
 const SR = 16000, BIN = 0.02; // waveform bins of 20 ms
+// one colour per speaker channel / label (distinct in light and dark themes)
+const PALETTE = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#46c8c8", "#f032e6", "#9a6324"];
+const labelIdx = new Map();
+function spkColor(k) {
+  if (typeof k !== "number") { if (!labelIdx.has(k)) labelIdx.set(k, labelIdx.size); k = labelIdx.get(k); }
+  return PALETTE[k % PALETTE.length];
+}
 
 const S = {
   models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null,
@@ -170,7 +177,13 @@ function onResult(ev) {
     S.lastOutT = Math.max(S.lastOutT, fr.t0 + fr.target.length * fr.dt);
   }
   if (ev.step_ms != null) $("mStep").textContent = `${ev.step_ms.toFixed ? ev.step_ms.toFixed(0) : ev.step_ms} ms`;
-  if (ev.target_channel != null) $("mTarget").textContent = `ch${ev.target_channel}${ev.drift ? " (not 0)" : ""}`;
+  if (ev.active) {
+    const now = ev.active.length ? ev.active.map((k) => `<span style="color:${spkColor(k)}">● spk${k}</span>`).join(" ") : "nobody";
+    $("mTarget").innerHTML = now + (ev.target_channel != null ? ` <span class="muted small">(user = spk${ev.target_channel})</span>` : "");
+    if (ev.thr != null) S.thr = ev.thr;
+  } else if (ev.target_channel != null) $("mTarget").textContent = `spk${ev.target_channel}${ev.drift ? " (not first)" : ""}`;
+  if (ev.speakers) S.spkSegs = ev.speakers;
+  if (ev.target_channel != null) S.userCh = ev.target_channel;
   if (ev.type === "result" && ev.segments) S.segs = (S.segs || []).concat(ev.segments);
   if (ev.type === "result" && ev.transcript) log(`transcript: ${ev.transcript}`);
   if (ev.type === "final") {
@@ -232,7 +245,8 @@ function playChunk(f32) {
 }
 
 function resetTimeline() {
-  Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
+  labelIdx.clear();
+  Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
 }
@@ -259,6 +273,12 @@ async function setEnroll(file) {
 }
 
 // ------------------------------------------------------------------ timeline
+let legendKey = "";
+function renderSpkLegend(keys) {
+  const key = keys.join(",") + "|" + S.userCh;
+  if (key === legendKey) return; legendKey = key;
+  $("spkLegend").innerHTML = keys.map((k) => `<span><i class="sw" style="background:${spkColor(k)}"></i>${typeof k === "number" ? "spk" + k : k}${S.userCh === k ? " ★ user" : ""}</span>`).join("");
+}
 function draw() {
   const cv = $("timeline"), c = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
   const W = cv.clientWidth, H = cv.clientHeight;
@@ -285,7 +305,7 @@ function draw() {
   let h = laneH(lanes[0][1]); c.fillStyle = css("--muted"); c.fillText("input", 6, y + h / 2); wave(S.inBins, css("--in"), y, h); y += h + 4;
   h = laneH(lanes[1][1]); c.fillStyle = css("--muted"); c.fillText("output", 6, y + h / 2); wave(S.outBins, css("--out"), y, h); y += h + 4;
   // target probability
-  h = laneH(lanes[2][1]); c.fillStyle = css("--muted"); c.fillText("target", 6, y + h / 2);
+  h = laneH(lanes[2][1]); c.fillStyle = css("--muted"); c.fillText(S.info.approach === "diarize" ? "any speech" : "target", 6, y + h / 2);
   if (S.tgt.dt) {
     c.fillStyle = css("--tgt");
     const dt = S.tgt.dt, i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.tgt.v.length, Math.ceil(t1 / dt));
@@ -298,17 +318,37 @@ function draw() {
     S.segs.forEach(([s, e]) => { if (e > t0 && s < t1) c.fillRect(X(Math.max(s, t0)), y, X(Math.min(e, t1)) - X(Math.max(s, t0)), h); });
   }
   y += h + 4;
-  // channels heat
-  if (nCh) {
-    const dt = S.tgt.dt || 0.08, i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.chans.length, Math.ceil(t1 / dt));
-    for (let k = 0; k < nCh; k++) {
-      c.fillStyle = css("--muted"); c.fillText(`ch${k}`, 6, y + chH * 0.75);
-      c.fillStyle = css("--ch");
-      for (let i = i0; i < i1; i++) { const row = S.chans[i]; if (!row || row[k] < 0.05) continue;
-        c.globalAlpha = Math.min(1, row[k]); c.fillRect(X(i * dt), y, Math.max(1, X((i + 1) * dt) - X(i * dt)), chH - 1); }
-      c.globalAlpha = 1; y += chH;
+  // "who is speaking" lane: each active speaker as a coloured band (overlaps stacked), then one lane per speaker
+  const dt = S.tgt.dt || 0.08;
+  if (nCh || S.spkSegs) {
+    const lh = 22; c.fillStyle = css("--muted"); c.fillText("speakers", 6, y + lh * 0.7);
+    if (nCh) {
+      const i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.chans.length, Math.ceil(t1 / dt));
+      for (let i = i0; i < i1; i++) { const row = S.chans[i]; if (!row) continue;
+        const act = row.map((p, k) => [p, k]).filter(([p]) => p > S.thr);
+        act.forEach(([p, k], j) => { c.fillStyle = spkColor(k);
+          c.fillRect(X(i * dt), y + (j * lh) / act.length, Math.max(1, X((i + 1) * dt) - X(i * dt)), lh / act.length); });
+      }
+    } else {
+      const labs = [...new Set(S.spkSegs.map((x) => x[2]))];
+      S.spkSegs.forEach(([s0, e0, k]) => { if (e0 < t0 || s0 > t1) return; const j = labs.indexOf(k);
+        c.fillStyle = spkColor(k); c.fillRect(X(Math.max(s0, t0)), y + (j * lh) / labs.length, X(Math.min(e0, t1)) - X(Math.max(s0, t0)), lh / labs.length); });
     }
+    y += lh + 6;
   }
+  if (nCh) {
+    // only lanes for channels that have been active so far
+    const used = [...Array(nCh).keys()].filter((k) => S.chans.some((r) => r && r[k] > S.thr));
+    const per = used.length ? Math.min(chH * nCh / used.length, 26) : 0;
+    const i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.chans.length, Math.ceil(t1 / dt));
+    for (const k of used) {
+      c.fillStyle = spkColor(k); c.fillText(`spk${k}${S.userCh === k ? " ★" : ""}`, 6, y + per * 0.7);
+      for (let i = i0; i < i1; i++) { const row = S.chans[i]; if (!row || row[k] < 0.05) continue;
+        c.globalAlpha = Math.min(1, row[k]); c.fillRect(X(i * dt), y, Math.max(1, X((i + 1) * dt) - X(i * dt)), per - 2); }
+      c.globalAlpha = 1; y += per;
+    }
+    renderSpkLegend(used);
+  } else if (S.spkSegs) renderSpkLegend([...new Set(S.spkSegs.map((x) => x[2]))]);
   // processed spans (offline models, pause-triggered)
   c.fillStyle = css("--accent"); c.globalAlpha = 0.10;
   S.proc.forEach(([s, e]) => { if (e > t0 && s < t1) c.fillRect(X(Math.max(s, t0)), 0, X(Math.min(e, t1)) - X(Math.max(s, t0)), H - 16); });

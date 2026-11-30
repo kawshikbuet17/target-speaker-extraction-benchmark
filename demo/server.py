@@ -51,9 +51,9 @@ async def auth(request, call_next):
 
 # ---------------------------------------------------------------- model registry
 def _shared_options() -> dict:
-    """Option sets defined as plain dict literals in adapters/_generic.py (GATE_OPTIONS, EMBED_OPTIONS, ...)."""
+    """Option sets defined as plain dict literals in adapter_lib/_generic.py (GATE_OPTIONS, EMBED_OPTIONS, ...)."""
     out = {}
-    for node in ast.parse((DEMO / "adapters" / "_generic.py").read_text()).body:
+    for node in ast.parse((DEMO / "adapter_lib" / "_generic.py").read_text()).body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", "").endswith("_OPTIONS"):
             out[node.targets[0].id] = ast.literal_eval(node.value)
     return out
