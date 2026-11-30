@@ -7,7 +7,7 @@ Approach: extract.
 - Params: 41,469,123 (measured: TD-SpeakerBeam 12,936,257 + RawNet3 28,532,866)
 
 ## Requirements
-GPU or CPU. Python 3.11. ESPnet 202511 with torch 2.5.1: ESPnet 202611 needs torchaudio ≥ 2.11, which brings a CUDA 13 torch that does not work on driver 560. Downloads 334 MB (both HF repos, including training plots).
+GPU or CPU. Python 3.11. ESPnet 202511 with torch 2.5.1: ESPnet 202611 needs torchaudio ≥ 2.11, which brings a CUDA 13 torch that does not work on driver 560. Downloads 167 MB (both HF repos, including training plots).
 
 ## Setup
 ```bash

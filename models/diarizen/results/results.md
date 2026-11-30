@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp32, CPU threads 20
 - Test set: tsebench-v1 (34 items, manifest 0e02e295d6076576)
 - Variants tested: BUT-FIT/diarizen-wavlm-large-s80-md (DiariZen commit 844f555): WavLM-large-s80 + Conformer EEND segmentation, WeSpeaker ResNet34-LM, VBx clustering; shipped config
-- Params: 76087406 (measured)  Disk: 583.33 MB
+- Params: 76087406 (measured)  Disk: 304.99 MB
 
 ## Speed and memory
 

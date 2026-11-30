@@ -136,23 +136,22 @@ def count_onnx_params(path: str | Path) -> int | None:
 
 
 def disk_size_mb(paths) -> float | None:
+    """Total size of files under the given paths. Each real file is counted once: HF cache folders hold blobs plus
+    snapshot symlinks to them, and a file reached both ways (or listed twice) is not double counted."""
     if isinstance(paths, (str, Path)):
         paths = [paths]
+    seen: set = set()
     total = 0
     for p in paths:
         p = Path(p)
-        if p.is_file():
-            total += p.stat().st_size
-        elif p.is_dir():
-            total += sum(f.stat().st_size for f in p.rglob("*") if f.is_file() and not f.is_symlink())
-            # HF cache uses symlinks into blobs; count resolved targets once
-            seen = set()
-            for f in p.rglob("*"):
-                if f.is_symlink() and f.is_file():
-                    t = f.resolve()
-                    if t not in seen:
-                        seen.add(t)
-                        total += t.stat().st_size
+        files = [p] if p.is_file() else (list(p.rglob("*")) if p.is_dir() else [])
+        for f in files:
+            if not f.is_file():
+                continue
+            t = f.resolve()
+            if t not in seen:
+                seen.add(t)
+                total += t.stat().st_size
     return round(total / 1e6, 2) if total else None
 
 

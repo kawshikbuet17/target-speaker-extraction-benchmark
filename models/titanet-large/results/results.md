@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp32, CPU threads 20
 - Test set: tsebench-v1 (160 items, manifest 0e02e295d6076576)
 - Variants tested: nvidia/speakerverification_en_titanet_large via nemo_toolkit 3.0.0
-- Params: 25325040 (measured)  Disk: 203.24 MB
+- Params: 25325040 (measured)  Disk: 101.62 MB
 
 ## Speed and memory
 

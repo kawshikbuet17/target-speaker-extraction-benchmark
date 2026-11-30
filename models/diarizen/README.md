@@ -7,7 +7,7 @@ Approach: gate (offline 2nd pass). Variants: `large` (WavLM-Large-s80, main) and
 - Params (measured, segmentation + WeSpeaker): Large 76,087,406 · Base 31,808,011
 
 ## Requirements
-GPU with a lot of memory: **13.5 GB peak (Large)** and 6.8 GB (Base) on the T4. Python 3.10 with torch 2.1.1 (pinned by DiariZen) and the bundled pyannote-audio fork. Downloads: 583 MB (Large), 229 MB (Base).
+GPU with a lot of memory: **13.5 GB peak (Large)** and 6.8 GB (Base) on the T4. Python 3.10 with torch 2.1.1 (pinned by DiariZen) and the bundled pyannote-audio fork. Downloads: 305 MB (Large), 128 MB (Base), each including the 27 MB WeSpeaker embedding.
 
 ## Setup
 ```bash

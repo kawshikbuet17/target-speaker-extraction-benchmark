@@ -4,7 +4,7 @@
 - Device: cuda (Tesla T4), precision fp32, CPU threads 20
 - Test set: tsebench-v1 (34 items, manifest 0e02e295d6076576)
 - Variants tested: wyz/td_speakerbeam_with_rawnet3_on_wsj0_2mix (100epoch) + espnet/voxcelebs12_rawnet3 (L2-normalized 192-dim embedding of the 16 kHz enrollment)
-- Params: 41469123 (measured)  Disk: 334.32 MB
+- Params: 41469123 (measured)  Disk: 167.16 MB
 
 ## Speed and memory
 

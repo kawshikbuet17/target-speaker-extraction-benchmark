@@ -7,7 +7,7 @@ Approach: speaker embedding.
 - Params: 25,325,040 (measured)
 
 ## Requirements
-GPU or CPU. Python 3.11, `nemo_toolkit[asr]` 3.0.0 with torch 2.8.0 (CUDA 12.8 build; works on driver 560). The venv is 7.4 GB. Checkpoint 203 MB (`.nemo` plus sample wavs in the HF repo).
+GPU or CPU. Python 3.11, `nemo_toolkit[asr]` 3.0.0 with torch 2.8.0 (CUDA 12.8 build; works on driver 560). The venv is 7.4 GB. Checkpoint 102 MB (`.nemo` plus sample wavs in the HF repo).
 
 ## Setup
 ```bash
