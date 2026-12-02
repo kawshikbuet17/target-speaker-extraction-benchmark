@@ -51,3 +51,7 @@ torch_cache/
 # demo UI runtime data
 demo/sessions/
 demo/logs/
+
+# run logs
+models/*/*.log
+demo/bench/*/*.log
