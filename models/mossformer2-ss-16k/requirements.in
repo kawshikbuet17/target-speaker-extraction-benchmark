@@ -1,0 +1,7 @@
+torch==2.5.1
+huggingface_hub<1.0
+numpy<2
+soundfile
+einops
+rotary_embedding_torch==0.8.3
+torchinfo

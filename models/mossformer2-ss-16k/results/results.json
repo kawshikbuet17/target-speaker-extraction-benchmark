@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "model": {
+    "folder": "mossformer2-ss-16k",
+    "name": "MossFormer2_SS_16K",
+    "approach": "separate",
+    "variants_tested": [
+      "alibabasglab/MossFormer2_SS_16K (2 speakers, 16 kHz)"
+    ],
+    "params": 55735410,
+    "params_source": "measured",
+    "disk_size_mb": 670.35,
+    "license": "Apache-2.0 (ClearerVoice-Studio code and weights)",
+    "commercial": "yes"
+  },
+  "status": "done",
+  "status_reason": null,
+  "date": "2026-12-02",
+  "env": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "cpu_name": "Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz",
+    "precision": "fp32",
+    "cpu_threads": 20,
+    "cuda_visible_devices_set": true,
+    "versions": {
+      "python": "3.10.20",
+      "torch": "2.5.1",
+      "numpy": "1.26.4"
+    }
+  },
+  "testset": {
+    "name": "tsebench-v1",
+    "manifest_sha256": "0e02e295d6076576",
+    "n_items": 34,
+    "timing_items": 8
+  },
+  "timing": {
+    "mode": "offline",
+    "warmup": 1,
+    "repeats": 3,
+    "pass_times_s": [
+      88.4237,
+      93.2272,
+      93.7616
+    ],
+    "total_audio_s": 195.81,
+    "total_proc_s": 93.2272,
+    "rtf": 0.47612,
+    "rtfx": 2.1,
+    "streaming": null,
+    "load_time_s": 2.832,
+    "algorithmic_latency_ms": 10000.0,
+    "algorithmic_latency_note": "separation window"
+  },
+  "memory": {
+    "peak_ram_mb": 1493.6,
+    "peak_gpu_mb": 1656.0,
+    "gpu_baseline_mb": 447.2,
+    "peak_gpu_torch_allocated_mb": 1444.3,
+    "gpu_sm_clock_mhz": {
+      "min": 300,
+      "median": 540,
+      "max": 1590
+    },
+    "gpu_temp_max_c": 85,
+    "gpu_thermal_throttle_frac": 0.445
+  },
+  "quality": {
+    "whisper_reference": {
+      "model": "large-v3-turbo",
+      "compute_type_gpu": "float16",
+      "compute_type_cpu": "int8",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "language": "en",
+      "condition_on_previous_text": false,
+      "vad_filter": false,
+      "word_timestamps": true,
+      "normalizer": "whisper EnglishTextNormalizer",
+      "device": "cuda"
+    },
+    "si_sdr_db": 14.904,
+    "si_sdri_db": 10.977,
+    "si_sdri_db_by_sir": {
+      "0": 11.143,
+      "5": 13.02,
+      "10": 8.768
+    },
+    "wer_synthetic_clean_target": 0.022,
+    "wer_synthetic_raw": 0.3133,
+    "wer_synthetic_processed": 0.1738,
+    "wer_real_raw": 0.2649,
+    "wer_real_processed": 0.2077,
+    "wer_synthetic_raw_median_item": 0.0495,
+    "wer_synthetic_processed_median_item": 0.0334,
+    "wer_real_raw_median_item": 0.1707,
+    "wer_real_processed_median_item": 0.0409,
+    "leaked_words_per_min_raw": 42.018,
+    "leaked_words_per_min_processed": 25.778,
+    "pick_agrees_with_oracle": 1.0,
+    "pick_embedding": "speechbrain/spkrec-ecapa-voxceleb (cosine)"
+  },
+  "not_measured": {},
+  "notes": [
+    "Chunked separation: 10 s windows, 2 s overlap; stream order aligned to the previous window by correlation on the overlap, linear crossfade (tsebench_common.separation.chunked). ClearerVoice's own long-file decode does not align the stream order between segments.",
+    "Each stream is scaled to the mixture RMS, as in ClearerVoice's decode.",
+    "Blind 2-speaker separation. The target stream is picked in scripts/score.py by ECAPA cosine to the enrollment.",
+    "Mixtures with 2 interferers have 3 speakers; the model still outputs 2 streams.",
+    "Extra candidate for soft mode (not a row of the xlsx)."
+  ]
+}
