@@ -9,11 +9,15 @@
 <body>
 <header>
   <h1>Target-speaker extraction · live demo</h1>
+  <nav class="tabs">
+    <button class="tab active" data-tab="live">Live demo</button>
+    <button class="tab" data-tab="bench">Benchmark results</button>
+  </nav>
   <span id="conn" class="pill">connecting…</span>
   <span id="gpu" class="pill muted"></span>
 </header>
 
-<main>
+<main id="tab-live">
   <aside>
     <section>
       <h2>Mode</h2>
@@ -149,6 +153,53 @@
   </section>
 </main>
 
+<div id="tab-bench" class="bench" hidden>
+  <section class="card">
+    <h2>What was measured</h2>
+    <div id="benchMeta" class="muted small"></div>
+    <div class="howto">
+      <div><b>Krisp WER</b> word error rate of the user's words on 10 real calls with a background talker. Lower is better. Raw call (no model): <b id="rawReal">–</b>. This is the main number for a voice agent.</div>
+      <div><b>Synthetic WER</b> 24 LibriSpeech mixtures with 1–2 overlapping talkers at 0–10 dB. Raw: <b id="rawSyn">–</b>. Clean target alone: 2.2%.</div>
+      <div><b>Leak</b> background words per minute that reach Whisper in background-only stretches. Lower is better.</div>
+      <div><b>SI-SDRi</b> how much cleaner the user's audio got (dB). Higher is better. Only for models that output audio.</div>
+      <div><b>RTF</b> compute time ÷ audio time. Under 1 = faster than real time. <b>Latency</b> = how much audio the model must wait for.</div>
+      <div><b>Real-time OK</b> streaming models whose slowest 5% of chunks still finish within the chunk length.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Which one to pick (customer care voice agent)</h2>
+    <div class="guide">
+      <div class="pick"><b>Live gate in front of Whisper (GPU)</b><span>Nemotron 3 Diarization + enrollment prefeed</span><em>Krisp 5.6% · 1.04 s latency</em></div>
+      <div class="pick"><b>Lowest added latency, user-only audio</b><span>REAL-TSE tfmap causal</span><em>Krisp 7.7% · 32 ms window · Apache-2.0</em></div>
+      <div class="pick"><b>CPU only</b><span>VoxLock int8</span><em>Krisp 9.6% · 64 ms</em></div>
+      <div class="pick"><b>Post-call transcripts / QA</b><span>DiariZen-Large or NeMo cascaded gate</span><em>Krisp 5.7% / 6.1% · offline</em></div>
+      <div class="pick"><b>No enrollment yet (soft)</b><span>Diarize + extract: Nemotron 3 + REAL-TSE</span><em>Krisp 8.2% with no reference</em></div>
+      <div class="pick"><b>Best pure separator (soft)</b><span>MossFormer2</span><em>11.6 dB all-speaker SI-SDRi · always 2 streams</em></div>
+    </div>
+    <div class="muted small">Full reasoning: docs/BASICS.md section 7. Click <b>Try</b> on any row to open it in the live demo.</div>
+  </section>
+
+  <section class="card">
+    <h2>Hard mode · keep the enrolled user <span class="muted small">(click a column to sort)</span></h2>
+    <div class="row">
+      <select id="bApproach"><option value="">all approaches</option></select>
+      <input id="bSearch" placeholder="search…">
+      <label><input type="checkbox" id="bWer" checked> only rows with a Krisp WER</label>
+      <label><input type="checkbox" id="bRt"> only real-time streaming</label>
+      <label><input type="checkbox" id="bDemo"> only in the live demo</label>
+    </div>
+    <div class="tablewrap"><table id="hardTable" class="btable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Soft mode · no enrollment, one stream per speaker</h2>
+    <div class="muted small">Oracle pick = the best stream for the user's words (upper bound). Blind pick = the stream with the most speech (what a system without a reference would do). Count exact = gave as many streams as there are speakers.</div>
+    <div class="tablewrap"><table id="softTable" class="btable"></table></div>
+  </section>
+</div>
+
 <script src="app.js"></script>
+<script src="bench.js"></script>
 </body>
 </html>

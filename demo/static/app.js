@@ -13,7 +13,7 @@ function spkColor(k) {
 }
 
 const S = {
-  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "hard", tracks: null, voiceprints: {}, gatedSeen: {},
+  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "hard", tracks: null, voiceprints: {}, gatedSeen: {}, spkBins: {},
   ws: null, running: false, mic: null,
   // timeline data
   inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [],
@@ -277,6 +277,7 @@ function onSpkChunks(ev) {
     const a = b64ToF32(c.audio_b64);
     t0 = c.t0;
     maxBins(S.outBins, c.t0, a);
+    setBins(S.spkBins[c.spk] || (S.spkBins[c.spk] = []), c.t0, a);
     S.lastOutT = Math.max(S.lastOutT, c.t0 + a.length / SR);
     if (c.how !== "extracted" && !S.gatedSeen[c.spk]) { S.gatedSeen[c.spk] = 1; log(`spk${c.spk}: no voiceprint yet, using the gated mixture until there is enough solo speech`); }
     if (sel === "all" || +sel === c.spk) {
@@ -303,7 +304,7 @@ function playChunk(f32) {
 function resetTimeline() {
   labelIdx.clear();
   S.words = []; S.partial = []; $("transcript").innerHTML = ""; $("trInfo").textContent = "";
-  S.tracks = null; S.voiceprints = {}; S.gatedSeen = {};
+  S.tracks = null; S.voiceprints = {}; S.gatedSeen = {}; S.spkBins = {};
   Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
@@ -364,7 +365,12 @@ function draw() {
   const laneH = (f) => (H - 30) * f * (nCh ? 1 : 1.6);
   // input
   let h = laneH(lanes[0][1]); c.fillStyle = css("--muted"); c.fillText("input", 6, y + h / 2); wave(S.inBins, css("--in"), y, h); y += h + 4;
-  h = laneH(lanes[1][1]); c.fillStyle = css("--muted"); c.fillText("output", 6, y + h / 2); wave(S.outBins, css("--out"), y, h); y += h + 4;
+  h = laneH(lanes[1][1]); c.fillStyle = css("--muted"); c.fillText("output", 6, y + h / 2);
+  const spkKeys = Object.keys(S.spkBins || {});
+  if (spkKeys.length) {  // one colour per speaker, overlaid
+    c.globalAlpha = 0.7; spkKeys.forEach((k) => wave(S.spkBins[k], spkColor(+k), y, h)); c.globalAlpha = 1;
+  } else wave(S.outBins, css("--out"), y, h);
+  y += h + 4;
   // target probability
   h = laneH(lanes[2][1]); c.fillStyle = css("--muted"); c.fillText(S.info.approach === "diarize" ? "any speech" : "target", 6, y + h / 2);
   if (S.tgt.dt) {
@@ -400,13 +406,16 @@ function draw() {
   if (nCh) {
     // only lanes for channels that have been active so far
     const used = [...Array(nCh).keys()].filter((k) => S.chans.some((r) => r && r[k] > S.thr));
-    const per = used.length ? Math.min(chH * nCh / used.length, 26) : 0;
+    const per = used.length ? Math.min(chH * nCh / used.length, Object.keys(S.spkBins || {}).length ? 44 : 26) : 0;
     const i0 = Math.max(0, Math.floor(t0 / dt)), i1 = Math.min(S.chans.length, Math.ceil(t1 / dt));
     for (const k of used) {
       c.fillStyle = spkColor(k); c.fillText(`spk${k}${S.userCh === k ? " ★" : ""}`, 6, y + per * 0.7);
+      const own = S.spkBins && S.spkBins[k];
       for (let i = i0; i < i1; i++) { const row = S.chans[i]; if (!row || row[k] < 0.05) continue;
-        c.globalAlpha = Math.min(1, row[k]); c.fillRect(X(i * dt), y, Math.max(1, X((i + 1) * dt) - X(i * dt)), per - 2); }
-      c.globalAlpha = 1; y += per;
+        c.globalAlpha = own ? 0.15 : Math.min(1, row[k]); c.fillRect(X(i * dt), y, Math.max(1, X((i + 1) * dt) - X(i * dt)), per - 2); }
+      c.globalAlpha = 1;
+      if (own) wave(own, spkColor(k), y, per - 2);  // this speaker's own separated / extracted waveform
+      y += per;
     }
     renderSpkLegend(used);
   } else if (S.spkSegs) renderSpkLegend([...new Set(S.spkSegs.map((x) => x[2]))]);

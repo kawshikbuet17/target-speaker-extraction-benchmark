@@ -62,6 +62,17 @@ eval/.venv/bin/python scripts/score_soft.py --collect      # README "Soft mode" 
 ```
 Measured on the T4: Nemotron combo RTF 0.195, Sortformer combo 0.259; REAL-TSE about 305 ms per speaker per 2 s hop; Krisp WER 8.2% / 12.3% with no enrollment (raw 26.5%). Details: `demo/bench/<slug>/results/`.
 
+**Live separation (MossFormer2, SepFormer, TIGER).** These separators are offline models. The demo runs them live on a sliding window:
+```
+every hop (2 s):  separate [4 s context + new 2 s] ─► 2 streams
+                  scale the streams so they add up to the input (least squares)
+                  match each stream to the one already shown (cosine on the context) ─► speaker keeps its colour
+                  emit the new 2 s of each stream
+```
+Each speaker gets its own coloured waveform lane, and the output lane overlays them. *hear speaker* plays one stream live. *separate every* and *context* are model options. On the shared T4, MossFormer2 needs about 1.5 s per window, so output is about 2–4 s behind the input; raise the hop if it falls behind.
+
+**Benchmark results tab.** The *Benchmark results* tab shows every measured number (from `models/*/results/results.json` and `soft.json`, served by `/api/bench`): Krisp and synthetic WER, leak, SI-SDRi, latency, RTF, real-time OK, GPU memory, license, plus the soft-mode table and a short "which one to pick" guide. Click a column to sort; *Try* opens that model in the live tab.
+
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
 
 Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) run on the whole recording when you press Stop.

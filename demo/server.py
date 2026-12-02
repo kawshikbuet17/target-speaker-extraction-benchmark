@@ -130,6 +130,81 @@ def api_models():
             "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")}
 
 
+# ---------------------------------------------------------------- benchmark results (Benchmark tab)
+def _first(q: dict, keys):
+    for k in keys:
+        if q.get(k) is not None:
+            return q[k]
+    return None
+
+
+def _bench_row(res: Path) -> dict:
+    r = json.loads(res.read_text())
+    m, t, q, mem = r.get("model") or {}, r.get("timing") or {}, r.get("quality") or {}, r.get("memory") or {}
+    st = t.get("streaming") or {}
+    tf = q.get("target_frames_real") or {}
+    sf_ = q.get("speech_frames_real") or {}
+    return {
+        "approach": m.get("approach"), "params": m.get("params"), "license": m.get("license"), "commercial": m.get("commercial"),
+        "status": r.get("status"), "status_reason": r.get("status_reason"),
+        "device": (r.get("env") or {}).get("device"), "precision": (r.get("env") or {}).get("precision"),
+        "mode": t.get("mode"), "rtf": t.get("rtf"),
+        "latency_ms": st.get("algorithmic_latency_ms") if st else t.get("algorithmic_latency_ms"),
+        "latency_note": None if st else t.get("algorithmic_latency_note"),
+        "chunk_p95_ms": (st.get("chunk_compute_ms") or {}).get("p95") if st else None,
+        "realtime_ok": st.get("realtime_ok") if st else None,
+        "gpu_mb": mem.get("peak_gpu_mb"), "ram_mb": mem.get("peak_ram_mb"),
+        "wer_real": _first(q, ["wer_real_gated", "wer_real_processed", "wer_real_tsasr"]),
+        "wer_syn": _first(q, ["wer_synthetic_gated", "wer_synthetic_processed", "wer_synthetic_tsasr"]),
+        "wer_real_raw": q.get("wer_real_raw"), "wer_syn_raw": q.get("wer_synthetic_raw"),
+        "sisdri": q.get("si_sdri_db"),
+        "leak": _first(q, ["leaked_words_per_min_gated", "leaked_words_per_min_processed", "leaked_words_per_min_tsasr"]),
+        "leak_raw": q.get("leaked_words_per_min_raw"),
+        "target_f1": tf.get("f1"), "speech_f1": sf_.get("f1"), "eer": q.get("eer"),
+    }
+
+
+@app.get("/api/bench")
+def api_bench():
+    plan = json.loads((ROOT / "models" / "plan.json").read_text())["models"]
+    summ = {}
+    sp = ROOT / "results" / "summary.csv"
+    if sp.exists():
+        import csv
+        summ = {r["folder"]: r for r in csv.DictReader(open(sp))}
+    adapters = {f.stem for f in (DEMO / "adapters").glob("*.py") if not f.name.startswith("_")}
+    hard = []
+    extra = [{"nn": None, "folder": f, "xlsx_name": None, "status": "done"} for f in ("mossformer2-ss-16k", "sepformer-whamr16k")]
+    for p in plan + extra:
+        f = p["folder"]
+        s = summ.get(f, {})
+        row = {"nn": p.get("nn"), "slug": f, "name": s.get("model") or p.get("xlsx_name") or f, "key_metric": s.get("key_metric"),
+               "status": s.get("status") or p.get("status"), "in_demo": f in adapters, "extra": p.get("nn") is None}
+        res = ROOT / "models" / f / "results" / "results.json"
+        if res.exists():
+            row.update({k: v for k, v in _bench_row(res).items() if v is not None or k not in row})
+            if not row.get("name") or row["name"] == f:
+                row["name"] = json.loads(res.read_text())["model"].get("name") or f
+        hard.append(row)
+    soft = []
+    for slug, base in [(f, ROOT / "models" / f) for f in ("tiger", "pyannote-separation-ami", "mossformer2-ss-16k", "sepformer-whamr16k")] + \
+                      [(c, DEMO / "bench" / c) for c in COMBOS]:
+        p = base / "results" / "soft.json"
+        if not p.exists():
+            continue
+        d = json.loads(p.read_text())
+        q = d.get("quality") or {}
+        tj = base / "results" / "timing.json"
+        rtf = json.loads(tj.read_text()).get("rtf") if tj.exists() else next((h.get("rtf") for h in hard if h["slug"] == slug), None)
+        soft.append({"slug": slug, "name": d.get("name") or slug, "in_demo": slug in adapters or slug in COMBOS, "rtf": rtf,
+                     **{k: q.get(k) for k in ("streams_mean_synthetic", "streams_mean_real", "count_exact_synthetic", "count_exact_real",
+                                              "all_speaker_si_sdri_db", "wer_synthetic_oracle", "wer_synthetic_blind",
+                                              "wer_real_oracle", "wer_real_blind", "wer_real_raw", "wer_synthetic_raw",
+                                              "blind_is_oracle_rate")}})
+    return {"hard": hard, "soft": soft, "gpu": "Tesla T4 (shared, often thermally throttled)",
+            "testset": "tsebench-v1: 24 synthetic LibriSpeech mixtures + 10 real Krisp calls"}
+
+
 # ---------------------------------------------------------------- uploads
 def decode_to_16k(src: Path, dst: Path):
     subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1", "-ar", str(SR),

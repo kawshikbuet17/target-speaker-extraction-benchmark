@@ -13,7 +13,7 @@ Each model has its own folder, its own environment, and a README.
 ```
 README.md                    this file: overview, results, blockers
 docs/BASICS.md               speech basics for voice agents: concepts, how models work, how to choose
-demo/                        live demo UI (mic / file simulation, live diarization + transcript)
+demo/                        live demo UI (mic / file simulation, live diarization + transcript, Benchmark results tab)
 demo/bench/<combo>/          soft benchmark results of the diarize + extract combos
 CLAUDE.md                    working rules for this repo
 target_user_extraction_models.xlsx   input list (read-only)
