@@ -13,7 +13,7 @@ function spkColor(k) {
 }
 
 const S = {
-  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "hard", tracks: null,
+  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "hard", tracks: null, voiceprints: {}, gatedSeen: {},
   ws: null, running: false, mic: null,
   // timeline data
   inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [],
@@ -34,6 +34,10 @@ function setBins(arr, t0, x) {
     for (let j = i; j < Math.min(x.length, i + Math.round(BIN * SR)); j++) m = Math.max(m, Math.abs(x[j]));
     arr[Math.floor((t0 + i / SR) / BIN)] = m;
   }
+}
+function maxBins(arr, t0, x) {  // like setBins, but keeps the louder value (several speakers in one lane)
+  const tmp = []; setBins(tmp, t0, x);
+  tmp.forEach((v, i) => { if (v != null) arr[i] = Math.max(arr[i] || 0, v); });
 }
 function b64ToF32(b64) {
   const bin = atob(b64), n = bin.length / 2, out = new Float32Array(n);
@@ -195,7 +199,12 @@ function onResult(ev) {
     (fr.chans || []).forEach((row, i) => (S.chans[i0 + i] = row));
     S.lastOutT = Math.max(S.lastOutT, fr.t0 + fr.target.length * fr.dt);
   }
-  if (ev.step_ms != null) $("mStep").textContent = `${ev.step_ms.toFixed ? ev.step_ms.toFixed(0) : ev.step_ms} ms`;
+  if (ev.spk_chunks && ev.spk_chunks.length) onSpkChunks(ev);
+  if (ev.step_ms != null) $("mStep").textContent = `${ev.step_ms.toFixed ? ev.step_ms.toFixed(0) : ev.step_ms} ms` + (ev.ext_ms != null ? ` · extract ${ev.ext_ms.toFixed(0)} ms/spk` : "");
+  if (ev.voiceprints) {
+    const vp = Object.keys(ev.voiceprints).filter((k) => !S.voiceprints[k]);
+    vp.forEach((k) => { S.voiceprints[k] = ev.voiceprints[k]; log(`voiceprint ready for ${k} (${ev.voiceprints[k]} s of solo speech): its track is now extracted, not just gated`); toast(`voiceprint ready: ${k}`, "ok"); });
+  }
   if (ev.active) {
     const now = ev.active.length ? ev.active.map((k) => `<span style="color:${spkColor(k)}">● spk${k}</span>`).join(" ") : "nobody";
     $("mTarget").innerHTML = now + (ev.target_channel != null ? ` <span class="muted small">(user = spk${ev.target_channel})</span>` : "");
@@ -236,7 +245,7 @@ function onSaved(ev) {
   $("players").innerHTML = `<div>Input (${ev.duration} s)</div><audio controls src="${ev.input_url}"></audio>` +
     (ev.output_url ? `<div>Model output</div><audio controls src="${ev.output_url}"></audio>
      <div><a href="${ev.output_url}" download>download output</a> · <a href="${ev.input_url}" download>download input</a></div>`
-      : `<div class="muted">This model gives no audio output (see the activity lanes).</div>`);
+      : `<div class="muted">${(S.tracks || []).length ? "One output per speaker (below)." : "This model gives no audio output (see the activity lanes)."}</div>`);
 }
 
 // ------------------------------------------------------------------ audio in
@@ -260,6 +269,23 @@ function stopMic() {
   S.mic.src.disconnect(); S.mic.stream.getTracks().forEach((t) => t.stop());
   S.mic = null;
 }
+// diarize + extract combos: one extracted chunk per active speaker and hop
+function onSpkChunks(ev) {
+  const sel = $("hearSpk").value;
+  let mix = null, t0 = 0;
+  for (const c of ev.spk_chunks) {
+    const a = b64ToF32(c.audio_b64);
+    t0 = c.t0;
+    maxBins(S.outBins, c.t0, a);
+    S.lastOutT = Math.max(S.lastOutT, c.t0 + a.length / SR);
+    if (c.how !== "extracted" && !S.gatedSeen[c.spk]) { S.gatedSeen[c.spk] = 1; log(`spk${c.spk}: no voiceprint yet, using the gated mixture until there is enough solo speech`); }
+    if (sel === "all" || +sel === c.spk) {
+      if (!mix) mix = new Float32Array(a.length);
+      for (let i = 0; i < Math.min(a.length, mix.length); i++) mix[i] += a[i];
+    }
+  }
+  if (mix && $("monitor").checked && ev.type === "result") playChunk(mix.map((v) => Math.max(-1, Math.min(1, v))));
+}
 function hearOnly(a, ev) {
   const k = $("hearSpk").value;
   if (k === "all" || !ev.frames || !ev.frames.chans) return a;
@@ -277,7 +303,7 @@ function playChunk(f32) {
 function resetTimeline() {
   labelIdx.clear();
   S.words = []; S.partial = []; $("transcript").innerHTML = ""; $("trInfo").textContent = "";
-  S.tracks = null;
+  S.tracks = null; S.voiceprints = {}; S.gatedSeen = {};
   Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";

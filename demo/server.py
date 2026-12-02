@@ -22,6 +22,7 @@ from fastapi import FastAPI, File, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from combo import COMBOS, ComboWorker, combo_meta, installed as combo_installed
 from workers import ROOT, Worker
 
 DEMO = ROOT / "demo"
@@ -103,6 +104,8 @@ def registry() -> list[dict]:
         m["modes"] = norm_modes(m)
         out.append({"slug": slug, "row": plan.get(slug, {}).get("nn"), **m, "benchmark": key,
                     "installed": (ROOT / "models" / slug / ".venv" / "bin" / "python").exists()})
+    for slug in COMBOS:  # two models run together as one (diarizer + extractor), see demo/combo.py
+        out.append({"slug": slug, "row": None, **combo_meta(slug), "benchmark": None, "installed": combo_installed(slug)})
     return sorted(out, key=lambda r: (r.get("row") or "99", r["slug"]))
 
 
@@ -189,7 +192,7 @@ class Active:
         if self.worker and self.slug == slug and self.worker.device == device and self.options == options:
             return self.info
         await self.unload()
-        w = Worker(slug, device)
+        w = ComboWorker(slug, device) if slug in COMBOS else Worker(slug, device)
         res, _ = await asyncio.to_thread(w.request, "load", None, options=options)
         if not res.get("ok"):
             w.close()

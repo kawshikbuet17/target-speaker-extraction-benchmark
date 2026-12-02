@@ -41,6 +41,19 @@ Each model needs its own `models/<slug>/.venv` (run its `setup.sh`) and an adapt
 
 **Pause trigger (offline models).** Offline models can't process audio chunk by chunk. With *offline models run: after each pause*, the server watches the input level in 20 ms frames. When speech is followed by a quiet stretch longer than *pause length* (default 1.5 s; quiet = below *silence* dBFS, default −45), it runs the model on the speech since the last cut, in the background, while audio keeps coming in. Each processed span is shaded on the timeline, and its result appears at the right time. *Stop* processes the last span. With *only at Stop*, the model runs once on the whole recording.
 
+**Soft separation for many speakers (diarize + extract).** The two *Diarize + extract* entries (Soft mode) run two models as one: a streaming diarizer (Nemotron 3, up to 8 speakers, or Sortformer v2.1, up to 4) and REAL-TSE. No enrollment is given. Each speaker's voiceprint is cut from their own solo speech.
+```
+mic ─► diarizer (all speakers, live) ─► who speaks when (10 ms frames)
+          │
+          └─ frames where only spk k talks ─► spk k voiceprint (needs 3 s, grows to 6 s)
+every 2 s, for each speaker who talked in those 2 s:
+   voiceprint ready?  yes ─► REAL-TSE on (4 s context + 2 s) ─► keep last 2 s ─► level-match, gate ─► spk k track
+                      no  ─► the mixture, gated to spk k's activity (stand-in)
+Stop ─► one wav per speaker
+```
+*hear speaker* plays one speaker's extracted audio live. All numbers above are options. On the T4 it adds about 1.5 GB, one extraction takes about 0.43 s per speaker per 2 s hop (real time up to about 4 people talking at once), and output is about 3 s behind.
+Limit: a speaker who never talks alone never gets a voiceprint (fully overlapped speech, like our synthetic mixtures), so their track stays the gated mixture.
+
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
 
 Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) run on the whole recording when you press Stop.
