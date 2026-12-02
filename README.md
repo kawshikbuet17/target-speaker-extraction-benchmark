@@ -14,6 +14,7 @@ Each model has its own folder, its own environment, and a README.
 README.md                    this file: overview, results, blockers
 docs/BASICS.md               speech basics for voice agents: concepts, how models work, how to choose
 demo/                        live demo UI (mic / file simulation, live diarization + transcript)
+demo/bench/<combo>/          soft benchmark results of the diarize + extract combos
 CLAUDE.md                    working rules for this repo
 target_user_extraction_models.xlsx   input list (read-only)
 common/                      pip package tsebench_common: audio I/O, timing, memory, results.json schema
@@ -21,8 +22,10 @@ eval/                        shared scoring env (faster-whisper, jiwer, SpeechBr
 scripts/build_testset.py     builds data/ (fixed seed)
 scripts/score.py             scores one model's outputs -> results.json "quality"
 scripts/collect_results.py   builds results/summary.csv and the tables below
+scripts/score_soft.py        soft mode (no enrollment) score; --collect builds results/soft_summary.csv + table
 models/plan.json             execution order and folder names
 models/<slug>/              one folder per xlsx row, no number prefix (own .venv, gitignored)
+                             + 2 extra soft-mode separators (mossformer2-ss-16k, sepformer-whamr16k)
 results/summary.csv          one row per model
 data/, cache/                test set and model caches (gitignored)
 ```
@@ -238,6 +241,43 @@ GPU: Tesla T4. Test set: tsebench-v1 (manifest 0e02e295d6076576).
 | 48 | REAL-TSE baseline tfmap_context_causal_100 (WeSep BSRNN) | cuda | fp32 | 0.0423 | 32 ms (one 512-sample STFT window (causal BSRNN); not run as a stream here) | n/a | 9566 MB | 1666 MB | WER syn 31.3%→13.8%, real 26.5%→7.7%; SI-SDRi 8.8 dB; leak 42.0→3.9 w/min |
 | 49 | WeSep pretrained BSRNN + ECAPA (VoxCeleb1) | cuda | fp32 | 0.0538 | whole file (non-causal BSRNN) | n/a | 14236 MB | 1383 MB | WER syn 31.3%→10.8%, real 26.5%→13.1%; SI-SDRi 10.7 dB; leak 42.0→15.0 w/min |
 <!-- RESULTS:END -->
+
+## Soft mode (no enrollment)
+
+Hard mode keeps one known user (the tables above). Soft mode gets no reference: the model must find the speakers and give one stream per speaker.
+
+```
+mixture ─► separator (2 fixed streams)          ─┐
+mixture ─► diarizer ─► solo speech = voiceprint  ├─► one wav per speaker ─► which one is "the customer"?
+               └─► REAL-TSE per speaker (combo) ─┘      oracle pick: best WER (upper bound)
+                                                         blind pick: the stream with the most speech
+```
+
+- **Streams**: how many speakers the model gave back. True count: synthetic 2 or 3, Krisp 2.
+- **All-speaker SI-SDRi**: for every true speaker, the best stream's SI-SDR gain, averaged (synthetic). Is everyone separated?
+- **WER oracle / blind**: WER of the main speaker on the best stream / on the stream with the most speech.
+- Separators: `python scripts/score_soft.py --model-dir models/<slug>`. Combos (demo): `demo/bench_combo.py`, then `score_soft.py --model-dir demo/bench/<slug>`. Table: `python scripts/score_soft.py --collect`.
+- MossFormer2 and SepFormer are extra candidates for soft mode (not rows of the xlsx). Their folders follow the same layout.
+
+<!-- SOFT:start -->
+| Model | Streams syn / Krisp (true 2–3 / 2) | Count exact syn / Krisp | All-speaker SI-SDRi | WER syn oracle / blind | WER Krisp oracle / blind | Blind = oracle |
+|---|---|---|---|---|---|---|
+| TIGER (speech) | 2.0 / 2.0 | 50.0% / 100.0% | 9.5 dB | 17.8% / 93.6% | 15.0% / 15.0% | 50.0% |
+| pyannote speech-separation-ami-1.0 (separate + ECAPA pick) | 2.33 / 1.5 | 29.2% / 50.0% | -5.2 dB | 89.0% / 143.2% | 26.0% / 26.0% | 67.7% |
+| MossFormer2_SS_16K | 2.0 / 2.0 | 50.0% / 100.0% | 11.6 dB | 17.4% / 90.8% | 20.8% / 137.7% | 23.5% |
+| SepFormer (WHAMR! 16 kHz) | 2.0 / 2.0 | 50.0% / 100.0% | 4.9 dB | 17.8% / 96.1% | 25.6% / 105.1% | 32.4% |
+| Diarize + extract: Nemotron 3 + REAL-TSE | 2.62 / 2.0 | 87.5% / 60.0% | 0.2 dB | 10.2% / 60.2% | 8.2% / 8.2% | 35.3% |
+| Diarize + extract: Sortformer v2.1 + REAL-TSE | 3.08 / 2.4 | 41.7% / 30.0% | 0.5 dB | 10.8% / 48.8% | 12.3% / 12.3% | 52.9% |
+
+Raw mixture WER: synthetic 31.3%, Krisp 26.5%.
+<!-- SOFT:end -->
+
+What this shows (T4, 2026-12-02):
+- **Best soft result on real calls: diarize + extract (Nemotron 3 + REAL-TSE).** Krisp WER 8.2% with no enrollment (raw 26.5%). Hard-mode REAL-TSE with an enrollment gets 7.7%. Each speaker's voiceprint comes from their own solo speech. RTF 0.195 (streamed in 200 ms pushes), extractor 307 ms per speaker per 2 s hop.
+- **Its limit: speech where nobody talks alone.** Our synthetic mixtures overlap the whole time. 13 of 34 items got no voiceprint, so those tracks stay as the gated mixture. That is why its all-speaker SI-SDRi is only 0.2 dB, even though the oracle-pick WER is the best (10.2%).
+- **Best pure separator: MossFormer2.** All-speaker SI-SDRi 11.6 dB (TIGER 9.5, SepFormer-WHAMR 4.9). It always gives 2 streams, so with 3 speakers one stream holds 2 voices.
+- **The blind pick is the weak step.** "The stream with the most speech" works on Krisp for TIGER and the combos (blind = oracle WER). It fails for MossFormer2 and SepFormer on Krisp (137.7% / 105.1% WER): each stream is scaled to the mixture level, so residue counts as speech. It also fails on synthetic, where the interferers talk longer than the target. In a voice agent, pick the customer by channel, by who spoke first, or by the agent's own turn-taking, not by talk time alone.
+- pyannote separation-ami is a meeting model (AMI). It is poor on this test set (−5.2 dB).
 
 ## Blockers
 

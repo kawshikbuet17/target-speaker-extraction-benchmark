@@ -1,0 +1,7 @@
+model,folder,streams_mean_synthetic,count_exact_synthetic,streams_mean_real,count_exact_real,all_speaker_si_sdri_db,target_best_si_sdri_db,wer_synthetic_raw,wer_synthetic_oracle,wer_synthetic_blind,wer_real_raw,wer_real_oracle,wer_real_blind,blind_is_oracle_rate
+TIGER (speech),tiger,2.0,0.5,2.0,1.0,9.462,8.252,0.3133,0.1775,0.9364,0.2649,0.1505,0.1505,0.5
+pyannote speech-separation-ami-1.0 (separate + ECAPA pick),pyannote-separation-ami,2.33,0.2917,1.5,0.5,-5.157,-10.407,0.3133,0.8898,1.4321,0.2649,0.26,0.26,0.6765
+MossFormer2_SS_16K,mossformer2-ss-16k,2.0,0.5,2.0,1.0,11.619,10.977,0.3133,0.1738,0.9082,0.2649,0.2077,1.3769,0.2353
+SepFormer (WHAMR! 16 kHz),sepformer-whamr16k,2.0,0.5,2.0,1.0,4.874,2.427,0.3133,0.1775,0.9608,0.2649,0.2562,1.051,0.3235
+Diarize + extract: Nemotron 3 + REAL-TSE,combo-nemotron-realtse,2.62,0.875,2.0,0.6,0.219,0.572,0.3133,0.1016,0.6022,0.2649,0.0821,0.0821,0.3529
+Diarize + extract: Sortformer v2.1 + REAL-TSE,combo-sortformer-realtse,3.08,0.4167,2.4,0.3,0.521,0.933,0.3133,0.1077,0.4884,0.2649,0.1231,0.1231,0.5294

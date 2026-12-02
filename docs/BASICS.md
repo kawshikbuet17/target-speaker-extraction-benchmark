@@ -169,6 +169,26 @@ Instead of cleaning audio, the STT model itself takes the call plus a hint about
 
 These **replace** your STT. Choose them only if you're free to change it; otherwise put a gate or extractor in front of the STT you have.
 
+### 3.10 Hard vs soft target speaker
+Analogy: hard mode is a bouncer with a photo of the guest. Soft mode is a host who has no photo, sorts everyone into tables, and then has to guess which table is the guest.
+
+- **Hard (with enrollment):** you give the model a few seconds of the caller first. It keeps that voice only. All the tables in section 7 and the main README results are hard mode.
+- **Soft (no enrollment):** the model finds the speakers on its own and gives **one stream per speaker**. You still have to decide which stream is the caller.
+
+```
+hard:  call + caller clip ─► model ─► caller only
+soft:  call ─► model ─► spk0, spk1, (spk2 ...) ─► pick the caller ─► STT
+                 │
+                 ├─ separator: always N fixed streams (MossFormer2, TIGER: 2)
+                 └─ diarize + extract: diarizer finds speakers live; each speaker's solo speech
+                    becomes their voiceprint; REAL-TSE extracts each one (demo "Diarize + extract")
+```
+
+What we measured (README "Soft mode"):
+- **Diarize + extract (Nemotron 3 + REAL-TSE)** reached 8.2% WER on the real calls with no enrollment (hard REAL-TSE: 7.7%). It needs each speaker to talk alone for about 3 s. When people always overlap, no voiceprint forms.
+- **MossFormer2** separates best (11.6 dB all-speaker SI-SDRi), but always gives exactly 2 streams.
+- **Picking the caller is the hard part.** "The stream with the most speech" is right on the real calls for some models and badly wrong for others (WER over 100%). In a voice agent, use stronger hints: the caller usually speaks first after the greeting, answers the bot's questions, and is the loudest near-field voice. Once you know which stream is the caller, save its voiceprint and switch to hard mode for the rest of the call.
+
 ---
 
 ## 4. Latency: the voice agent's budget
@@ -298,6 +318,8 @@ The pattern: tools for **one known user** (Teams, VoiceFilter-Lite, Alexa) use a
 | AEC | Acoustic echo cancellation: removes the bot's own voice from the input |
 | Caller / target speaker | The person the bot must listen to |
 | Interferer / background voice | Anyone else the mic hears |
+| Hard / soft target speaker | With an enrollment of the caller / without one (find all speakers, then pick) |
+| Blind pick | Choosing the caller's stream with no enrollment (e.g. the stream with the most speech) |
 | Enrollment | A few seconds of the caller's voice (first answer or stored profile) |
 | VAD | Is anyone speaking? (per frame; doesn't know who) |
 | Embedding / voiceprint | A vector describing a voice |

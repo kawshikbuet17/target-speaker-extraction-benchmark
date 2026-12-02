@@ -1,0 +1,273 @@
+{
+ "slug": "combo-nemotron-realtse",
+ "device": "cuda",
+ "push_ms": 200,
+ "load_s": 78.15,
+ "n_items": 34,
+ "rtf": 0.195,
+ "push_ms_mean": 37.0,
+ "push_ms_p95": 309.8,
+ "push_ms_max": 6790.3,
+ "extract_ms_mean": 307.1,
+ "extract_ms_p95": 339.8,
+ "items_with_no_voiceprint": 13,
+ "note": "as fast as possible (not paced); one warm process; extractor runs once per active speaker per hop",
+ "per_item": {
+  "syn_000": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 5.0,
+    "spk1": 3.8
+   },
+   "extractor_calls": 9,
+   "rtf": 0.686
+  },
+  "syn_001": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk1": 3.4,
+    "spk0": 3.3
+   },
+   "extractor_calls": 4,
+   "rtf": 0.138
+  },
+  "syn_002": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 3.5
+   },
+   "extractor_calls": 2,
+   "rtf": 0.14
+  },
+  "syn_003": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk1": 3.0,
+    "spk0": 5.4
+   },
+   "extractor_calls": 5,
+   "rtf": 0.159
+  },
+  "syn_004": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.082
+  },
+  "syn_005": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.088
+  },
+  "syn_006": {
+   "speakers_found": 4,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.085
+  },
+  "syn_007": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.083
+  },
+  "syn_008": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 5.3
+   },
+   "extractor_calls": 3,
+   "rtf": 0.151
+  },
+  "syn_009": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk1": 3.2
+   },
+   "extractor_calls": 2,
+   "rtf": 0.148
+  },
+  "syn_010": {
+   "speakers_found": 2,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.081
+  },
+  "syn_011": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 4.4
+   },
+   "extractor_calls": 2,
+   "rtf": 0.113
+  },
+  "syn_012": {
+   "speakers_found": 4,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.087
+  },
+  "syn_013": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.081
+  },
+  "syn_014": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.082
+  },
+  "syn_015": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.08
+  },
+  "syn_016": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 4.9
+   },
+   "extractor_calls": 2,
+   "rtf": 0.114
+  },
+  "syn_017": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk1": 4.1
+   },
+   "extractor_calls": 2,
+   "rtf": 0.111
+  },
+  "syn_018": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 6.0
+   },
+   "extractor_calls": 8,
+   "rtf": 0.196
+  },
+  "syn_019": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 5.1
+   },
+   "extractor_calls": 9,
+   "rtf": 0.238
+  },
+  "syn_020": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.085
+  },
+  "syn_021": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.086
+  },
+  "syn_022": {
+   "speakers_found": 4,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.081
+  },
+  "syn_023": {
+   "speakers_found": 3,
+   "voiceprints_s": {},
+   "extractor_calls": 0,
+   "rtf": 0.082
+  },
+  "krisp_work_211": {
+   "speakers_found": 3,
+   "voiceprints_s": {
+    "spk2": 5.0,
+    "spk0": 6.0
+   },
+   "extractor_calls": 9,
+   "rtf": 0.156
+  },
+  "krisp_work_215": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 6.0,
+    "spk1": 6.0
+   },
+   "extractor_calls": 32,
+   "rtf": 0.2
+  },
+  "krisp_work_240": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 6.0,
+    "spk1": 6.0
+   },
+   "extractor_calls": 53,
+   "rtf": 0.287
+  },
+  "krisp_work_261": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk1": 6.0,
+    "spk0": 5.3
+   },
+   "extractor_calls": 26,
+   "rtf": 0.225
+  },
+  "krisp_call_center_022": {
+   "speakers_found": 3,
+   "voiceprints_s": {
+    "spk1": 6.0
+   },
+   "extractor_calls": 20,
+   "rtf": 0.21
+  },
+  "krisp_call_center_031": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 6.0,
+    "spk1": 6.0
+   },
+   "extractor_calls": 48,
+   "rtf": 0.283
+  },
+  "krisp_call_center_089": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 6.0,
+    "spk1": 6.0
+   },
+   "extractor_calls": 27,
+   "rtf": 0.237
+  },
+  "krisp_call_center_103": {
+   "speakers_found": 2,
+   "voiceprints_s": {
+    "spk0": 6.0,
+    "spk1": 6.0
+   },
+   "extractor_calls": 36,
+   "rtf": 0.234
+  },
+  "krisp_phone_calls_110": {
+   "speakers_found": 1,
+   "voiceprints_s": {
+    "spk0": 6.0
+   },
+   "extractor_calls": 14,
+   "rtf": 0.215
+  },
+  "krisp_phone_calls_125": {
+   "speakers_found": 1,
+   "voiceprints_s": {
+    "spk0": 6.0
+   },
+   "extractor_calls": 6,
+   "rtf": 0.168
+  }
+ }
+}

@@ -54,6 +54,14 @@ Stop ─► one wav per speaker
 *hear speaker* plays one speaker's extracted audio live. All numbers above are options. On the T4 it adds about 1.5 GB, one extraction takes about 0.43 s per speaker per 2 s hop (real time up to about 4 people talking at once), and output is about 3 s behind.
 Limit: a speaker who never talks alone never gets a voiceprint (fully overlapped speech, like our synthetic mixtures), so their track stays the gated mixture.
 
+Benchmark the combos on the test set (no enrollment), then score them in soft mode:
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<gpu> demo/.venv/bin/python demo/bench_combo.py combo-nemotron-realtse
+eval/.venv/bin/python scripts/score_soft.py --model-dir demo/bench/combo-nemotron-realtse --name "Diarize + extract: Nemotron 3 + REAL-TSE"
+eval/.venv/bin/python scripts/score_soft.py --collect      # README "Soft mode" table
+```
+Measured on the T4: Nemotron combo RTF 0.195, Sortformer combo 0.259; REAL-TSE about 305 ms per speaker per 2 s hop; Krisp WER 8.2% / 12.3% with no enrollment (raw 26.5%). Details: `demo/bench/<slug>/results/`.
+
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
 
 Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) run on the whole recording when you press Stop.

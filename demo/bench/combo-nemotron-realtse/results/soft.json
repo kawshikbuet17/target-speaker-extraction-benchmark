@@ -1,0 +1,321 @@
+{
+ "name": "Diarize + extract: Nemotron 3 + REAL-TSE",
+ "testset_manifest_sha256": "0e02e295d6076576",
+ "quality": {
+  "whisper_reference": {
+   "model": "large-v3-turbo",
+   "compute_type_gpu": "float16",
+   "compute_type_cpu": "int8",
+   "beam_size": 5,
+   "temperature": 0.0,
+   "language": "en",
+   "condition_on_previous_text": false,
+   "vad_filter": false,
+   "word_timestamps": true,
+   "normalizer": "whisper EnglishTextNormalizer"
+  },
+  "n_items": 34,
+  "blind_pick": "stream with the most speech (20 ms frames within 30 dB of its peak, above -50 dBFS)",
+  "streams_mean_synthetic": 2.62,
+  "count_exact_synthetic": 0.875,
+  "wer_synthetic_raw": 0.3133,
+  "wer_synthetic_oracle": 0.1016,
+  "wer_synthetic_blind": 0.6022,
+  "streams_mean_real": 2.0,
+  "count_exact_real": 0.6,
+  "wer_real_raw": 0.2649,
+  "wer_real_oracle": 0.0821,
+  "wer_real_blind": 0.0821,
+  "all_speaker_si_sdri_db": 0.219,
+  "target_best_si_sdri_db": 0.572,
+  "blind_is_oracle_rate": 0.3529
+ },
+ "per_item": {
+  "syn_000": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -3.484,
+   "target_best_si_sdri": -2.044,
+   "wer_oracle": 0.0444,
+   "wer_blind": 0.3556,
+   "blind_is_oracle": false
+  },
+  "syn_001": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -2.271,
+   "target_best_si_sdri": -2.051,
+   "wer_oracle": 0.0,
+   "wer_blind": 1.0465,
+   "blind_is_oracle": false
+  },
+  "syn_002": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -0.872,
+   "target_best_si_sdri": 1.604,
+   "wer_oracle": 0.0,
+   "wer_blind": 1.1739,
+   "blind_is_oracle": false
+  },
+  "syn_003": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -2.916,
+   "target_best_si_sdri": -1.978,
+   "wer_oracle": 0.3235,
+   "wer_blind": 1.4412,
+   "blind_is_oracle": false
+  },
+  "syn_004": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.077,
+   "target_best_si_sdri": 0.036,
+   "wer_oracle": 0.2778,
+   "wer_blind": 0.5,
+   "blind_is_oracle": false
+  },
+  "syn_005": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.053,
+   "target_best_si_sdri": -0.59,
+   "wer_oracle": 0.375,
+   "wer_blind": 0.8333,
+   "blind_is_oracle": false
+  },
+  "syn_006": {
+   "streams": 4,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.97,
+   "target_best_si_sdri": 1.528,
+   "wer_oracle": 0.0667,
+   "wer_blind": 1.0,
+   "blind_is_oracle": false
+  },
+  "syn_007": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.545,
+   "target_best_si_sdri": 1.557,
+   "wer_oracle": 1.4211,
+   "wer_blind": 1.8947,
+   "blind_is_oracle": false
+  },
+  "syn_008": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -1.141,
+   "target_best_si_sdri": 1.88,
+   "wer_oracle": 0.0645,
+   "wer_blind": 0.3871,
+   "blind_is_oracle": false
+  },
+  "syn_009": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -1.314,
+   "target_best_si_sdri": -3.531,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.4444,
+   "blind_is_oracle": false
+  },
+  "syn_010": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": 0.324,
+   "target_best_si_sdri": 0.547,
+   "wer_oracle": 0.0256,
+   "wer_blind": 0.9487,
+   "blind_is_oracle": false
+  },
+  "syn_011": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -0.971,
+   "target_best_si_sdri": 2.107,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.0,
+   "blind_is_oracle": true
+  },
+  "syn_012": {
+   "streams": 4,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.46,
+   "target_best_si_sdri": 1.574,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.2059,
+   "blind_is_oracle": false
+  },
+  "syn_013": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.884,
+   "target_best_si_sdri": 1.508,
+   "wer_oracle": 0.0714,
+   "wer_blind": 1.0,
+   "blind_is_oracle": false
+  },
+  "syn_014": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.655,
+   "target_best_si_sdri": 1.443,
+   "wer_oracle": 0.1316,
+   "wer_blind": 0.7105,
+   "blind_is_oracle": false
+  },
+  "syn_015": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 1.554,
+   "target_best_si_sdri": 2.327,
+   "wer_oracle": 0.0312,
+   "wer_blind": 0.75,
+   "blind_is_oracle": false
+  },
+  "syn_016": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -0.841,
+   "target_best_si_sdri": 1.488,
+   "wer_oracle": 0.0294,
+   "wer_blind": 0.0588,
+   "blind_is_oracle": false
+  },
+  "syn_017": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": -0.426,
+   "target_best_si_sdri": 0.798,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.0588,
+   "blind_is_oracle": false
+  },
+  "syn_018": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": 3.246,
+   "target_best_si_sdri": 1.027,
+   "wer_oracle": 0.0208,
+   "wer_blind": 1.25,
+   "blind_is_oracle": false
+  },
+  "syn_019": {
+   "streams": 2,
+   "true_speakers": 2,
+   "all_speaker_si_sdri": 7.788,
+   "target_best_si_sdri": 0.355,
+   "wer_oracle": 0.1351,
+   "wer_blind": 0.1351,
+   "blind_is_oracle": true
+  },
+  "syn_020": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.913,
+   "target_best_si_sdri": 1.849,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.0455,
+   "blind_is_oracle": false
+  },
+  "syn_021": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.219,
+   "target_best_si_sdri": -0.607,
+   "wer_oracle": 0.0769,
+   "wer_blind": 0.3462,
+   "blind_is_oracle": false
+  },
+  "syn_022": {
+   "streams": 4,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 1.113,
+   "target_best_si_sdri": 1.723,
+   "wer_oracle": 0.0204,
+   "wer_blind": 0.3469,
+   "blind_is_oracle": false
+  },
+  "syn_023": {
+   "streams": 3,
+   "true_speakers": 3,
+   "all_speaker_si_sdri": 0.688,
+   "target_best_si_sdri": 1.188,
+   "wer_oracle": 0.0345,
+   "wer_blind": 0.2414,
+   "blind_is_oracle": false
+  },
+  "krisp_work_211": {
+   "streams": 3,
+   "true_speakers": 2,
+   "wer_oracle": 0.3472,
+   "wer_blind": 0.3472,
+   "blind_is_oracle": true
+  },
+  "krisp_work_215": {
+   "streams": 2,
+   "true_speakers": 2,
+   "wer_oracle": 0.0242,
+   "wer_blind": 0.0242,
+   "blind_is_oracle": true
+  },
+  "krisp_work_240": {
+   "streams": 2,
+   "true_speakers": 2,
+   "wer_oracle": 0.0312,
+   "wer_blind": 0.0312,
+   "blind_is_oracle": true
+  },
+  "krisp_work_261": {
+   "streams": 2,
+   "true_speakers": 2,
+   "wer_oracle": 0.02,
+   "wer_blind": 0.02,
+   "blind_is_oracle": true
+  },
+  "krisp_call_center_022": {
+   "streams": 3,
+   "true_speakers": 2,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.0,
+   "blind_is_oracle": true
+  },
+  "krisp_call_center_031": {
+   "streams": 2,
+   "true_speakers": 2,
+   "wer_oracle": 0.1954,
+   "wer_blind": 0.1954,
+   "blind_is_oracle": true
+  },
+  "krisp_call_center_089": {
+   "streams": 2,
+   "true_speakers": 2,
+   "wer_oracle": 0.0274,
+   "wer_blind": 0.0274,
+   "blind_is_oracle": true
+  },
+  "krisp_call_center_103": {
+   "streams": 2,
+   "true_speakers": 2,
+   "wer_oracle": 0.0948,
+   "wer_blind": 0.0948,
+   "blind_is_oracle": true
+  },
+  "krisp_phone_calls_110": {
+   "streams": 1,
+   "true_speakers": 2,
+   "wer_oracle": 0.0506,
+   "wer_blind": 0.0506,
+   "blind_is_oracle": true
+  },
+  "krisp_phone_calls_125": {
+   "streams": 1,
+   "true_speakers": 2,
+   "wer_oracle": 0.0,
+   "wer_blind": 0.0,
+   "blind_is_oracle": true
+  }
+ }
+}
