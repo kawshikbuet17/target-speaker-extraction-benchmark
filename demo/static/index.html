@@ -171,6 +171,20 @@
       <h3>Segments / details</h3>
       <div id="details" class="muted">–</div>
     </div>
+    <div class="card" id="timingCard">
+      <h3>Timing history <span class="muted small">every model step and every Whisper call of this run (kept after Stop)</span>
+        <button id="timingCsv" style="float:right">Download CSV</button></h3>
+      <div id="timingWarm" class="muted small"></div>
+      <table id="timingStats" class="btable"></table>
+      <div class="tlegend"><span><i class="sw model"></i>Model (solid)</span><span><i class="sw stt dashed"></i>STT · Whisper (dashed)</span>
+        <span class="muted small">x = audio time · hover a chart for values</span></div>
+      <div class="tcharts">
+        <div><div class="muted small">Compute time per call (ms)</div><canvas id="chCompute"></canvas></div>
+        <div><div class="muted small">Behind the input (s): how late the result is</div><canvas id="chLag"></canvas></div>
+      </div>
+      <details><summary>Every event <span id="timingCount"></span>, newest first</summary>
+        <div class="tablewrap" style="max-height:340px"><table id="timingRows" class="btable"></table></div></details>
+    </div>
   </section>
 </main>
 
@@ -222,5 +236,6 @@
 
 <script src="app.js"></script>
 <script src="bench.js"></script>
+<script src="timing.js"></script>
 </body>
 </html>

@@ -99,6 +99,7 @@ STT · Whisper      compute       time of one Whisper call on the open window
                    final after   words older than this stop changing
 ```
 Live timers: the state card counts the run time; each group shows "re-running… 0.8 s" / "transcribing… 0.5 s" while a model re-run or a Whisper call is in progress, then "updated 0.4 s ago".
+**Timing history** (bottom of the page) keeps every value of the run, not only the latest: a summary (count, mean, p50, p95, max) of the model's compute per step and output lag and of Whisper's compute per call and transcript lag, the warm-up times, two charts over audio time (compute in ms; behind the input in s; model solid, STT dashed; hover for values), every event in a table, and *Download CSV*. It stays after Stop until the next run.
 The model and STT run in parallel on the same input; in a voice agent the delays add up only when the STT reads the model's output (*transcribe: the model output*).
 
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.

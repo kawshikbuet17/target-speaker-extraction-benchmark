@@ -1,10 +1,12 @@
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
+  --t-model: #0d9488; --t-stt: #2563eb;
   --accent: #2563eb; --in: #94a3b8; --out: #0f766e; --tgt: #f59e0b; --ch: #8b5cf6; --err: #dc2626;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f1218; --panel: #171b23; --text: #e6e8ec; --muted: #9aa3b2; --line: #2a303b;
+    --t-model: #13a594; --t-stt: #4f8df5;
     --accent: #60a5fa; --in: #64748b; --out: #2dd4bf; --tgt: #fbbf24; --ch: #a78bfa;
   }
 }
@@ -123,3 +125,12 @@ main[hidden], .bench[hidden] { display: none; }
 .btable td.meh { background: rgba(234, 179, 8, .15); }
 .btable td.bad { background: rgba(220, 38, 38, .18); }
 button.try { padding: 3px 10px; }
+
+/* timing history (validated pair: light #0d9488/#2563eb, dark #13a594/#4f8df5; STT also dashed) */
+.tcharts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0; }
+@media (max-width: 900px) { .tcharts { grid-template-columns: 1fr; } }
+.tcharts canvas { width: 100%; height: 170px; display: block; }
+.tlegend { display: flex; gap: 16px; align-items: center; margin-top: 8px; font-size: 12px; }
+.sw.model, .sw.stt { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--t-model); vertical-align: middle; margin-right: 5px; }
+.sw.stt { border-top: 2px dashed var(--t-stt); }
+#timingStats { margin-top: 6px; }

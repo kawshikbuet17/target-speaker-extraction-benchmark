@@ -196,7 +196,7 @@ function onEvent(ev) {
       if (S.warm && S.warm.state === "done" && !S.warm.model_ok && !ev.cleared) startWarmup();  // retry once it has an enrollment
       updateButtons(); break;
     case "warmed": {
-      S.warm = { state: "done", ...ev };
+      S.warm = { state: "done", ...ev }; Timing.warm(ev);
       const parts = [`model ${ev.model_ok ? ev.model_s + " s" : "skipped"}`];
       if (ev.stt_ok != null) parts.push(`Whisper ${ev.stt_ok ? ev.stt_s + " s" + (ev.stt_loaded ? " (incl. loading)" : "") : "failed"}`);
       log(`warm-up done on ${ev.audio_s} s of audio: ${parts.join(", ")}` + (ev.model_error ? ` – model: ${ev.model_error}` : "") + (ev.stt_error ? ` – Whisper: ${ev.stt_error}` : ""), ev.model_ok ? "" : "err");
@@ -219,6 +219,7 @@ function onEvent(ev) {
     case "tick": if (S.tick) S.tick[ev.what].run = performance.now(); break;
     case "transcript":
       if (S.tick) { S.tick.stt.run = null; S.tick.stt.last = performance.now(); }
+      if (ev.compute_ms != null) Timing.stt(ev, S.audioIn);
       if (ev.compute_ms != null) $("sStep").textContent = `${(+ev.compute_ms).toFixed(0)} ms (${ev.window_s} s audio)`;
       if (ev.t != null) S.asrT = ev.t;
       S.words = (S.words || []).concat(ev.final); S.partial = ev.partial;
@@ -260,6 +261,7 @@ function onResult(ev) {
   if (ev.type === "result" && ev.transcript && !ev.rolling) log(`transcript: ${ev.transcript}`);
   if (ev.rolling) { showDetails(ev); $("mStep").textContent = `${(+ev.step_ms).toFixed(0)} ms per re-run (${ev.window_s} s)`; }
   if (ev.tracks && ev.tracks.length) S.tracks = ev.tracks;
+  if (ev.step_ms != null) Timing.model(ev, S.audioIn, S.audioIn ? Math.max(0, S.audioIn - S.lastOutT) : null);
   if (ev.type === "final") {
     S.running = false; stopMic(); updateButtons();
     { const e = S.runWall ? (performance.now() - S.runWall) / 1000 : 0; $("mState").textContent = S.runWall ? `done in ${Math.floor(e / 60)}:${(e % 60).toFixed(1).padStart(4, "0")}` : "done"; }
@@ -350,7 +352,7 @@ function playChunk(f32) {
 function resetTimeline() {
   labelIdx.clear();
   S.words = []; S.partial = []; $("transcript").innerHTML = ""; $("trInfo").textContent = "";
-  S.tracks = null; S.voiceprints = {}; S.gatedSeen = {}; S.spkBins = {};
+  S.tracks = null; S.voiceprints = {}; S.gatedSeen = {}; S.spkBins = {}; Timing.reset();
   Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
