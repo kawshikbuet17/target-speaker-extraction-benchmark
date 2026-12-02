@@ -106,7 +106,7 @@ function tryModel(slug, soft) {
 
 function showTab(t) {
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
-  $("tab-live").hidden = t !== "live"; $("tab-bench").hidden = t !== "bench";
+  $("tab-live").hidden = t !== "live"; $("tab-bench").hidden = t !== "bench"; $("controlbar").hidden = t !== "live";
   if (t === "bench" && !B.data) loadBench().catch((e) => toast("benchmark: " + e.message, "err"));
   try { localStorage.setItem("tab", t); } catch (e) { /* storage blocked */ }
 }

@@ -16,16 +16,25 @@
   <span id="conn" class="pill">connecting…</span>
   <span id="gpu" class="pill muted"></span>
 </header>
+<div class="controlbar" id="controlbar">
+  <span class="cb-model"><span id="cbMode" class="pill">soft</span> <b id="cbModel">no model</b> <span id="cbState" class="muted">idle</span></span>
+  <button id="micStart" class="primary" disabled>🎙 Start mic</button>
+  <button id="playLive" disabled title="upload a file in section 2 first">▶ Live simulation</button>
+  <button id="runFast" disabled>⚡ Run fast</button>
+  <button id="stop" class="danger" disabled>■ Stop</button>
+  <button id="unload" disabled title="free the GPU: unload the model and Whisper">⏏ Unload</button>
+  <span id="why" class="why">Pick a model first (section 1).</span>
+</div>
 
 <main id="tab-live">
   <aside>
     <section>
       <h2>Mode</h2>
       <div class="modes">
-        <label class="modecard"><input type="radio" name="tmode" value="hard" checked>
+        <label class="modecard"><input type="radio" name="tmode" value="hard">
           <b>Hard · target speaker</b>
           <span>You give a short recording of the user (enrollment). The model keeps only that person and drops everyone else.</span></label>
-        <label class="modecard"><input type="radio" name="tmode" value="soft">
+        <label class="modecard"><input type="radio" name="tmode" value="soft" checked>
           <b>Soft · no reference</b>
           <span>No recording needed. The model finds the speakers by itself and separates them (spk0, spk1, …): each gets a colour, its own audio track and its own transcript lines.</span></label>
       </div>
@@ -46,21 +55,11 @@
 
     <section>
       <h2>2 · Input</h2>
-      <div class="row">
-        <button id="micStart" class="primary" disabled>🎙 Start mic</button>
-        <button id="stop" disabled>■ Stop</button>
-      </div>
-      <div id="why" class="why">Pick a model first (section 1).</div>
-      <hr>
+      <div class="muted small">Use the mic, or upload a file for <b>Live simulation</b> (fed at the chosen speed, as if from a mic) or <b>Run fast</b>. The Start / Stop buttons are in the bar at the top.</div>
       <div class="row"><input type="file" id="mixFile" accept="audio/*"></div>
-      <div class="row">
-        <button id="playLive" disabled>▶ Live simulation</button>
-        <button id="runFast" disabled>⚡ Run fast</button>
-      </div>
-      <div class="muted small">Live simulation feeds the file to the model at the chosen speed, as if it came from a mic.</div>
     </section>
 
-    <section id="enrollSec">
+    <section id="enrollSec" style="display:none">
       <h2>3 · Enrollment (the user's voice)</h2>
       <div class="row">
         <input type="file" id="enrollFile" accept="audio/*">

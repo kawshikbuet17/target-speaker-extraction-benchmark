@@ -13,7 +13,7 @@ function spkColor(k) {
 }
 
 const S = {
-  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "hard", tracks: null, voiceprints: {}, gatedSeen: {}, spkBins: {},
+  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "soft", tracks: null, voiceprints: {}, gatedSeen: {}, spkBins: {},
   ws: null, running: false, mic: null,
   // timeline data
   inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [],
@@ -62,6 +62,14 @@ function toast(msg, cls = "") {
   const t = document.createElement("div"); t.className = "toast " + cls; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
 }
+function startWarmup() {
+  const asr = runSettings().asr;
+  S.warm = { state: "running", t0: performance.now(), stt: asr.on };
+  $("mState").textContent = "warming up";
+  send({ op: "warmup", upload_id: S.mixId || S.enrollId || null, asr });
+  updateButtons();
+}
+function warming() { return S.warm && S.warm.state === "running"; }
 function whyBlocked() {
   if (!S.ws || S.ws.readyState !== 1) return ["Not connected to the server – reload the page.", ""];
   if (S.running) return ["Running… press Stop to end.", "busy"];
@@ -69,19 +77,24 @@ function whyBlocked() {
   if (!S.sel) return ["Pick a model first (section 1).", ""];
   if (!S.loaded) return ["Model not loaded – click it again or press Apply options.", ""];
   if (needsEnroll() && !S.enrollId) return ["Hard mode needs the user's voice: upload or record an enrollment (section 3).", ""];
+  if (warming()) return [`Warming up the model${S.warm.stt ? " and Whisper" : ""} so the first chunks are fast… ${((performance.now() - S.warm.t0) / 1000).toFixed(1)} s`, "busy"];
   return [`Ready: ${S.info.name || S.loaded}. Start the mic or play a file.`, "ok"];
 }
 function updateButtons() {
   const ready = S.loaded && S.ws && S.ws.readyState === 1;
   const needEnroll = needsEnroll();
-  const ok = ready && (!needEnroll || S.enrollId) && !S.running;
+  const ok = ready && (!needEnroll || S.enrollId) && !S.running && !warming();
   const [msg, cls] = whyBlocked(); const w = $("why"); w.textContent = msg; w.className = "why " + cls;
   $("playLive").title = $("runFast").title = $("micStart").title = ok ? "" : msg;
-  $("load").disabled = !S.sel || S.running;
+  $("load").disabled = !S.sel || S.running || warming();
   $("micStart").disabled = !ok;
   $("playLive").disabled = !ok || !S.mixId;
   $("runFast").disabled = !ok || !S.mixId;
   $("stop").disabled = !S.running;
+  $("unload").disabled = !S.loaded || S.running || warming();
+  $("cbMode").textContent = S.mode;
+  $("cbModel").textContent = S.loaded ? (S.info.name || S.loaded) : S.loading ? `loading ${S.loading}…` : "no model";
+  $("cbState").textContent = $("mState").textContent;
 }
 
 // ------------------------------------------------------------------ models
@@ -163,7 +176,12 @@ function send(obj) { S.ws.send(JSON.stringify(obj)); }
 function onEvent(ev) {
   switch (ev.type) {
     case "status": log(ev.msg); $("mState").textContent = "busy"; break;
-    case "error": log("ERROR: " + ev.msg, "err"); toast(ev.msg, "err"); $("mState").textContent = "error"; S.running = false; S.loading = null; stopMic(); updateButtons(); break;
+    case "unloaded":
+      S.loaded = null; S.loading = null; S.warm = null; S.info = {}; $("mState").textContent = "idle";
+      $("mRole").textContent = "Model"; $("mName").textContent = ""; $("mLat").textContent = "–";
+      log(ev.msg); toast(ev.msg, "ok"); updateButtons(); loadModels(); break;
+    case "error": if (S.warm && S.warm.state === "running") S.warm = null;
+      log("ERROR: " + ev.msg, "err"); toast(ev.msg, "err"); $("mState").textContent = "error"; S.running = false; S.loading = null; stopMic(); updateButtons(); break;
     case "loaded":
       S.loaded = ev.model; S.info = ev.info || {}; S.loading = null;
       log(`loaded ${S.info.name || ev.model}`); $("mState").textContent = "ready";
@@ -172,8 +190,19 @@ function onEvent(ev) {
       $("mLat").textContent = S.info.kind === "offline" ? "offline" : S.info.latency_ms ? `${S.info.latency_ms >= 1000 ? (S.info.latency_ms / 1000).toFixed(2) + " s" : S.info.latency_ms + " ms"}` : "–";
       if (S.mode === "hard" && S.enrollId) send({ op: "enroll", upload_id: S.enrollId });
       if (S.mode === "soft") send({ op: "clear_enroll" });
+      startWarmup();  // queued after the enrollment on the server
       updateButtons(); loadModels(); break;
-    case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); updateButtons(); break;
+    case "enrolled": log(`enrollment set (${ev.enroll_s} s)`);
+      if (S.warm && S.warm.state === "done" && !S.warm.model_ok && !ev.cleared) startWarmup();  // retry once it has an enrollment
+      updateButtons(); break;
+    case "warmed": {
+      S.warm = { state: "done", ...ev };
+      const parts = [`model ${ev.model_ok ? ev.model_s + " s" : "skipped"}`];
+      if (ev.stt_ok != null) parts.push(`Whisper ${ev.stt_ok ? ev.stt_s + " s" + (ev.stt_loaded ? " (incl. loading)" : "") : "failed"}`);
+      log(`warm-up done on ${ev.audio_s} s of audio: ${parts.join(", ")}` + (ev.model_error ? ` – model: ${ev.model_error}` : "") + (ev.stt_error ? ` – Whisper: ${ev.stt_error}` : ""), ev.model_ok ? "" : "err");
+      toast(ev.model_ok ? `Warmed up (${parts.join(", ")}). Press Start.` : `Model warm-up skipped: ${ev.model_error || "error"}. You can still start.`, ev.model_ok ? "ok" : "err");
+      $("mState").textContent = "ready"; updateButtons(); break;
+    }
     case "started": S.running = true; $("mState").textContent = "running"; updateButtons(); S.runWall = performance.now();
       S.tick = { model: { run: null, last: null }, stt: { run: null, last: null } };
       if (S.info.kind === "offline") {
@@ -451,6 +480,8 @@ function draw() {
   $("mAudio").textContent = `${S.audioIn.toFixed(1)} s`;
   // live counting timers
   const now = performance.now();
+  if (warming()) updateButtons();  // the "warming up… x.x s" line counts
+  $("cbState").textContent = $("mState").textContent;
   if (S.running && S.runWall) { const e = (now - S.runWall) / 1000; $("mState").textContent = `running ${Math.floor(e / 60)}:${(e % 60).toFixed(1).padStart(4, "0")}`; }
   for (const [w, id] of [["model", "mTick"], ["stt", "sTick"]]) {
     const t = S.tick && S.tick[w], el = $(id);
@@ -479,7 +510,7 @@ function loadSelected() {
   if (!S.sel || !S.ws || S.ws.readyState !== 1) return;
   const dev = document.querySelector("input[name=dev]:checked").value;
   const m = S.models.find((x) => x.slug === S.sel);
-  S.loaded = null; S.loading = (m && m.name) || S.sel; updateButtons();
+  S.loaded = null; S.warm = null; S.loading = (m && m.name) || S.sel; updateButtons();
   send({ op: "load", model: S.sel, device: dev, options: getOptions() });
 }
 $("load").onclick = loadSelected;
@@ -507,6 +538,7 @@ $("micStart").onclick = async () => {
     });
   } catch (e) { log("mic: " + e.message, "err"); send({ op: "stop" }); }
 };
+$("unload").onclick = () => { if (!S.running) send({ op: "unload" }); };
 $("stop").onclick = () => { stopMic(); if (simAudio) simAudio.pause(); send({ op: "stop" }); };
 $("mixFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;

@@ -266,7 +266,7 @@ class Active:
     def busy_for(self, sess) -> str | None:
         """Error text if another tab/user is running the shared model now, else None."""
         o = self.owner
-        if o is not None and o is not sess and o.running:
+        if o is not None and o is not sess and (o.running or getattr(o, "warming", False)):
             return (f"Busy: another tab or user is running {self.info.get('name', self.slug)} right now. "
                     "The demo holds one model for everyone; try again when that run stops.")
         return None
@@ -760,6 +760,50 @@ class Session:
                         output_url=f"/api/audio/out/{sid}.wav" if len(self.out) else None, duration=round(len(x) / SR, 2))
 
 
+async def warmup(m: dict) -> dict:
+    """One short pass through the loaded model (the same calls a real run makes) and through Whisper, so the first
+    real chunks don't pay for CUDA init, kernel compiling or model loading. Errors are reported, not raised."""
+    x = None
+    if m.get("upload_id"):
+        try:
+            x = load_upload(m["upload_id"])[: 4 * SR]
+        except Exception:
+            x = None
+    if x is None or len(x) < SR:
+        x = (np.random.default_rng(0).standard_normal(4 * SR) * 0.003).astype(np.float32)  # quiet noise
+    out = {"audio_s": round(len(x) / SR, 2)}
+
+    def drop_tracks(res):
+        for tr in res.get("tracks") or []:
+            (OUTS / f"{tr['file']}.wav").unlink(missing_ok=True)
+
+    t = time.time()
+    try:
+        if ACTIVE.info.get("kind") == "stream":
+            await ACTIVE.call("start")
+            step = int(0.2 * SR)
+            for i in range(0, len(x), step):
+                await ACTIVE.call("push", x[i:i + step])
+            res, _ = await ACTIVE.call("finish")
+        else:
+            res, _ = await ACTIVE.call("offline", x, preview=True)
+        drop_tracks(res)
+        out.update(model_ok=True, model_s=round(time.time() - t, 2))
+    except Exception as e:
+        out.update(model_ok=False, model_s=round(time.time() - t, 2), model_error=str(e)[:200])
+    a = m.get("asr") or {}
+    if a.get("on"):
+        opts = {"model": a.get("model", "large-v3-turbo"), "language": a.get("language", "en"), "beam": int(a.get("beam", 1))}
+        t = time.time()
+        try:
+            out["stt_loaded"] = await ASR.ensure(opts)
+            await ASR.transcribe(x[: 3 * SR])
+            out.update(stt_ok=True, stt_s=round(time.time() - t, 2), stt_model=opts["model"])
+        except Exception as e:
+            out.update(stt_ok=False, stt_s=round(time.time() - t, 2), stt_error=str(e)[:200])
+    return out
+
+
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
     if TOKEN is not None and ws.cookies.get("demo_token") != TOKEN:
@@ -782,7 +826,7 @@ async def ws_endpoint(ws: WebSocket):
             m = json.loads(msg["text"])
             op = m.get("op")
             try:
-                if op in ("load", "unload", "enroll", "clear_enroll", "start", "play_file") and ACTIVE.busy_for(s):
+                if op in ("load", "unload", "enroll", "clear_enroll", "start", "play_file", "warmup") and ACTIVE.busy_for(s):
                     await s.send(type="error", msg=ACTIVE.busy_for(s))
                     continue
                 if op == "load":
@@ -835,9 +879,22 @@ async def ws_endpoint(ws: WebSocket):
                         await s.stop()
 
                     play_task = asyncio.create_task(play())
-                elif op == "unload":
+                elif op == "warmup":
+                    s.warming, ACTIVE.owner = True, s
+                    try:
+                        res = await warmup(m)
+                    finally:
+                        s.warming = False
+                        if ACTIVE.owner is s:
+                            ACTIVE.owner = None
+                    await s.send(type="warmed", model=ACTIVE.slug, **res)
+                elif op == "unload":  # free the GPU: the model and the Whisper worker
+                    name = ACTIVE.info.get("name", ACTIVE.slug)
                     await ACTIVE.unload()
-                    await s.send(type="status", msg="model unloaded")
+                    had_asr = ASR.worker is not None
+                    await ASR.unload()
+                    await s.send(type="unloaded", msg=f"unloaded {name or 'the model'}" + (" and Whisper" if had_asr else "") +
+                                 f"; GPU free: {gpu_free_mb()} MB")
             except Exception as e:
                 await s.send(type="error", msg=str(e))
     except WebSocketDisconnect:
