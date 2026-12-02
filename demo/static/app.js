@@ -13,7 +13,7 @@ function spkColor(k) {
 }
 
 const S = {
-  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null,
+  models: [], sel: null, loaded: null, info: {}, enrollId: null, mixId: null, mode: "hard", tracks: null,
   ws: null, running: false, mic: null,
   // timeline data
   inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [],
@@ -64,12 +64,12 @@ function whyBlocked() {
   if (S.loading) return [`Loading ${S.loading} – please wait (first load can take up to a minute).`, "busy"];
   if (!S.sel) return ["Pick a model first (section 1).", ""];
   if (!S.loaded) return ["Model not loaded – click it again or press Apply options.", ""];
-  if (S.info.needs_enroll !== false && !S.enrollId) return ["This model needs the user's voice: upload or record an enrollment (section 3).", ""];
+  if (needsEnroll() && !S.enrollId) return ["Hard mode needs the user's voice: upload or record an enrollment (section 3).", ""];
   return [`Ready: ${S.info.name || S.loaded}. Start the mic or play a file.`, "ok"];
 }
 function updateButtons() {
   const ready = S.loaded && S.ws && S.ws.readyState === 1;
-  const needEnroll = S.info.needs_enroll !== false;
+  const needEnroll = needsEnroll();
   const ok = ready && (!needEnroll || S.enrollId) && !S.running;
   const [msg, cls] = whyBlocked(); const w = $("why"); w.textContent = msg; w.className = "why " + cls;
   $("playLive").title = $("runFast").title = $("micStart").title = ok ? "" : msg;
@@ -91,12 +91,14 @@ function renderModels() {
   const f = $("filter").value.toLowerCase(), box = $("models");
   box.innerHTML = "";
   for (const m of S.models) {
+    if (!(S.mode in (m.modes || { hard: {} }))) continue;
     if (f && !(`${m.name} ${m.slug} ${m.approach} ${m.kind}`.toLowerCase().includes(f))) continue;
     const d = document.createElement("div");
     d.className = "model" + (S.sel === m.slug ? " sel" : "") + (m.installed ? "" : " off");
     d.innerHTML = `<b>${m.row ? "#" + m.row + " " : ""}${m.name}</b>
       <span class="tag">${m.kind}</span><span class="tag">${m.approach}</span>
       <span class="tag">${m.device}</span>${m.latency ? `<span class="tag">${m.latency}</span>` : ""}
+      ${m.speakers ? `<span class="tag spkcap" title="how many speakers this model can tell apart">👥 ${m.speakers}</span>` : ""}
       ${m.benchmark ? `<span class="tag">${m.benchmark}</span>` : ""}`;
     d.onclick = () => { if (!m.installed) return log(`${m.slug}: not installed (run its setup.sh)`, "err");
       if (S.running) return log("stop the current run first", "err");
@@ -110,7 +112,9 @@ function renderOptions(m) {
   const opts = m.options || {};
   if (!Object.keys(opts).length) return;
   box.innerHTML = "<h2>model options</h2>";
+  const forced = forcedOptions(m);
   for (const [k, o] of Object.entries(opts)) {
+    if (k in forced) continue;
     const d = document.createElement("div"); d.className = "opt";
     let ctl;
     if (o.type === "select") ctl = `<select data-opt="${k}">${o.choices.map((c) => `<option ${c === o.default ? "selected" : ""}>${c}</option>`).join("")}</select>`;
@@ -119,8 +123,15 @@ function renderOptions(m) {
     box.appendChild(d);
   }
 }
+function forcedOptions(m) { return ((m && m.modes) || {})[S.mode] || {}; }
+function curModel() { return S.models.find((x) => x.slug === S.sel); }
+function needsEnroll() {
+  if (S.mode !== "hard") return false;
+  const ap = S.info.approach || (curModel() || {}).approach;
+  return !["vad", "enhance", "separate"].includes(ap);
+}
 function getOptions() {
-  const out = {};
+  const out = { ...forcedOptions(curModel()) };
   document.querySelectorAll("[data-opt]").forEach((el) => {
     const v = el.value; out[el.dataset.opt] = el.type === "number" ? Number(v) : v;
   });
@@ -129,6 +140,7 @@ function getOptions() {
 function showInfo(m) {
   renderOptions(m);
   $("modelinfo").innerHTML = `<b>${m.name}</b><br>${m.about || ""}<br>
+    ${m.speakers ? `<b>Speakers:</b> ${m.speakers}<br>` : ""}
     <span class="muted">license: ${m.license || "?"} · runs on ${m.device}${m.gpu_mb ? ` (~${(m.gpu_mb / 1024).toFixed(1)} GB)` : ""}
     ${m.loaded ? "" : ""}</span>`;
   document.querySelector(`input[name=dev][value=${m.device === "cpu" ? "cpu" : "cuda"}]`).checked = true;
@@ -151,9 +163,10 @@ function onEvent(ev) {
     case "loaded":
       S.loaded = ev.model; S.info = ev.info || {}; S.loading = null;
       log(`loaded ${S.info.name || ev.model}`); $("mState").textContent = "ready";
-      toast(`Model ready: ${S.info.name || ev.model}` + (S.info.needs_enroll !== false && !S.enrollId ? " – now add an enrollment" : ""), "ok");
+      toast(`Model ready: ${S.info.name || ev.model}` + (needsEnroll() && !S.enrollId ? " – now add an enrollment" : ""), "ok");
       $("mLat").textContent = S.info.latency_ms ? `${S.info.latency_ms >= 1000 ? (S.info.latency_ms / 1000).toFixed(2) + " s" : S.info.latency_ms + " ms"}` : "–";
-      if (S.enrollId) send({ op: "enroll", upload_id: S.enrollId });
+      if (S.mode === "hard" && S.enrollId) send({ op: "enroll", upload_id: S.enrollId });
+      if (S.mode === "soft") send({ op: "clear_enroll" });
       updateButtons(); loadModels(); break;
     case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); updateButtons(); break;
     case "started": S.running = true; $("mState").textContent = "running"; updateButtons(); break;
@@ -173,7 +186,7 @@ function onResult(ev) {
     const a = b64ToF32(ev.audio_b64), t0 = ev.t0 || 0;
     setBins(S.outBins, t0, a);
     S.lastOutT = Math.max(S.lastOutT, t0 + a.length / SR);
-    if ($("monitor").checked && ev.type === "result") playChunk(a);
+    if ($("monitor").checked && ev.type === "result") playChunk(hearOnly(a, ev));
   }
   if (ev.frames) {
     const fr = ev.frames, i0 = Math.round(fr.t0 / fr.dt);
@@ -192,6 +205,7 @@ function onResult(ev) {
   if (ev.target_channel != null) S.userCh = ev.target_channel;
   if (ev.type === "result" && ev.segments) S.segs = (S.segs || []).concat(ev.segments);
   if (ev.type === "result" && ev.transcript) log(`transcript: ${ev.transcript}`);
+  if (ev.tracks && ev.tracks.length) S.tracks = ev.tracks;
   if (ev.type === "final") {
     S.running = false; stopMic(); updateButtons(); $("mState").textContent = "done";
     if (simAudio) simAudio.pause();
@@ -216,6 +230,9 @@ function showDetails(ev) {
 }
 
 function onSaved(ev) {
+  const tr = (S.tracks || []).map((t) => `<div class="track"><span class="spk" style="background:${spkColor(trackKey(t.label))}">${t.label}</span>
+      <audio controls src="${t.url}"></audio></div>`).join("");
+  setTimeout(() => { if (tr) $("players").insertAdjacentHTML("beforeend", `<div style="margin-top:8px"><b>Speaker tracks</b> (${S.tracks.length}, no reference used)</div>${tr}`); }, 0);
   $("players").innerHTML = `<div>Input (${ev.duration} s)</div><audio controls src="${ev.input_url}"></audio>` +
     (ev.output_url ? `<div>Model output</div><audio controls src="${ev.output_url}"></audio>
      <div><a href="${ev.output_url}" download>download output</a> · <a href="${ev.input_url}" download>download input</a></div>`
@@ -243,6 +260,13 @@ function stopMic() {
   S.mic.src.disconnect(); S.mic.stream.getTracks().forEach((t) => t.stop());
   S.mic = null;
 }
+function hearOnly(a, ev) {
+  const k = $("hearSpk").value;
+  if (k === "all" || !ev.frames || !ev.frames.chans) return a;
+  const fs = Math.round(ev.frames.dt * SR), out = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) { const row = ev.frames.chans[Math.floor(i / fs)]; out[i] = row && row[+k] > S.thr ? a[i] : 0; }
+  return out;
+}
 function playChunk(f32) {
   const ctx = S.actx; if (!ctx) return;
   const b = ctx.createBuffer(1, f32.length, SR); b.copyToChannel(f32, 0);
@@ -253,6 +277,7 @@ function playChunk(f32) {
 function resetTimeline() {
   labelIdx.clear();
   S.words = []; S.partial = []; $("transcript").innerHTML = ""; $("trInfo").textContent = "";
+  S.tracks = null;
   Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
@@ -274,7 +299,7 @@ async function setEnroll(file) {
     const j = await upload(file);
     S.enrollId = j.id; $("enrollState").textContent = `${j.duration} s`; drawMini($("enrollWave"), j.peaks);
     $("enrollPlayer").src = `/api/audio/upload/${j.id}.wav`;
-    if (S.loaded) send({ op: "enroll", upload_id: j.id });
+    if (S.loaded && S.mode === "hard") send({ op: "enroll", upload_id: j.id });
     log(`enrollment uploaded (${j.duration} s)`); updateButtons();
   } catch (e) { log(e.message, "err"); }
 }
@@ -284,6 +309,9 @@ let legendKey = "";
 function renderSpkLegend(keys) {
   const key = keys.join(",") + "|" + S.userCh;
   if (key === legendKey) return; legendKey = key;
+  const hs = $("hearSpk"), cur = hs.value;
+  hs.innerHTML = `<option value="all">everyone</option>` + keys.filter((k) => typeof k === "number").map((k) => `<option value="${k}">spk${k}</option>`).join("");
+  hs.value = [...hs.options].some((o) => o.value === cur) ? cur : "all";
   $("spkLegend").innerHTML = keys.map((k) => `<span><i class="sw" style="background:${spkColor(k)}"></i>${typeof k === "number" ? "spk" + k : k}${S.userCh === k ? " ★ user" : ""}</span>`).join("");
 }
 function draw() {
@@ -374,6 +402,15 @@ function draw() {
 
 // ------------------------------------------------------------------ wiring
 $("filter").oninput = renderModels;
+document.querySelectorAll("input[name=tmode]").forEach((r) => r.onchange = () => {
+  S.mode = r.value;
+  $("enrollSec").style.display = S.mode === "soft" ? "none" : "";
+  const m = curModel();
+  if (m && !(S.mode in (m.modes || { hard: {} }))) { S.sel = null; S.loaded = null; $("modelinfo").textContent = "This model does not support this mode. Pick another."; $("options").innerHTML = ""; }
+  else if (m) { showInfo(m); loadSelected(); }
+  renderModels(); updateButtons();
+  log(S.mode === "soft" ? "Soft mode: no enrollment; speakers are found and separated automatically." : "Hard mode: the model keeps only the enrolled user.");
+});
 function loadSelected() {
   // the server keeps the model if it is already loaded with the same device and options
   if (!S.sel || !S.ws || S.ws.readyState !== 1) return;
@@ -423,8 +460,13 @@ $("playLive").onclick = async () => {
   send({ op: "play_file", upload_id: S.mixId, speed, ...runSettings() });
 };
 $("runFast").onclick = () => { resetTimeline(); send({ op: "play_file", upload_id: S.mixId, speed: 0, ...runSettings() }); };
+function trackKey(label) { const m = /^spk(\d+)$/.exec(label) || /^ch(\d+)$/.exec(label); return m ? Number(m[1]) : label; }
 function runSettings() {
-  return { push_ms: Number($("pushMs").value), process_on: $("processOn").value,
+  let processOn = $("processOn").value;
+  if (S.mode === "soft" && S.info.kind === "offline" && processOn === "pause") {
+    processOn = "stop"; log("Soft mode with an offline model: running once at Stop (pause cuts would mix up speaker labels between spans).");
+  }
+  return { push_ms: Number($("pushMs").value), process_on: processOn,
            pause_s: Number($("pauseS").value), silence_db: Number($("silenceDb").value),
            asr: { on: $("asrOn").checked, source: $("asrSource").value, every: Number($("asrEvery").value),
                   hold: Number($("asrHold").value), model: $("asrModel").value, language: $("asrLang").value,

@@ -1,7 +1,7 @@
 from _base import Base, mask_audio
 from _generic import need_enroll
 
-META = {"name": 'diart + enrollment prefeed', "kind": 'offline', "approach": 'gate', "device": 'cuda', "gpu_mb": 300,
+META = {"speakers": 'up to 20 (diart default)', "name": 'diart + enrollment prefeed', "kind": 'offline', "approach": 'gate', "device": 'cuda', "gpu_mb": 300,
         "latency": '0.5 s (model)', "license": 'MIT + CC-BY-4.0', "about": 'Online clustering diarizer (5 s window, 0.5 s step); enrollment fed first; needs HF_TOKEN.',
         "options": {}}
 

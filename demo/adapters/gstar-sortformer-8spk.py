@@ -1,7 +1,8 @@
 from _sortformer import SortformerStream
 
-META = {"name": 'G-STAR Sortformer 8spk v0', "kind": 'stream', "approach": 'gate', "device": 'cuda', "gpu_mb": 1500,
-        "latency": '0.32-1.04 s', "license": 'not stated', "about": 'v2.1 fine-tune, English + Chinese meetings.',
+META = {"speakers": 'up to 8', "name": 'G-STAR Sortformer 8spk v0', "kind": 'stream', "approach": 'gate', "device": 'cuda', "gpu_mb": 1500,
+        "latency": '0.32-1.04 s', "diarize": True,
+        "modes": {"hard": {"mode": "target speaker (enrollment)"}, "soft": {"mode": "diarize all speakers (no enrollment)"}}, "license": 'not stated', "about": 'v2.1 fine-tune, English + Chinese meetings.',
         "options": {"mode": {"label": "mode", "type": "select", "default": "target speaker (enrollment)",
                              "choices": ["target speaker (enrollment)", "diarize all speakers (no enrollment)"],
                              "help": "diarize all: each speaker gets a colour on the timeline; no enrollment needed"},

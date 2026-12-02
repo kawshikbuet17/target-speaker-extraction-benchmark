@@ -16,6 +16,18 @@
 <main>
   <aside>
     <section>
+      <h2>Mode</h2>
+      <div class="modes">
+        <label class="modecard"><input type="radio" name="tmode" value="hard" checked>
+          <b>Hard · target speaker</b>
+          <span>You give a short recording of the user (enrollment). The model keeps only that person and drops everyone else.</span></label>
+        <label class="modecard"><input type="radio" name="tmode" value="soft">
+          <b>Soft · no reference</b>
+          <span>No recording needed. The model finds the speakers by itself and separates them (spk0, spk1, …): each gets a colour, its own audio track and its own transcript lines.</span></label>
+      </div>
+    </section>
+
+    <section>
       <h2>1 · Model <span class="muted small">(click = load on GPU/CPU)</span></h2>
       <input id="filter" placeholder="filter models…">
       <div id="models" class="models"></div>
@@ -44,7 +56,7 @@
       <div class="muted small">Live simulation feeds the file to the model at the chosen speed, as if it came from a mic.</div>
     </section>
 
-    <section>
+    <section id="enrollSec">
       <h2>3 · Enrollment (the user's voice)</h2>
       <div class="row">
         <input type="file" id="enrollFile" accept="audio/*">
@@ -88,6 +100,9 @@
       <h2 style="margin-top:10px">listening</h2>
       <label class="row"><input type="checkbox" id="hearInput" checked> hear the input during simulation</label>
       <label class="row"><input type="checkbox" id="monitor"> hear the model output live</label>
+      <div class="opt" id="hearSpkRow"><label>soft: hear speaker</label>
+        <select id="hearSpk"><option value="all" selected>everyone</option></select>
+        <div class="help">With a live diarizer in Soft mode, play only the chosen speaker's audio.</div></div>
       <label class="row"><input type="checkbox" id="echo"> mic: browser echo cancel / noise suppression</label>
     </section>
   </aside>

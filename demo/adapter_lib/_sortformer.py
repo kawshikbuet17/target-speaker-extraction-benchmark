@@ -145,7 +145,9 @@ class SortformerStream(Base):
         for c in range(probs.shape[1]):
             spk += [[s, e, f"ch{c}"] for s, e in segments_from(probs[:, c] > self.thr, self.frame_s)]
         st = np.array(self.step_ms) if self.step_ms else np.zeros(1)
-        return {**out, "segments": segs, "speakers": spk, "target": None if self.diarize_all else f"ch{ch}",
+        from _base import gated_tracks
+        tracks = gated_tracks(self.mix, [[s, e, k] for s, e, k in spk])
+        return {**out, "segments": segs, "speakers": spk, "tracks": tracks, "target": None if self.diarize_all else f"ch{ch}",
                 "stats": {"steps": len(self.step_ms), "step_ms_mean": round(float(st.mean()), 1),
                           "step_ms_p95": round(float(np.percentile(st, 95)), 1)}}
 

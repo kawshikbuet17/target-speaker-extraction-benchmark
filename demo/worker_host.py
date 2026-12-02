@@ -89,6 +89,9 @@ def main():
                 res = {"info": getattr(a, "info", {})}
             elif op == "enroll":
                 res = a.enroll(pcm) or {}
+            elif op == "clear_enroll":  # soft mode: forget any enrollment
+                a.enroll_x = None
+                res = {}
             elif op == "start":
                 res = a.start() or {}
             elif op == "push":

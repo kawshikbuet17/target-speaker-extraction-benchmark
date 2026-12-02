@@ -69,6 +69,21 @@ def _meta(path: Path) -> dict:
     return {}
 
 
+def norm_modes(m: dict) -> dict:
+    """Which UI modes a model supports, and the option values each mode forces.
+    hard = with an enrollment (target speaker); soft = no reference, speakers found automatically.
+    Default: VAD / enhancement work in both (they ignore speakers); separation is soft; the rest is hard."""
+    modes = m.get("modes")
+    if isinstance(modes, dict):
+        return modes
+    ap = m.get("approach")
+    if ap in ("vad", "enhance"):
+        return {"hard": {}, "soft": {}}
+    if ap == "separate":
+        return {"soft": {}}
+    return {"hard": {}}
+
+
 def registry() -> list[dict]:
     plan = {e["folder"]: e for e in json.loads((ROOT / "models" / "plan.json").read_text())["models"]}
     out = []
@@ -85,6 +100,7 @@ def registry() -> list[dict]:
                 if q.get(k) is not None:
                     key = f"Krisp WER {q[k] * 100:.1f}%"
                     break
+        m["modes"] = norm_modes(m)
         out.append({"slug": slug, "row": plan.get(slug, {}).get("nn"), **m, "benchmark": key,
                     "installed": (ROOT / "models" / slug / ".venv" / "bin" / "python").exists()})
     return sorted(out, key=lambda r: (r.get("row") or "99", r["slug"]))
@@ -339,6 +355,8 @@ class Session:
 
     async def handle_result(self, res: dict, audio, final=False):
         ev = {k: v for k, v in res.items() if k not in ("ok", "op")}
+        for t in ev.get("tracks") or []:  # per-speaker wavs written by the worker
+            t["url"] = f"/api/audio/out/{t['file']}.wav"
         if audio is not None and len(audio):
             t0 = res.get("t0", 0.0)
             self.place_output(t0, audio)
@@ -439,7 +457,8 @@ class Session:
             res, audio = await ACTIVE.call("offline", x)
         res = shift_times(res, t0)
         res["t0"] = round(t0, 3)
-        for k in ("segments", "speakers", "words"):
+        for k in ("segments", "speakers", "words", "tracks"):
+            self.acc.setdefault(k, [])
             self.acc[k] += res.get(k) or []
         if res.get("transcript"):
             self.acc["transcript"].append(res["transcript"])
@@ -459,6 +478,7 @@ class Session:
             for t in self.tasks:
                 await t
             res = {"segments": self.acc["segments"], "speakers": self.acc["speakers"], "words": self.acc["words"],
+                   "tracks": self.acc.get("tracks"),
                    "transcript": " ".join(self.acc["transcript"]) or None, "mode": "pause"}
             await self.handle_result({k: v for k, v in res.items() if v}, None, final=True)
             await self._save(x)
@@ -517,6 +537,9 @@ async def ws_endpoint(ws: WebSocket):
                     await s.send(type="status", msg=f"loading {m['model']} on {m.get('device', 'cuda')} ...")
                     info = await ACTIVE.load(m["model"], m.get("device", "cuda"), m.get("options"))
                     await s.send(type="loaded", model=m["model"], info=info)
+                elif op == "clear_enroll":
+                    await ACTIVE.call("clear_enroll")
+                    await s.send(type="enrolled", enroll_s=0, cleared=True)
                 elif op == "enroll":
                     x = load_upload(m["upload_id"])
                     res, _ = await ACTIVE.call("enroll", x)

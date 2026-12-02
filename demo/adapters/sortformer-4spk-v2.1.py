@@ -1,7 +1,8 @@
 from _sortformer import SortformerStream
 
-META = {"name": 'Streaming Sortformer 4spk v2.1', "kind": 'stream', "approach": 'gate', "device": 'cuda', "gpu_mb": 1500,
-        "latency": '0.32-1.04 s', "license": 'NVIDIA Open Model License', "about": '4-speaker streaming diarizer; enrollment fed first.',
+META = {"speakers": 'up to 4', "name": 'Streaming Sortformer 4spk v2.1', "kind": 'stream', "approach": 'gate', "device": 'cuda', "gpu_mb": 1500,
+        "latency": '0.32-1.04 s', "diarize": True,
+        "modes": {"hard": {"mode": "target speaker (enrollment)"}, "soft": {"mode": "diarize all speakers (no enrollment)"}}, "license": 'NVIDIA Open Model License', "about": '4-speaker streaming diarizer; enrollment fed first.',
         "options": {"mode": {"label": "mode", "type": "select", "default": "target speaker (enrollment)",
                              "choices": ["target speaker (enrollment)", "diarize all speakers (no enrollment)"],
                              "help": "diarize all: each speaker gets a colour on the timeline; no enrollment needed"},

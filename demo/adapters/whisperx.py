@@ -1,7 +1,7 @@
 from _base import Base, mask_audio
 from _generic import need_enroll
 
-META = {"name": 'WhisperX + community-1 (TS-ASR)', "kind": 'offline', "approach": 'ts-asr', "device": 'cuda', "gpu_mb": 5600,
+META = {"speakers": 'no fixed limit (clustering)', "name": 'WhisperX + community-1 (TS-ASR)', "kind": 'offline', "approach": 'ts-asr', "device": 'cuda', "gpu_mb": 5600,
         "latency": 'whole segment', "license": 'BSD-2 / CC-BY-4.0', "about": 'Whisper large-v3-turbo + alignment + diarization; keeps the words of the enrollment speaker. Needs HF_TOKEN.',
         "options": {}}
 

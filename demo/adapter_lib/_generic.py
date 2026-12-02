@@ -42,7 +42,13 @@ class DiarGate(Base):
         self.tau = float(tau) or None
 
     def offline(self, x):
-        e = need_enroll(self)
+        from _base import gated_tracks
+
+        if self.enroll_x is None:  # soft mode: no reference, return every speaker with its own track
+            segs, _ = self.run_fn(x, x[: 3 * SR])  # the lib wants an enrollment for its pick; the pick is ignored
+            spk = [[round(float(s), 3), round(float(t), 3), str(k)] for s, t, k in segs]
+            return {"speakers": spk, "tracks": gated_tracks(x, spk), "audio": x}
+        e = self.enroll_x
         segs, sims = self.run_fn(x, e)
         keep, best = pick(segs, sims, self.tau)
         return {"segments": keep, "speakers": [[round(float(s), 3), round(float(t), 3), str(k)] for s, t, k in segs],

@@ -73,3 +73,12 @@ td, th { padding: 2px 8px; border-bottom: 1px solid var(--line); text-align: lef
 .turn { margin: 2px 0 6px; }
 .spk { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 10px; color: #fff; margin-right: 6px; vertical-align: 1px; }
 .w.partial { opacity: .45; font-style: italic; }
+.modes { display: grid; gap: 8px; }
+.modecard { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.modecard input { margin-right: 6px; }
+.modecard b { font-size: 13px; }
+.modecard span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.modecard:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.track { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: center; margin: 4px 0; }
+.track .spk { text-align: center; }
+.tag.spkcap { border-color: var(--accent); color: var(--accent); }
