@@ -82,7 +82,11 @@
       <div class="opt"><label>follow window</label>
         <select id="window"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
       <div class="opt"><label>offline models run</label>
-        <select id="processOn"><option value="pause" selected>after each pause</option><option value="stop">only at Stop</option></select></div>
+        <select id="processOn"><option value="rolling" selected>live: re-run every few seconds</option><option value="pause">after each pause</option><option value="stop">only at Stop</option></select>
+        <div class="help">Live: offline models are re-run every few seconds on the latest audio, so speakers, colours, output and transcript appear while you talk (speaker labels stay stable between runs). A slow model just updates less often.</div></div>
+      <div class="opt"><label>live: re-run every (s)</label><input id="rollS" type="number" min="0.5" max="10" step="0.5" value="2"></div>
+      <div class="opt"><label>live: window (s, 0 = all so far)</label><input id="rollWin" type="number" min="0" max="300" step="5" value="30">
+        <div class="help">Each re-run sees at most this much recent audio, so a long session stays fast. Older results are kept.</div></div>
       <div class="opt"><label>pause length (s)</label><input id="pauseS" type="number" min="0.3" max="5" step="0.1" value="1.5"></div>
       <div class="opt"><label>silence below (dBFS)</label><input id="silenceDb" type="number" min="-70" max="-20" step="1" value="-45">
         <div class="help">When the input stays below this level for the pause length, the speech so far is processed.</div></div>

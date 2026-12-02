@@ -206,14 +206,16 @@ function onResult(ev) {
     vp.forEach((k) => { S.voiceprints[k] = ev.voiceprints[k]; log(`voiceprint ready for ${k} (${ev.voiceprints[k]} s of solo speech): its track is now extracted, not just gated`); toast(`voiceprint ready: ${k}`, "ok"); });
   }
   if (ev.active) {
-    const now = ev.active.length ? ev.active.map((k) => `<span style="color:${spkColor(k)}">● spk${k}</span>`).join(" ") : "nobody";
+    const now = ev.active.length ? ev.active.map((k) => `<span style="color:${spkColor(k)}">● ${typeof k === "number" ? "spk" + k : k}</span>`).join(" ") : "nobody";
     $("mTarget").innerHTML = now + (ev.target_channel != null ? ` <span class="muted small">(user = spk${ev.target_channel})</span>` : "");
     if (ev.thr != null) S.thr = ev.thr;
   } else if (ev.target_channel != null) $("mTarget").textContent = `spk${ev.target_channel}${ev.drift ? " (not first)" : ""}`;
   if (ev.speakers) S.spkSegs = ev.speakers;
   if (ev.target_channel != null) S.userCh = ev.target_channel;
-  if (ev.type === "result" && ev.segments) S.segs = (S.segs || []).concat(ev.segments);
-  if (ev.type === "result" && ev.transcript) log(`transcript: ${ev.transcript}`);
+  if (ev.type === "result" && ev.segments) S.segs = ev.rolling ? ev.segments : (S.segs || []).concat(ev.segments);
+  if (ev.rolling && ev.speakers) { const e = ev.speakers.reduce((m, x) => Math.max(m, x[1]), 0); S.lastOutT = Math.max(S.lastOutT, e); }
+  if (ev.type === "result" && ev.transcript && !ev.rolling) log(`transcript: ${ev.transcript}`);
+  if (ev.rolling) { showDetails(ev); $("mStep").textContent = `${(+ev.step_ms).toFixed(0)} ms per re-run (${ev.window_s} s)`; }
   if (ev.tracks && ev.tracks.length) S.tracks = ev.tracks;
   if (ev.type === "final") {
     S.running = false; stopMic(); updateButtons(); $("mState").textContent = "done";
@@ -499,9 +501,9 @@ function trackKey(label) { const m = /^spk(\d+)$/.exec(label) || /^ch(\d+)$/.exe
 function runSettings() {
   let processOn = $("processOn").value;
   if (S.mode === "soft" && S.info.kind === "offline" && processOn === "pause") {
-    processOn = "stop"; log("Soft mode with an offline model: running once at Stop (pause cuts would mix up speaker labels between spans).");
+    processOn = "rolling"; log("Soft mode with an offline model: re-running on everything so far instead of per pause (pause cuts would mix up speaker labels).");
   }
-  return { push_ms: Number($("pushMs").value), process_on: processOn,
+  return { push_ms: Number($("pushMs").value), process_on: processOn, roll_s: Number($("rollS").value), roll_win_s: Number($("rollWin").value),
            pause_s: Number($("pauseS").value), silence_db: Number($("silenceDb").value),
            asr: { on: $("asrOn").checked, source: $("asrSource").value, every: Number($("asrEvery").value),
                   hold: Number($("asrHold").value), model: $("asrModel").value, language: $("asrLang").value,

@@ -47,7 +47,7 @@ class DiarGate(Base):
         if self.enroll_x is None:  # soft mode: no reference, return every speaker with its own track
             segs, _ = self.run_fn(x, x[: 3 * SR])  # the lib wants an enrollment for its pick; the pick is ignored
             spk = [[round(float(s), 3), round(float(t), 3), str(k)] for s, t, k in segs]
-            return {"speakers": spk, "tracks": gated_tracks(x, spk), "audio": x}
+            return {"speakers": spk, "audio": x, **({} if getattr(self, "preview", False) else {"tracks": gated_tracks(x, spk)})}
         e = self.enroll_x
         segs, sims = self.run_fn(x, e)
         keep, best = pick(segs, sims, self.tau)

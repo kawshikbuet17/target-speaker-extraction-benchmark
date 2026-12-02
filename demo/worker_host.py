@@ -99,7 +99,11 @@ def main():
             elif op == "finish":
                 res = a.finish() or {}
             elif op == "offline":
-                res = a.offline(pcm) or {}
+                a.preview = bool(hdr.get("preview"))  # rolling re-runs: skip writing per-speaker files
+                try:
+                    res = a.offline(pcm) or {}
+                finally:
+                    a.preview = False
             else:
                 raise ValueError(f"unknown op {op}")
             res = {"ok": True, "op": op, "compute_ms": round((time.perf_counter() - t0) * 1000, 2), **res}

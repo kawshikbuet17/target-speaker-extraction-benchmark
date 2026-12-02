@@ -31,15 +31,24 @@ DEMO_HOST=0.0.0.0 DEMO_SSL_DIR=/path/with/fullchain.pem+privkey.pem demo/run.sh
 
 Each model needs its own `models/<slug>/.venv` (run its `setup.sh`) and an adapter in `demo/adapters/`.
 
+**One model for everyone.** The server holds one model on the GPU for all tabs and users. While one tab is running (mic or file), other tabs can't load, unload, enroll or start; they get a "Busy" message. The model is free again when that run stops or the tab closes.
+
 ## Use
 1. **Model**: click a model to load it (GPU or CPU); nothing is loaded before that, and only one model is in memory. Its options (latency mode, threshold, precision, …) appear below; change them and press *Apply options* to reload.
 2. **Input**: *Start mic* for live audio, or upload a file and press *Live simulation* (fed at 1×/2×/4× speed, as if from a mic) or *Run fast*.
 3. **Enrollment**: upload a clip of the user, or record 6 s with the mic (models that need no enrollment, like VADs and enhancers, skip this).
-4. **Settings**: simulation speed, push size, follow window, when offline models run, pause length and silence level, what to hear.
+4. **Settings**: simulation speed, push size, follow window, when offline models run (live re-run / after each pause / at Stop), re-run interval and window, pause length and silence level, what to hear.
 
 **Live transcript (Soniox-style).** With *show a live transcript* on, a Whisper worker (faster-whisper, default large-v3-turbo, in `eval/.venv`) re-transcribes the open part of the input every *update every* seconds. Words older than *words final after* become final and never change. Newer words are provisional (lighter, italic). Each word gets the colour of the speaker active at its time: per speaker with a diarizer (pick *diarize all speakers* on Nemotron 3 / Sortformer for several people at one mic), *user* vs *other* with target-speaker models. Whisper loads on the first Start and unloads when idle. *transcribe: the model output* runs Whisper on the gated/extracted audio instead of the raw input.
 
-**Pause trigger (offline models).** Offline models can't process audio chunk by chunk. With *offline models run: after each pause*, the server watches the input level in 20 ms frames. When speech is followed by a quiet stretch longer than *pause length* (default 1.5 s; quiet = below *silence* dBFS, default −45), it runs the model on the speech since the last cut, in the background, while audio keeps coming in. Each processed span is shaded on the timeline, and its result appears at the right time. *Stop* processes the last span. With *only at Stop*, the model runs once on the whole recording.
+**Live re-run (offline models, the default).** Offline models can't process audio chunk by chunk. With *offline models run: live* (default), the server re-runs the model every *re-run every* seconds (default 2) on the latest *window* seconds of audio (default 30; 0 = everything so far), in the background. A new run starts only when the last one is done, so a slow model just updates less often. Inside the window the result is replaced; before it, it is kept. Speakers, colours, output audio, segments and the model's transcript update while you talk. Stop runs the model once more on the whole recording and writes the per-speaker files.
+```
+every 2 s ─► model(last 30 s) ─► speakers ─► LabelMemory (votes per 0.1 s over all runs) ─► stable names/colours
+                               └► output audio: only the new part is sent
+```
+Speaker names stay stable: each new cluster takes the name it overlaps most in the vote history (one-to-one). One odd run (a speaker split into pieces, or two merged) can't flip the colours; a new speaker gets a new name.
+
+**Pause trigger (offline models).** With *offline models run: after each pause*, the server watches the input level in 20 ms frames. When speech is followed by a quiet stretch longer than *pause length* (default 1.5 s; quiet = below *silence* dBFS, default −45), it runs the model on the speech since the last cut, in the background, while audio keeps coming in. Each processed span is shaded on the timeline, and its result appears at the right time. *Stop* processes the last span. With *only at Stop*, the model runs once on the whole recording.
 
 **Soft separation for many speakers (diarize + extract).** The two *Diarize + extract* entries (Soft mode) run two models as one: a streaming diarizer (Nemotron 3, up to 8 speakers, or Sortformer v2.1, up to 4) and REAL-TSE. No enrollment is given. Each speaker's voiceprint is cut from their own solo speech.
 ```
@@ -75,7 +84,7 @@ Each speaker gets its own coloured waveform lane, and the output lane overlays t
 
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
 
-Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) run on the whole recording when you press Stop.
+Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) are re-run live (above), after each pause, or once at Stop.
 
 ## Add a model
 Create `demo/adapters/<slug>.py` (the slug is the folder name under `models/`):
