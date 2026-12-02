@@ -589,7 +589,9 @@ class Session:
                 if final:
                     await self.send(type="transcript", final=[], partial=[], t=round(end / SR, 2), is_final=True)
                 return
+            t_asr = time.time()
             r = await ASR.transcribe(buf[start:end])
+            asr_ms = round((time.time() - t_asr) * 1000, 1)
             t0 = start / SR
             words = [[w[0], round(w[1] + t0, 3), round(w[2] + t0, 3), w[3]] for w in r.get("words", [])]
             limit = end / SR if (final or force) else end / SR - self.asr["hold"]
@@ -599,7 +601,8 @@ class Session:
                 self.asr_committed = int(fin[-1][2] * SR)
             elif not words and (end - start) > self.asr["hold"] * SR:  # long stretch without words: skip it
                 self.asr_committed = int(end - self.asr["hold"] * SR)
-            await self.send(type="transcript", final=fin, partial=part, t=round(end / SR, 2), is_final=final)
+            await self.send(type="transcript", final=fin, partial=part, t=round(end / SR, 2), is_final=final,
+                            compute_ms=asr_ms, window_s=round((end - start) / SR, 2), model=self.asr["options"]["model"])
         except Exception as e:
             await self.send(type="error", msg=f"live transcript: {e}")
 

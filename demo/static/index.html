@@ -116,13 +116,31 @@
   </aside>
 
   <section class="viewer">
-    <div class="metrics" id="metrics">
-      <div class="metric"><b id="mState">idle</b><span>state</span></div>
-      <div class="metric"><b id="mAudio">0.0 s</b><span>audio in</span></div>
-      <div class="metric"><b id="mLag">–</b><span>output behind input</span></div>
-      <div class="metric"><b id="mStep">–</b><span>compute per step</span></div>
-      <div class="metric"><b id="mLat">–</b><span>model latency</span></div>
-      <div class="metric"><b id="mTarget">–</b><span>speaking now</span></div>
+    <div class="mgroups" id="metrics">
+      <div class="mgroup">
+        <h4>Session</h4>
+        <div class="metrics">
+          <div class="metric"><b id="mState">idle</b><span>state</span></div>
+          <div class="metric"><b id="mAudio">0.0 s</b><span>audio in</span></div>
+          <div class="metric"><b id="mTarget">–</b><span>speaking now</span></div>
+        </div>
+      </div>
+      <div class="mgroup model">
+        <h4><span id="mRole">Model</span> <span id="mName" class="muted"></span></h4>
+        <div class="metrics">
+          <div class="metric"><b id="mLat">–</b><span title="audio the model must wait for before it can answer (chunk + look-ahead, window, or re-run interval)">waits for (algorithmic)</span></div>
+          <div class="metric"><b id="mStep">–</b><span>compute per step</span></div>
+          <div class="metric"><b id="mLag">–</b><span>output behind input</span></div>
+        </div>
+      </div>
+      <div class="mgroup stt">
+        <h4>STT · Whisper <span id="sName" class="muted"></span></h4>
+        <div class="metrics">
+          <div class="metric"><b id="sStep">–</b><span title="time of one Whisper call on the open window">compute per call</span></div>
+          <div class="metric"><b id="sLag">–</b><span title="audio received minus the end of the last transcribed audio">transcript behind input</span></div>
+          <div class="metric"><b id="sHold">–</b><span title="words older than this become final and never change">words final after</span></div>
+        </div>
+      </div>
     </div>
 
     <div class="card transcript-card">

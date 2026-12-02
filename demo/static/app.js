@@ -168,17 +168,27 @@ function onEvent(ev) {
       S.loaded = ev.model; S.info = ev.info || {}; S.loading = null;
       log(`loaded ${S.info.name || ev.model}`); $("mState").textContent = "ready";
       toast(`Model ready: ${S.info.name || ev.model}` + (needsEnroll() && !S.enrollId ? " – now add an enrollment" : ""), "ok");
-      $("mLat").textContent = S.info.latency_ms ? `${S.info.latency_ms >= 1000 ? (S.info.latency_ms / 1000).toFixed(2) + " s" : S.info.latency_ms + " ms"}` : "–";
+      $("mRole").textContent = modelRole(S.info); $("mName").textContent = S.info.name || ev.model;
+      $("mLat").textContent = S.info.kind === "offline" ? "offline" : S.info.latency_ms ? `${S.info.latency_ms >= 1000 ? (S.info.latency_ms / 1000).toFixed(2) + " s" : S.info.latency_ms + " ms"}` : "–";
       if (S.mode === "hard" && S.enrollId) send({ op: "enroll", upload_id: S.enrollId });
       if (S.mode === "soft") send({ op: "clear_enroll" });
       updateButtons(); loadModels(); break;
     case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); updateButtons(); break;
-    case "started": S.running = true; $("mState").textContent = "running"; updateButtons(); break;
+    case "started": S.running = true; $("mState").textContent = "running"; updateButtons();
+      if (S.info.kind === "offline") {
+        const p = runSettings().process_on;
+        $("mLat").textContent = p === "rolling" ? `re-run every ${$("rollS").value} s` : p === "pause" ? `waits for a ${$("pauseS").value} s pause` : "waits for Stop";
+      }
+      $("sHold").textContent = $("asrOn").checked ? `${$("asrHold").value} s` : "STT off";
+      $("sName").textContent = $("asrOn").checked ? $("asrModel").value : "";
+      break;
     case "input": setBins(S.inBins, ev.t0, [ev.peak]); S.audioIn = Math.max(S.audioIn, ev.t0 + 0.04); break;
     case "result": case "final": onResult(ev); break;
     case "saved": onSaved(ev); break;
     case "processing": S.proc.push([ev.s, ev.e]); log(ev.msg); break;
     case "transcript":
+      if (ev.compute_ms != null) $("sStep").textContent = `${(+ev.compute_ms).toFixed(0)} ms (${ev.window_s} s audio)`;
+      if (ev.t != null) S.asrT = ev.t;
       S.words = (S.words || []).concat(ev.final); S.partial = ev.partial;
       $("trInfo").textContent = `(${S.words.length} final words, up to ${ev.t.toFixed(1)} s)`;
       renderTranscript(); break;
@@ -310,6 +320,7 @@ function resetTimeline() {
   Object.assign(S, { inBins: [], outBins: [], tgt: { dt: 0, v: [] }, chans: [], segs: null, proc: [], spkSegs: null, userCh: null, thr: 0.5, audioIn: 0, lastOutT: 0, startWall: performance.now() / 1000, monitorT: 0 });
   $("players").innerHTML = "<span class='muted'>running…</span>"; $("details").textContent = "–";
   $("mTarget").textContent = "–"; $("mStep").textContent = "–";
+  $("sStep").textContent = "–"; $("sLag").textContent = "–"; S.asrT = null;
 }
 
 async function upload(file) {
@@ -434,6 +445,7 @@ function draw() {
   // live metrics
   $("mAudio").textContent = `${S.audioIn.toFixed(1)} s`;
   if (S.running || S.lastOutT) $("mLag").textContent = S.audioIn ? `${Math.max(0, S.audioIn - S.lastOutT).toFixed(2)} s` : "–";
+  if (S.asrT != null && (S.running || S.audioIn)) $("sLag").textContent = `${Math.max(0, S.audioIn - S.asrT).toFixed(2)} s`;
   requestAnimationFrame(draw);
 }
 
@@ -498,6 +510,14 @@ $("playLive").onclick = async () => {
 };
 $("runFast").onclick = () => { resetTimeline(); send({ op: "play_file", upload_id: S.mixId, speed: 0, ...runSettings() }); };
 function trackKey(label) { const m = /^spk(\d+)$/.exec(label) || /^ch(\d+)$/.exec(label); return m ? Number(m[1]) : label; }
+// what the loaded model does, in one word (shown on the Model metrics group)
+function modelRole(info) {
+  const n = (info.name || "").toLowerCase();
+  if (n.includes("diarize + extract")) return "Diarizer + extractor";
+  const byName = /diariz|sortformer|pyannote|senko|eend|sherpa|nemotron|audar|whisperlivekit/.test(n);
+  return ({ vad: "VAD", gate: byName ? "Diarizer" : "Speaker gate", diarize: "Diarizer", extract: "Target speaker extractor",
+            separate: "Separator", enhance: "Speech enhancer", "ts-asr": "Target-speaker ASR", embedding: "Speaker embedding" })[info.approach] || "Model";
+}
 function runSettings() {
   let processOn = $("processOn").value;
   if (S.mode === "soft" && S.info.kind === "offline" && processOn === "pause") {

@@ -82,6 +82,20 @@ Each speaker gets its own coloured waveform lane, and the output lane overlays t
 
 **Benchmark results tab.** The *Benchmark results* tab shows every measured number (from `models/*/results/results.json` and `soft.json`, served by `/api/bench`): Krisp and synthetic WER, leak, SI-SDRi, latency, RTF, real-time OK, GPU memory, license, plus the soft-mode table and a short "which one to pick" guide. Click a column to sort; *Try* opens that model in the live tab.
 
+**Metric cards: model vs STT.** The cards above the timeline are split so you can tell the two delays apart:
+```
+Session            state · audio in · who is speaking now
+Model  (Diarizer / Separator / Extractor / VAD / ...)
+                   waits for     audio the model needs before it can answer (chunk + look-ahead, window,
+                                 or the re-run interval for offline models)
+                   compute       time of one model step (or one re-run)
+                   output behind how far the model output is behind the input, right now
+STT · Whisper      compute       time of one Whisper call on the open window
+                   behind input  audio received minus the end of the last transcribed audio
+                   final after   words older than this stop changing
+```
+The model and STT run in parallel on the same input; in a voice agent the delays add up only when the STT reads the model's output (*transcribe: the model output*).
+
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.
 
 Streaming models (`kind: stream`) answer chunk by chunk. Offline models (`kind: offline`) are re-run live (above), after each pause, or once at Stop.
