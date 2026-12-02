@@ -17,4 +17,4 @@ if [ -n "${DEMO_SSL_DIR:-}" ]; then
   SSL=(--ssl-certfile "$DEMO_SSL_DIR/fullchain.pem" --ssl-keyfile "$DEMO_SSL_DIR/privkey.pem")
   openssl x509 -checkend 0 -noout -in "$DEMO_SSL_DIR/fullchain.pem" >/dev/null || echo "warning: the certificate in $DEMO_SSL_DIR has expired; browsers will warn" >&2
 fi
-exec .venv/bin/python -m uvicorn server:app --host "$HOST" --port "$PORT" "${SSL[@]}" --ws-max-size 33554432
+exec .venv/bin/python -m uvicorn server:app --host "$HOST" --port "$PORT" "${SSL[@]}" --ws-max-size 33554432 --timeout-graceful-shutdown 3

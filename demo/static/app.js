@@ -181,6 +181,7 @@ function onEvent(ev) {
       $("mRole").textContent = "Model"; $("mName").textContent = ""; $("mLat").textContent = "–";
       log(ev.msg); toast(ev.msg, "ok"); updateButtons(); loadModels(); break;
     case "error": if (S.warm && S.warm.state === "running") S.warm = null;
+      if (/was unloaded/.test(ev.msg)) { S.loaded = null; S.info = {}; S.warm = null; loadModels(); }  // the model crashed (out of GPU memory)
       log("ERROR: " + ev.msg, "err"); toast(ev.msg, "err"); $("mState").textContent = "error"; S.running = false; S.loading = null; stopMic(); updateButtons(); break;
     case "loaded":
       S.loaded = ev.model; S.info = ev.info || {}; S.loading = null;

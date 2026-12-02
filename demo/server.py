@@ -276,6 +276,13 @@ class Active:
         if self.worker and self.slug == slug and self.worker.device == device and self.options == options:
             return self.info
         await self.unload()
+        if device == "cuda":  # refuse early instead of crashing halfway when the shared GPU is too full
+            meta = next((r for r in registry() if r["slug"] == slug), {})
+            need, free = meta.get("gpu_mb"), gpu_free_mb()
+            if need and free is not None and free < 0.75 * need:
+                raise RuntimeError(f"Not enough GPU memory for {meta.get('name', slug)}: it needs about {need / 1024:.1f} GB, "
+                                   f"only {free / 1024:.1f} GB is free (other services and loaded models share this GPU). "
+                                   "Press ⏏ Unload in other tabs, or pick a smaller model.")
         w = ComboWorker(slug, device) if slug in COMBOS else Worker(slug, device)
         res, _ = await asyncio.to_thread(w.request, "load", None, options=options)
         if not res.get("ok"):
@@ -296,7 +303,13 @@ class Active:
         self.last_use = time.time()
         res, audio = await asyncio.to_thread(self.worker.request, op, pcm, **kw)
         if not res.get("ok"):
-            raise RuntimeError(res.get("error"))
+            err = str(res.get("error"))
+            if "out of memory" in err.lower() or "CUDA error" in err:  # the worker is not safe to use any more
+                name = self.info.get("name", self.slug)
+                await self.unload()
+                raise RuntimeError(f"{name} ran out of GPU memory and was unloaded (GPU free now: {gpu_free_mb()} MB). "
+                                   f"Free memory (⏏ Unload in other tabs) and load it again. Details: {err[:160]}")
+            raise RuntimeError(err)
         return res, audio
 
 

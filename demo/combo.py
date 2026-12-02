@@ -52,7 +52,7 @@ OPTIONS = {
 
 def combo_meta(slug: str) -> dict:
     c = COMBOS[slug]
-    return {"name": c["name"], "kind": "stream", "approach": "separate", "device": "cuda", "gpu_mb": 1200 + 4000,
+    return {"name": c["name"], "kind": "stream", "approach": "separate", "device": "cuda", "gpu_mb": 1600,  # measured on the T4: diarizer + REAL-TSE on 6 s windows
             "latency": "hop + diarizer (≈3 s)", "license": "OpenMDW-1.1 / NVIDIA OML + Apache-2.0", "about": c["about"],
             "speakers": "up to 8" if "nemotron" in c["diarizer"] else "up to 4",
             "modes": {"soft": {}}, "options": OPTIONS, "combo": True}

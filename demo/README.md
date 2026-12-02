@@ -33,6 +33,10 @@ Each model needs its own `models/<slug>/.venv` (run its `setup.sh`) and an adapt
 
 **One model for everyone.** The server holds one model on the GPU for all tabs and users. While one tab is running (mic or file), other tabs can't load, unload, enroll or start; they get a "Busy" message. The model is free again when that run stops or the tab closes.
 
+**GPU memory.** Before loading on the GPU, the server compares the free memory with the model's estimate (`gpu_mb` in its adapter) and refuses with a clear message when less than 75% of it is free. If a model still runs out of memory (or hits a CUDA error), it is unloaded and you are told, so a broken worker is never reused.
+
+**Live check of every model (2026-12-02).** A script played a 20 s real call as a live simulation through all 47 demo models, in every mode they support, and counted results that arrived before Stop. All of them update live (first result after 0.1–6 s). Three need more free GPU memory than the shared T4 has while other services run: SoloSpeech (~6.5 GB), SAM-Audio (~10 GB) and Multitalker Parakeet in Hard mode (~6 GB); with other services stopped they run (see their benchmark folders).
+
 ## Use
 0. **Mode**: *Soft* (default: no reference, every speaker found and separated) or *Hard* (keep one enrolled user).
 1. **Model**: click a model to load it (GPU or CPU); nothing is loaded before that, and only one model is in memory. Its options (latency mode, threshold, precision, …) appear below; change them and press *Apply options* to reload.
