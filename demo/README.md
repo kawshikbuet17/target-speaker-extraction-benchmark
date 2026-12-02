@@ -94,6 +94,7 @@ STT · Whisper      compute       time of one Whisper call on the open window
                    behind input  audio received minus the end of the last transcribed audio
                    final after   words older than this stop changing
 ```
+Live timers: the state card counts the run time; each group shows "re-running… 0.8 s" / "transcribing… 0.5 s" while a model re-run or a Whisper call is in progress, then "updated 0.4 s ago".
 The model and STT run in parallel on the same input; in a voice agent the delays add up only when the STT reads the model's output (*transcribe: the model output*).
 
 The timeline shows the input, the model output, the target speaker's activity, and every speaker channel (diarizers). The metric cards show how far the output is behind the input and the compute time per step. After *Stop* you get players and downloads for the input and output, and the target segments.

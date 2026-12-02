@@ -40,6 +40,8 @@ input[type=file] { max-width: 100%; }
 .mgroup h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .mgroup h4 .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .mgroup.model h4 { color: var(--out); }
+.mgroup h4 .tick { float: right; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mgroup h4 .tick.run { color: var(--tgt); }
 .mgroup.stt h4 { color: var(--accent); }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .metric { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }

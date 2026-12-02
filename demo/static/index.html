@@ -126,7 +126,7 @@
         </div>
       </div>
       <div class="mgroup model">
-        <h4><span id="mRole">Model</span> <span id="mName" class="muted"></span></h4>
+        <h4><span id="mRole">Model</span> <span id="mName" class="muted"></span><span id="mTick" class="tick"></span></h4>
         <div class="metrics">
           <div class="metric"><b id="mLat">–</b><span title="audio the model must wait for before it can answer (chunk + look-ahead, window, or re-run interval)">waits for (algorithmic)</span></div>
           <div class="metric"><b id="mStep">–</b><span>compute per step</span></div>
@@ -134,7 +134,7 @@
         </div>
       </div>
       <div class="mgroup stt">
-        <h4>STT · Whisper <span id="sName" class="muted"></span></h4>
+        <h4>STT · Whisper <span id="sName" class="muted"></span><span id="sTick" class="tick"></span></h4>
         <div class="metrics">
           <div class="metric"><b id="sStep">–</b><span title="time of one Whisper call on the open window">compute per call</span></div>
           <div class="metric"><b id="sLag">–</b><span title="audio received minus the end of the last transcribed audio">transcript behind input</span></div>

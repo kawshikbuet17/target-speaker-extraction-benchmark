@@ -590,6 +590,7 @@ class Session:
                     await self.send(type="transcript", final=[], partial=[], t=round(end / SR, 2), is_final=True)
                 return
             t_asr = time.time()
+            await self.send(type="tick", what="stt", state="start", window_s=round((end - start) / SR, 2))
             r = await ASR.transcribe(buf[start:end])
             asr_ms = round((time.time() - t_asr) * 1000, 1)
             t0 = start / SR
@@ -617,6 +618,7 @@ class Session:
             w0 = max(0, len(x) - int(self.roll_win_s * SR)) if self.roll_win_s > 0 else 0
             tw = w0 / SR
             t = time.time()
+            await self.send(type="tick", what="model", state="start", window_s=round((len(x) - w0) / SR, 2))
             async with ACTIVE.lock:
                 res, audio = await ACTIVE.call("offline", x[w0:], preview=True)
             ms = (time.time() - t) * 1000

@@ -174,7 +174,8 @@ function onEvent(ev) {
       if (S.mode === "soft") send({ op: "clear_enroll" });
       updateButtons(); loadModels(); break;
     case "enrolled": log(`enrollment set (${ev.enroll_s} s)`); updateButtons(); break;
-    case "started": S.running = true; $("mState").textContent = "running"; updateButtons();
+    case "started": S.running = true; $("mState").textContent = "running"; updateButtons(); S.runWall = performance.now();
+      S.tick = { model: { run: null, last: null }, stt: { run: null, last: null } };
       if (S.info.kind === "offline") {
         const p = runSettings().process_on;
         $("mLat").textContent = p === "rolling" ? `re-run every ${$("rollS").value} s` : p === "pause" ? `waits for a ${$("pauseS").value} s pause` : "waits for Stop";
@@ -186,7 +187,9 @@ function onEvent(ev) {
     case "result": case "final": onResult(ev); break;
     case "saved": onSaved(ev); break;
     case "processing": S.proc.push([ev.s, ev.e]); log(ev.msg); break;
+    case "tick": if (S.tick) S.tick[ev.what].run = performance.now(); break;
     case "transcript":
+      if (S.tick) { S.tick.stt.run = null; S.tick.stt.last = performance.now(); }
       if (ev.compute_ms != null) $("sStep").textContent = `${(+ev.compute_ms).toFixed(0)} ms (${ev.window_s} s audio)`;
       if (ev.t != null) S.asrT = ev.t;
       S.words = (S.words || []).concat(ev.final); S.partial = ev.partial;
@@ -196,6 +199,7 @@ function onEvent(ev) {
 }
 
 function onResult(ev) {
+  if (S.tick && ev.type === "result") { S.tick.model.run = null; S.tick.model.last = performance.now(); }
   if (ev.audio_b64) {
     const a = b64ToF32(ev.audio_b64), t0 = ev.t0 || 0;
     setBins(S.outBins, t0, a);
@@ -228,7 +232,8 @@ function onResult(ev) {
   if (ev.rolling) { showDetails(ev); $("mStep").textContent = `${(+ev.step_ms).toFixed(0)} ms per re-run (${ev.window_s} s)`; }
   if (ev.tracks && ev.tracks.length) S.tracks = ev.tracks;
   if (ev.type === "final") {
-    S.running = false; stopMic(); updateButtons(); $("mState").textContent = "done";
+    S.running = false; stopMic(); updateButtons();
+    { const e = S.runWall ? (performance.now() - S.runWall) / 1000 : 0; $("mState").textContent = S.runWall ? `done in ${Math.floor(e / 60)}:${(e % 60).toFixed(1).padStart(4, "0")}` : "done"; }
     if (simAudio) simAudio.pause();
     S.segs = ev.segments || S.segs;
     showDetails(ev);
@@ -444,6 +449,15 @@ function draw() {
   }
   // live metrics
   $("mAudio").textContent = `${S.audioIn.toFixed(1)} s`;
+  // live counting timers
+  const now = performance.now();
+  if (S.running && S.runWall) { const e = (now - S.runWall) / 1000; $("mState").textContent = `running ${Math.floor(e / 60)}:${(e % 60).toFixed(1).padStart(4, "0")}`; }
+  for (const [w, id] of [["model", "mTick"], ["stt", "sTick"]]) {
+    const t = S.tick && S.tick[w], el = $(id);
+    if (!t || (!S.running && !t.run)) { el.textContent = ""; continue; }
+    if (t.run) { el.textContent = `${w === "stt" ? "transcribing" : "re-running"}… ${((now - t.run) / 1000).toFixed(1)} s`; el.className = "tick run"; }
+    else if (t.last) { el.textContent = `updated ${((now - t.last) / 1000).toFixed(1)} s ago`; el.className = "tick"; }
+  }
   if (S.running || S.lastOutT) $("mLag").textContent = S.audioIn ? `${Math.max(0, S.audioIn - S.lastOutT).toFixed(2)} s` : "–";
   if (S.asrT != null && (S.running || S.audioIn)) $("sLag").textContent = `${Math.max(0, S.audioIn - S.asrT).toFixed(2)} s`;
   requestAnimationFrame(draw);
